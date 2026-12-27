@@ -38,7 +38,7 @@ mouse_filter = 2
 
 [node name="AppButton" type="Button" parent="HBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 475)
+custom_minimum_size = Vector2(264, 382)
 layout_mode = 2
 theme_type_variation = &"TileButton"
 expand_icon = true

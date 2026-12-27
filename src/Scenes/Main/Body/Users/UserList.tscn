@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://dn04imsbhqte8"]
+[gd_scene load_steps=4 format=3 uid="uid://dn04imsbhqte8"]
 
 [ext_resource type="Script" uid="uid://cp32hsvi4wpej" path="res://Scenes/Main/Body/Users/UserList.cs" id="1_vcdio"]
 [ext_resource type="PackedScene" uid="uid://dylvrnd6it8e6" path="res://Scenes/Main/Body/Lobby/LobbiesContainer.tscn" id="2_r48rb"]
+[ext_resource type="PackedScene" uid="uid://b3scrollrow4k" path="res://Misc/ScrollRow.tscn" id="3_row"]
 
 [node name="UserList" type="Control"]
 layout_mode = 3
@@ -10,43 +11,42 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_vcdio")
 
-[node name="Profiles" type="VBoxContainer" parent="."]
+[node name="Sections" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
 
-[node name="ProfilesContainer" type="MarginContainer" parent="Profiles"]
-custom_minimum_size = Vector2(0, 390)
+[node name="Profiles" type="VBoxContainer" parent="Sections"]
 layout_mode = 2
-size_flags_vertical = 6
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_right = 15
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 58
+alignment = 1
 
-[node name="UserScollContainer" type="ScrollContainer" parent="Profiles/ProfilesContainer"]
-custom_minimum_size = Vector2(400, 405)
+[node name="NameBalance" type="Control" parent="Sections/Profiles"]
 layout_mode = 2
-size_flags_vertical = 2
+mouse_filter = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Profiles/ProfilesContainer/UserScollContainer"]
+[node name="Title" type="Label" parent="Sections/Profiles"]
 layout_mode = 2
-size_flags_horizontal = 6
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+theme_type_variation = &"ScreenTitle"
+text = "Who’s playing?"
+horizontal_alignment = 1
 
-[node name="UserContainer" type="HBoxContainer" parent="Profiles/ProfilesContainer/UserScollContainer/MarginContainer"]
+[node name="ProfilesRow" parent="Sections/Profiles" instance=ExtResource("3_row")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 15
+CenterItems = true
 
-[node name="LobbiesContainer" parent="Profiles" instance=ExtResource("2_r48rb")]
+[node name="LobbiesContainer" parent="Sections" instance=ExtResource("2_r48rb")]
+unique_name_in_owner = true
 visible = false
 layout_mode = 2

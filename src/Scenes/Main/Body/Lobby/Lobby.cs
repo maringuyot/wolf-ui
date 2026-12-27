@@ -8,8 +8,14 @@ using Skerga.GodotNodeUtilGenerator;
 namespace WolfUI;
 
 [Tool, SceneAutoConfigure]
-public partial class Lobby : Control
+public partial class Lobby : Control, IRowItem
 {
+    public const int CardHeight = 136;
+    public const int WideCard = 620;
+    public const int NarrowCard = 500;
+
+    public Control FocusTarget => LobbyMainButton;
+
     [Signal]
     private delegate void LobbyEnteredViewEventHandler();
     private bool _wasInView;
@@ -26,26 +32,44 @@ public partial class Lobby : Control
 
         obj.Name = lobby.Id;
         obj.AppNameLabel.Text = lobby.Name;
-        obj.CreatorNameLabel.Text = lobby.ProfileId ?? lobby.StartedByProfileId ?? "";
         return obj;
+    }
+
+    public void UpdateCreatorName(IReadOnlyDictionary<string, string> profileNames)
+    {
+        var id = _lobby.ProfileId ?? _lobby.StartedByProfileId ?? "";
+        CreatorNameLabel.Visible = profileNames.TryGetValue(id, out var name);
+        CreatorNameLabel.Text = $"Started by {name}";
+    }
+
+    public void SetNarrow(bool narrow)
+    {
+        CustomMinimumSize = new Vector2(narrow ? NarrowCard : WideCard, CardHeight);
+        AppNameLabel.AddThemeFontSizeOverride("font_size", narrow ? 30 : 32);
+        CreatorNameLabel.AddThemeFontSizeOverride("font_size", narrow ? 24 : 25);
+        TextMargin.AddThemeConstantOverride("margin_left", narrow ? 24 : 26);
+        TextMargin.AddThemeConstantOverride("margin_right", narrow ? 20 : 26);
+        CountMargin.AddThemeConstantOverride("margin_left", narrow ? 8 : 10);
+        CountMargin.AddThemeConstantOverride("margin_right", narrow ? 28 : 32);
     }
 
     public override void _Ready()
     {
+        LobbyMenu.Hide();
+
         if (Engine.IsEditorHint())
             return;
-        
+
+        LockIcon.Visible = _lobby.IsPinLocked;
+
         LobbyMainButton.Pressed += OpenLobbySubMenu;
-        LobbyMainButton.FocusEntered += () => LobbyMenu?.Hide();
+        LobbyMainButton.FocusEntered += LobbyMenu.Hide;
 
         CloseButton.Pressed += LobbyMainButton.GrabFocus;
         JoinButton.Pressed += JoinLobby;
         StopButton.Pressed += StopLobby;
 
-        
-        
-        LobbyMenu?.Hide();
-        LobbyMenu?.AddToGroup(HoverFocus.MenuGroup);
+        LobbyMenu.AddToGroup(HoverFocus.MenuGroup);
 
         PlayerCountLabel.Text = _lobby?.ConnectedSessions?.Count.ToString() ?? "1";
 
@@ -76,6 +100,10 @@ public partial class Lobby : Control
     {
         if (Engine.IsEditorHint())
             return;
+
+        if (LobbyMenu.Visible && !Main.Singleton.TopLayer.GetParent<Control>().Visible
+            && InputActions.IsActionJustPressed("ui_cancel"))
+            LobbyMainButton.GrabFocus();
 
         var list = (UserList)Main.Singleton.UserList;
         if (_wasInView || !GetGlobalRect().Intersection(list.GetGlobalRect()).HasArea()) return;

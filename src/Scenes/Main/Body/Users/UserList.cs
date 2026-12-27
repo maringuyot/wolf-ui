@@ -10,6 +10,12 @@ namespace WolfUI;
 [Tool][SceneAutoConfigure]
 public partial class UserList : Control
 {
+	private const int LargeSeparation = 96;
+	private const int SmallSeparation = 46;
+
+	private ScrollRow Row => (ScrollRow)ProfilesRow;
+	private LobbiesContainer Sessions => (LobbiesContainer)LobbiesContainer;
+
 	// Called when the node enters the scene tree for the first time.
 	public override async void _Ready()
 	{
@@ -18,13 +24,19 @@ public partial class UserList : Control
 			EditorMockupReady();
 			return;
 		}
-		
+
+		Row.Changed += UpdateNeighbors;
+		Row.Resized += UpdateLayout;
+		Sessions.Row.Changed += UpdateNeighbors;
+		Sessions.VisibilityChanged += UpdateNeighbors;
+
 		await LoadUsers();
 
 		Visible = true;
 
 		VisibilityChanged += async () =>
 		{
+			UpdateNeighbors();
 			if (Visible)
 			{
 				await LoadUsers();
@@ -41,51 +53,72 @@ public partial class UserList : Control
 
 		if (!Visible) return;
 		var focus = Main.Singleton.GetViewport().GuiGetFocusOwner();
-		if (focus is not null || Main.Singleton.TopLayer.GetChildCount() > 0) return;
-		var ctrl = (Control?)UserContainer.GetChildren().ToList<Node>().Find(c => c is Control);
-		ctrl?.GrabFocus();
+		if (focus is not null || Main.Singleton.TopLayer.GetParent<Control>().Visible) return;
+		Row.FocusTarget?.GrabFocus();
 	}
 
 	private async Task LoadUsers()
 	{
 		Main.Singleton.OptionsButton.Visible = false;
-		Main.Singleton.HeaderLabel.Text = "Loading...";
-
-		foreach (var child in UserContainer.GetChildren())
-			child.QueueFree();
+		Main.Singleton.HeaderLabel.Text = "";
 
 		var profiles = await WolfApi.GetProfiles();
 
-		foreach (var profile in profiles)
-		{
-			UserContainer.AddChild(profile);
-		}
+		Row.Clear();
+		Sessions.SetProfileNames(profiles);
+		AddProfiles(profiles);
 
-		var ch = UserContainer.GetChildren();
-		if (ch.Count > 0 && ch[0] is Button b)
+		// Coming back from the app grid selects the profile that was open.
+		var selected = profiles.Find(p => p.Id == WolfApi.ActiveProfile?.Id) ?? profiles.FirstOrDefault();
+		selected?.CallDeferred(Control.MethodName.GrabFocus);
+	}
+
+	private void AddProfiles(List<Profile> profiles)
+	{
+		for (var i = 0; i < profiles.Count; i++)
 		{
-			b.CallDeferred(Control.MethodName.GrabFocus);
+			profiles[i].SetAvatarColor(i);
+			Row.Items.AddChild(profiles[i]);
 		}
-		Main.Singleton.HeaderLabel.Text = "Select User";
+		UpdateLayout();
+	}
+
+	// Pictures get smaller when they don't all fit. When that isn't enough, the row scrolls.
+	private void UpdateLayout()
+	{
+		var profiles = Row.RowItems.OfType<Profile>().ToList();
+		var largeWidth = profiles.Count * (Profile.LargeDiameter + LargeSeparation) - LargeSeparation;
+		var small = largeWidth > Row.AvailableWidth;
+
+		Row.SetSeparation(small ? SmallSeparation : LargeSeparation);
+		Row.SetArrowCenter(ScrollRow.VerticalPadding + (small ? Profile.SmallDiameter : Profile.LargeDiameter) / 2f);
+		foreach (var profile in profiles)
+			profile.SetSmall(small);
+	}
+
+	// Up and down move between the exit button, the profiles and the sessions.
+	private void UpdateNeighbors()
+	{
+		var exit = Main.Singleton.ExitButton;
+		var profile = Visible ? Row.FocusTarget : null;
+		var session = Sessions.Visible ? Sessions.Row.FocusTarget : null;
+
+		exit.FocusNeighborBottom = profile?.GetPath() ?? "";
+		foreach (var item in Row.RowItems.OfType<IRowItem>())
+		{
+			item.FocusTarget.FocusNeighborTop = exit.GetPath();
+			item.FocusTarget.FocusNeighborBottom = (session ?? item.FocusTarget).GetPath();
+		}
+		foreach (var item in Sessions.Row.RowItems.OfType<IRowItem>())
+		{
+			item.FocusTarget.FocusNeighborTop = (profile ?? exit).GetPath();
+			item.FocusTarget.FocusNeighborBottom = item.FocusTarget.GetPath();
+		}
 	}
 
 	private void EditorMockupReady()
 	{
-		List<Profile> userList =
-		[
-			Profile.Create("One"),
-			Profile.Create("Two"), 
-			Profile.Create("Three"), 
-			Profile.Create("Four"), 
-			Profile.Create("Five"), 
-			Profile.Create("Six"), 
-			Profile.Create("Seven"), 
-			Profile.Create("Eight"), 
-			Profile.Create("Nine"), 
-		];
-		foreach(var usr in userList)
-		{
-			UserContainer.AddChild(usr);
-		}
+		string[] names = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+		AddProfiles(names.Select(Profile.Create).ToList());
 	}
 }

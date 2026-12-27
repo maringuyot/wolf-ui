@@ -1,0 +1,107 @@
+[gd_scene load_steps=9 format=3 uid="uid://b3scrollrow4k"]
+
+[ext_resource type="Script" uid="uid://cf0hh8o4u3wvw" path="res://Misc/ScrollRow.cs" id="1_row"]
+[ext_resource type="Texture2D" uid="uid://jwrenshbxac3" path="res://Icons/Wolf-UI/chevron-left.svg" id="2_left"]
+[ext_resource type="Texture2D" uid="uid://didcit5c3p8rh" path="res://Icons/Wolf-UI/chevron-right.svg" id="3_right"]
+
+[sub_resource type="Gradient" id="Gradient_left"]
+offsets = PackedFloat32Array(0.28, 1)
+colors = PackedColorArray(0.058824, 0.082353, 0.098039, 1, 0.058824, 0.082353, 0.098039, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_left"]
+gradient = SubResource("Gradient_left")
+height = 4
+
+[sub_resource type="Gradient" id="Gradient_right"]
+offsets = PackedFloat32Array(0, 0.72)
+colors = PackedColorArray(0.058824, 0.082353, 0.098039, 0, 0.058824, 0.082353, 0.098039, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_right"]
+gradient = SubResource("Gradient_right")
+height = 4
+
+[node name="ScrollRow" type="MarginContainer"]
+offset_right = 1920.0
+offset_bottom = 156.0
+mouse_filter = 2
+script = ExtResource("1_row")
+
+[node name="Scroller" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+
+[node name="Padding" type="MarginContainer" parent="Scroller"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 14
+
+[node name="Items" type="HBoxContainer" parent="Scroller/Padding"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftFade" type="TextureRect" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 130.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Texture_left")
+expand_mode = 1
+
+[node name="RightFade" type="TextureRect" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -130.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Texture_right")
+expand_mode = 1
+
+[node name="LeftArrow" type="Button" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+offset_left = 28.0
+offset_right = 100.0
+offset_bottom = 72.0
+focus_mode = 0
+theme_type_variation = &"ArrowButton"
+icon = ExtResource("2_left")
+expand_icon = true
+
+[node name="RightArrow" type="Button" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -100.0
+offset_right = -28.0
+offset_bottom = 72.0
+grow_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"ArrowButton"
+icon = ExtResource("3_right")
+expand_icon = true

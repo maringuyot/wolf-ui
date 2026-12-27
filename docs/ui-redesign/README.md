@@ -5,7 +5,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 ## Build list
 
 - [x] **1. Colors, font and button styles**
-- [ ] **2. Profile screen:** profiles with a lock when they need a PIN, Exit button, session cards, single-row scrolling, long names
+- [x] **2. Profile screen:** profiles with a lock when they need a PIN, Exit button, session cards, single-row scrolling, long names
 - [ ] **3. App grid and menu:** 3:4 tiles, status strips, menu placement, long lists, long names, missing artwork
 - [ ] **4. PIN panels and sessions:** co-op, profile, join, stop and connect, with errors shown in the panel
 - [ ] **5. Feedback, errors and loading:** starting, failed downloads and starts, connection error, placeholders, empty lists, update button

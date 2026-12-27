@@ -14,6 +14,9 @@ public partial class HoverFocus : Node
     private static readonly StringName[] HoverColors = ["font_hover_color", "icon_hover_color"];
     private static readonly StringName[] FocusColors = ["font_focus_color", "icon_focus_color"];
 
+    /// <summary>True while the mouse, rather than a key or button, is moving the focus.</summary>
+    public static bool IsMovingFocus { get; private set; }
+
     private bool _mouseMoved;
     private Button? _focusedButton;
 
@@ -64,7 +67,9 @@ public partial class HoverFocus : Node
         var scroll = node as ScrollContainer;
         var (horizontal, vertical) = (scroll?.ScrollHorizontal ?? 0, scroll?.ScrollVertical ?? 0);
 
+        IsMovingFocus = true;
         target.GrabFocus();
+        IsMovingFocus = false;
 
         if (scroll is null) return;
         scroll.ScrollHorizontal = horizontal;

@@ -1,24 +1,39 @@
-[gd_scene load_steps=3 format=3 uid="uid://i2pa0j4ijr4s"]
+[gd_scene load_steps=4 format=3 uid="uid://i2pa0j4ijr4s"]
 
-[ext_resource type="Texture2D" uid="uid://jm7amjpwndkb" path="res://Icons/default_profile_icon.png" id="1_3fp83"]
 [ext_resource type="Script" uid="uid://co6uuhwci2mbc" path="res://Scenes/Main/Body/Users/Profile.cs" id="2_0h5hp"]
+[ext_resource type="Texture2D" uid="uid://b2ldm8oo4qslv" path="res://Icons/Wolf-UI/avatar.svg" id="3_avatar"]
+[ext_resource type="Texture2D" uid="uid://ctftnomm8d1y1" path="res://Icons/Wolf-UI/lock.svg" id="4_lock"]
 
 [node name="Profile" type="Button"]
-custom_minimum_size = Vector2(270, 360)
-anchors_preset = -1
-anchor_left = 0.429688
-anchor_top = 0.333333
-anchor_right = 0.570312
-anchor_bottom = 0.666667
+custom_minimum_size = Vector2(260, 342)
+offset_right = 260.0
+offset_bottom = 342.0
+size_flags_vertical = 0
+theme_type_variation = &"PlainButton"
+script = ExtResource("2_0h5hp")
+
+[node name="Picture" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 260)
+layout_mode = 1
+offset_right = 260.0
+offset_bottom = 260.0
+mouse_filter = 2
+
+[node name="FocusRing" type="Panel" parent="Picture"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
-theme_type_variation = &"TileButton"
-script = ExtResource("2_0h5hp")
-metadata/_edit_use_anchors_ = true
+mouse_filter = 2
+theme_type_variation = &"CircleRing"
 
-[node name="Art" type="Panel" parent="."]
+[node name="Art" type="Panel" parent="Picture"]
+unique_name_in_owner = true
 clip_children = 2
 layout_mode = 1
 anchors_preset = 15
@@ -27,9 +42,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"AppCardBackground"
+theme_type_variation = &"Circle"
 
-[node name="ProfileIcon" type="TextureRect" parent="Art"]
+[node name="ProfileIcon" type="TextureRect" parent="Picture/Art"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -38,32 +53,50 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("1_3fp83")
+texture = ExtResource("3_avatar")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -90.0
-offset_top = -48.0
-offset_right = 90.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 25
-
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="NameLabel" type="Label" parent="MarginContainer/PanelContainer"]
+[node name="LockBadge" type="Panel" parent="Picture"]
 unique_name_in_owner = true
-layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"LockBadge"
+
+[node name="LockIcon" type="TextureRect" parent="Picture/LockBadge"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+mouse_filter = 2
+texture = ExtResource("4_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -15.0
+offset_top = 292.0
+offset_right = 275.0
+offset_bottom = 342.0
+theme_type_variation = &"ProfileName"
 text = "User"
 horizontal_alignment = 1
+text_overrun_behavior = 3
