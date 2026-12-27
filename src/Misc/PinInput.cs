@@ -132,6 +132,22 @@ public partial class PinInput : CenterContainer
         };
     }
 
+    // Keep typing working while the highlight is on a number button.
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true } key || PinLineEdit.HasFocus())
+            return;
+
+        if (key.Keycode == Key.Backspace)
+            PinLineEdit.Text = PinLineEdit.Text.Left(PinLineEdit.Text.Length - 1);
+        else if (key.Unicode is >= '0' and <= '9')
+            PinLineEdit.Text += (char)key.Unicode;
+        else
+            return;
+
+        GetViewport().SetInputAsHandled();
+    }
+
     [GeneratedRegex("[0-9]")]
     private static partial Regex NumericRegex();
 }

@@ -16,6 +16,8 @@ public partial class QuestionDialogue : CenterContainer
     private QuestionDialogue() { }
 #nullable enable
 
+    private const float MaxContentHeight = 480;
+
     private Dictionary<string, Func<bool>>? _keybinds;
 
     [Signal]
@@ -99,8 +101,18 @@ public partial class QuestionDialogue : CenterContainer
         }
     }
 
+    // Grow the dialogue with its text, so that only long texts need scrolling.
+    private void FitContentHeight()
+    {
+        var height = Math.Min(ContentLabel.GetCombinedMinimumSize().Y, MaxContentHeight);
+        ScrollContainer.CustomMinimumSize = new Vector2(0, height);
+    }
+
     public override void _Ready()
     {
+        ContentLabel.MinimumSizeChanged += FitContentHeight;
+        FitContentHeight();
+
         if (Engine.IsEditorHint())
         {
             TitleLabel.Text = "QuestionDialogue";

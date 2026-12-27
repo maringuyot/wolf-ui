@@ -4,7 +4,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 
 ## Build list
 
-- [ ] **1. Colors, font and button styles**
+- [x] **1. Colors, font and button styles**
 - [ ] **2. Profile screen:** profiles with a lock when they need a PIN, Exit button, session cards, single-row scrolling, long names
 - [ ] **3. App grid and menu:** 3:4 tiles, status strips, menu placement, long lists, long names, missing artwork
 - [ ] **4. PIN panels and sessions:** co-op, profile, join, stop and connect, with errors shown in the panel
@@ -13,6 +13,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 ## Rules
 
 - Everything works with a controller and with keyboard and mouse.
+- There is only one highlight. Moving the mouse over something moves the highlight there; there is no separate hover style.
 - A menu opens to the right of its tile, or to the left when there is no room. It moves up only as far as needed to stay above the button hints, and keeps its side while open.
 - "Start co-op" opens inside the menu, with the PIN box selected. The number pad opens when the box is pressed. Back closes one step at a time: number pad, co-op part, menu.
 - A PIN being chosen for co-op is visible. PINs typed to open a profile, or to join or stop a session, show as dots.
@@ -38,7 +39,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 | Dimmed background | `rgba(6, 9, 11, .88)` |
 | App tile | 264x352, 6 per row |
 | Status strip | 54 high |
-| Focus ring | 5 wide, 5 away |
+| Focus ring | 5 wide, 5 away, corner radius 24 around art with radius 14, so the gap is even |
 
 ## Known limitation
 

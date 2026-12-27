@@ -40,46 +40,49 @@ mouse_filter = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 475)
 layout_mode = 2
+theme_type_variation = &"TileButton"
 expand_icon = true
 
-[node name="Panel" type="Panel" parent="HBoxContainer/AppButton"]
+[node name="Art" type="Panel" parent="HBoxContainer/AppButton"]
+clip_children = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_type_variation = &"AppCardBackground"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/AppButton"]
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/AppButton/Art"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Control" type="Control" parent="HBoxContainer/AppButton/VBoxContainer"]
+[node name="Control" type="Control" parent="HBoxContainer/AppButton/Art/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="AppIcon" type="TextureRect" parent="HBoxContainer/AppButton/VBoxContainer/Control"]
+[node name="AppIcon" type="TextureRect" parent="HBoxContainer/AppButton/Art/VBoxContainer/Control"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 0.5
-offset_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 3
+mouse_filter = 2
 expand_mode = 4
 stretch_mode = 6
 
-[node name="DisabledIndicator" type="ColorRect" parent="HBoxContainer/AppButton/VBoxContainer/Control"]
+[node name="DisabledIndicator" type="ColorRect" parent="HBoxContainer/AppButton/Art/VBoxContainer/Control"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -91,11 +94,11 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.75)
 
-[node name="NameMargin" type="MarginContainer" parent="HBoxContainer/AppButton/VBoxContainer"]
+[node name="NameMargin" type="MarginContainer" parent="HBoxContainer/AppButton/Art/VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="HBoxContainer/AppButton/VBoxContainer/NameMargin"]
+[node name="ProgressBar" type="ProgressBar" parent="HBoxContainer/AppButton/Art/VBoxContainer/NameMargin"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 2
@@ -103,7 +106,7 @@ size_flags_vertical = 1
 mouse_filter = 2
 show_percentage = false
 
-[node name="AppName" type="Label" parent="HBoxContainer/AppButton/VBoxContainer/NameMargin"]
+[node name="AppName" type="Label" parent="HBoxContainer/AppButton/Art/VBoxContainer/NameMargin"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
@@ -113,7 +116,7 @@ text = "NAME"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="AppCardCorner" type="PanelContainer" parent="HBoxContainer/AppButton"]
+[node name="AppCardCorner" type="PanelContainer" parent="HBoxContainer/AppButton/Art"]
 layout_mode = 2
 offset_left = -0.5
 offset_top = -0.5
@@ -121,9 +124,10 @@ offset_right = 65.5
 offset_bottom = 64.5
 size_flags_horizontal = 0
 size_flags_vertical = 0
+mouse_filter = 2
 theme_type_variation = &"AppCardCorner"
 
-[node name="LoadingMargin" type="MarginContainer" parent="HBoxContainer/AppButton/AppCardCorner"]
+[node name="LoadingMargin" type="MarginContainer" parent="HBoxContainer/AppButton/Art/AppCardCorner"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 10
@@ -131,7 +135,7 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 30
 theme_override_constants/margin_bottom = 30
 
-[node name="DownloadHint" type="TextureRect" parent="HBoxContainer/AppButton/AppCardCorner/LoadingMargin"]
+[node name="DownloadHint" type="TextureRect" parent="HBoxContainer/AppButton/Art/AppCardCorner/LoadingMargin"]
 unique_name_in_owner = true
 visible = false
 self_modulate = Color(0.757453, 0.0663632, 0, 1)
@@ -144,7 +148,7 @@ expand_mode = 2
 stretch_mode = 4
 script = ExtResource("3_8t7no")
 
-[node name="PlayingHint" type="TextureRect" parent="HBoxContainer/AppButton/AppCardCorner/LoadingMargin"]
+[node name="PlayingHint" type="TextureRect" parent="HBoxContainer/AppButton/Art/AppCardCorner/LoadingMargin"]
 unique_name_in_owner = true
 visible = false
 self_modulate = Color(0.773325, 0.641663, 0.178565, 1)
@@ -157,7 +161,7 @@ expand_mode = 2
 stretch_mode = 4
 script = ExtResource("3_8t7no")
 
-[node name="OkHint" type="TextureRect" parent="HBoxContainer/AppButton/AppCardCorner/LoadingMargin"]
+[node name="OkHint" type="TextureRect" parent="HBoxContainer/AppButton/Art/AppCardCorner/LoadingMargin"]
 unique_name_in_owner = true
 self_modulate = Color(0.292571, 0.533571, 0.177747, 1)
 custom_minimum_size = Vector2(15, 15)
@@ -188,6 +192,7 @@ size_flags_vertical = 3
 
 [node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/AppButton/AppMenu"]
 layout_mode = 2
+theme_type_variation = &"PopupWindowContainer"
 
 [node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/AppButton/AppMenu/PanelContainer"]
 layout_mode = 2

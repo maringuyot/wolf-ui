@@ -79,6 +79,7 @@ public partial class App : MarginContainer, IRestorable<App>
 		//AppProgress.Hide();
 		AppButton.Pressed += OnPressed;
 
+		AppMenu.AddToGroup(HoverFocus.MenuGroup);
 		FocusEntered += AppMenu.Hide;
 		MenuButtonCancle.Pressed += AppButton.GrabFocus; //Hides menu via the FocusEntered above
 		MenuButtonUpdate.Pressed += PullImage;
@@ -213,6 +214,16 @@ public partial class App : MarginContainer, IRestorable<App>
 		State = _isImageOnDisc ? _runningLobby is null ? AppState.OK : AppState.PLAYING : AppState.NOTONDISK;
 	}
 
+	// Disabled items can't be focused, so navigation skips over them.
+	private void SetMenuItemEnabled(Button item, bool enabled)
+	{
+		if (!enabled && item.HasFocus())
+			AppButton.GrabFocus();
+
+		item.Disabled = !enabled;
+		item.FocusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None;
+	}
+
 	private void OnStateChanged()
 	{
 		switch (State)
@@ -231,8 +242,8 @@ public partial class App : MarginContainer, IRestorable<App>
 				MenuButtonStart.Text = "Start";
 				MenuButtonStart.Disabled = false;
 				MenuButtonStop.Visible = false;
-				MenuButtonCoop.Disabled = false;
-				MenuButtonUpdate.Disabled = false;
+				SetMenuItemEnabled(MenuButtonCoop, true);
+				SetMenuItemEnabled(MenuButtonUpdate, true);
 
 				MenuButtonStart.FocusNeighborBottom = MenuButtonCoop.GetPath();
 				MenuButtonStart.FocusNext = MenuButtonCoop.GetPath();
@@ -253,7 +264,7 @@ public partial class App : MarginContainer, IRestorable<App>
 					MenuButtonStop.Visible = true;
 				}
 
-				MenuButtonCoop.Disabled = true;
+				SetMenuItemEnabled(MenuButtonCoop, false);
 
 				MenuButtonStart.FocusNeighborBottom = MenuButtonStop.GetPath();
 				MenuButtonStart.FocusNext = MenuButtonStop.GetPath();
@@ -274,8 +285,8 @@ public partial class App : MarginContainer, IRestorable<App>
 				OkHint.Visible = false;
 				ProgressBar.Value = 0;
 
-				MenuButtonCoop.Disabled = true;
-				MenuButtonUpdate.Disabled = true;
+				SetMenuItemEnabled(MenuButtonCoop, false);
+				SetMenuItemEnabled(MenuButtonUpdate, false);
 				MenuButtonStart.Text = "Download";
 
 				DisabledIndicator.Visible = true;
@@ -474,7 +485,7 @@ public partial class App : MarginContainer, IRestorable<App>
 		if (lobbyId is not null)
 			await WolfApi.JoinLobby(lobbyId, WolfApi.SessionId, lobby.Pin);
 
-		MenuButtonCoop.Disabled = false;
+		SetMenuItemEnabled(MenuButtonCoop, State == AppState.OK);
 
 		AppButton.GrabFocus();
 

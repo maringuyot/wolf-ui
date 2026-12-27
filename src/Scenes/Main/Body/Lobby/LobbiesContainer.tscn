@@ -33,7 +33,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 250)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 15
+theme_override_constants/margin_left = 5
 theme_override_constants/margin_right = 15
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Lobbies"]
@@ -43,7 +43,10 @@ size_flags_vertical = 3
 [node name="MarginContainer" type="MarginContainer" parent="Lobbies/ScrollContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="Lobbies" type="HBoxContainer" parent="Lobbies/ScrollContainer/MarginContainer"]
 unique_name_in_owner = true

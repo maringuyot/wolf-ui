@@ -43,6 +43,7 @@ public partial class Main : Control
 		};
 
 		AddChild(time);
+		AddChild(new HoverFocus());
 
 		WolfApi.Init();
 

@@ -48,7 +48,7 @@ public partial class Profile : Button, IRestorable<Profile>
     private async void OnEnteredView()
     {
         if (IconPngPath is not null && IconPngPath != "")
-            Icon = await WolfApi.GetIcon(IconPngPath);
+            ProfileIcon.Texture = await WolfApi.GetIcon(IconPngPath);
     }
     
     private async void OnPressed()

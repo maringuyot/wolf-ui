@@ -45,6 +45,7 @@ public partial class Lobby : Control
         
         
         LobbyMenu?.Hide();
+        LobbyMenu?.AddToGroup(HoverFocus.MenuGroup);
 
         PlayerCountLabel.Text = _lobby?.ConnectedSessions?.Count.ToString() ?? "1";
 
@@ -54,7 +55,7 @@ public partial class Lobby : Control
         LobbyEnteredView += async () =>
         {
             if (_lobby?.IconPngPath is not null && _lobby.IconPngPath != "")
-                LobbyMainButton.Icon = await WolfApi.GetIcon(_lobby.IconPngPath);
+                LobbyIcon.Texture = await WolfApi.GetIcon(_lobby.IconPngPath);
         };
     }
 
