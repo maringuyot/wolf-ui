@@ -1,0 +1,110 @@
+# Wolf-UI redesign
+
+Rules and build list for the new interface, designed at 1920x1080.
+
+## Build list
+
+- [ ] **1. Colors, font and button styles**
+- [ ] **2. Profile screen:** profiles with a lock when they need a PIN, Exit button, session cards, single-row scrolling, long names
+- [ ] **3. App grid and menu:** 3:4 tiles, status strips, menu placement, long lists, long names, missing artwork
+- [ ] **4. PIN panels and sessions:** co-op, profile, join, stop and connect, with errors shown in the panel
+- [ ] **5. Feedback, errors and loading:** starting, failed downloads and starts, connection error, placeholders, empty lists, update button
+
+## Rules
+
+- Everything works with a controller and with keyboard and mouse.
+- A menu opens to the right of its tile, or to the left when there is no room. It moves up only as far as needed to stay above the button hints, and keeps its side while open.
+- "Start co-op" opens inside the menu, with the PIN box selected. The number pad opens when the box is pressed. Back closes one step at a time: number pad, co-op part, menu.
+- A PIN being chosen for co-op is visible. PINs typed to open a profile, or to join or stop a session, show as dots.
+- Stopping a session asks for its PIN. If it has none, it asks for the owner's profile PIN. If neither exists, it asks for confirmation.
+- The "Starting" panel stays for at least 5 seconds, counted from when it opens. Once the app is ready, a new press on A skips the rest.
+- "Up to date" shows for 5 seconds. "Download failed" stays until the user tries again or cancels. A failed download never opens a dialog by itself.
+- Loading placeholders appear only after about 0.3 seconds.
+- Texts don't name a specific streaming client.
+
+## Colors and sizes
+
+| Use | Value |
+| --- | --- |
+| Font | Barlow 500, 600, 700 |
+| Background | `#0f1519` |
+| Card | `#1e282f` |
+| Menu panel, border | `#34454f`, `#7b929f` |
+| Section inside a menu | `#22303a` |
+| Button | `#3d515c` |
+| Accent, text on accent | `#f2b441`, `#1a1406` |
+| Text, dimmed menu item | `#eef2f3`, `#8d9ca4` |
+| Error text, error strip | `#ffb4a3`, `#5c2b24` |
+| Dimmed background | `rgba(6, 9, 11, .88)` |
+| App tile | 264x352, 6 per row |
+| Status strip | 54 high |
+| Focus ring | 5 wide, 5 away |
+
+## Known limitation
+
+Profiles and sessions each scroll in a single row. This should work well up to about 15 users (an estimate, not tested). Beyond that, a grid with several rows would be better.
+
+## Screens
+
+The images aren't stored in the repository. They will be added to the pull request.
+
+### 1. Choose a profile
+
+- Profiles
+- After selecting a profile with a PIN
+- Incorrect profile PIN
+- Profiles with many users and sessions
+
+### 2. Join or stop a session
+
+- Session menu
+- Joining a session with a PIN
+- Incorrect session PIN
+- Stopping a session with a PIN
+- Stopping a session without a PIN
+- Your co-op app is already running
+- Connecting to it with the PIN
+
+### 3. Browse apps
+
+- App grid
+- App menu for each status
+
+### 4. Open an app and start co-op
+
+- App menu
+- After selecting Start co-op
+- After selecting the PIN field
+- Menu when the app is at the right edge
+- Menu when the app is low on the screen
+
+### 5. Feedback
+
+- Starting an app
+- App ready
+- Download failed (banner only)
+- After selecting the failed app
+- After checking for an update
+
+### 6. Errors
+
+- Can’t connect to Wolf
+- App couldn’t start
+- App already open on another device
+- Session ended before joining
+- Session couldn’t be stopped
+
+### 7. Loading
+
+- Loading profiles
+- Loading apps
+
+### 8. Empty lists, long content and updates
+
+- No profiles
+- Profile without apps
+- Long app list, scrolled
+- Long app names and missing artwork
+- Long profile and session names
+- Wolf-UI update ready
+- After selecting the update
