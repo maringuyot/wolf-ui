@@ -340,7 +340,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	private AppMenu.Item[] GetMenuItems()
 	{
-		var cancel = new AppMenu.Item("Cancel", Menu.Close);
+		var cancel = new AppMenu.Item("Cancel", Menu.Cancel);
 		var update = new AppMenu.Item("Check for update", PullImage, Image is not null);
 
 		return State switch
@@ -367,7 +367,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	private void DismissFailure()
 	{
-		Menu.Close();
+		Menu.Cancel();
 		WolfApi.ClearPullFailure(Image);
 		UpdateState();
 	}
@@ -375,7 +375,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	private void DismissStartFailure()
 	{
 		_startState = null;
-		Menu.Close();
+		Menu.Cancel();
 		UpdateState();
 	}
 
@@ -455,6 +455,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 			Menu.Close();
 		SetStartState(AppState.StartFailed);
 		OpenMenu();
+		SoundEffects.Play(SoundEffects.Sound.Error);
 	}
 
 	private static async Task StopLeftover(string lobbyId, List<int>? pin)

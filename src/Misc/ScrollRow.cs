@@ -22,7 +22,13 @@ public partial class ScrollRow : MarginContainer
 {
     public const int SidePadding = 96;
     public const int VerticalPadding = 14;
-    private const double ScrollDuration = 0.2;
+    private const double ScrollDuration = 0.3;
+
+    // Godot scrolls by a part of the width, which is far too fast for a row as wide as the screen.
+    private const float WheelStep = 100;
+    private const float TrackpadSpeed = 20; // About as fast as the fingers, because Godot 4.4 sends each movement twice.
+
+    private static readonly StringName[] Directions = ["ui_left", "ui_right", "ui_up", "ui_down"];
 
     [Export] public bool CenterItems { get; set; }
     [Export] public int FadeWidth { get; set; } = 130;
@@ -33,6 +39,7 @@ public partial class ScrollRow : MarginContainer
     private Control? _lastItem;
     private Tween? _tween;
     private int _scrollTarget;
+    private float _scrollRest; // Less than a pixel, from slow movements.
     private bool _changePending;
 
     public IEnumerable<Control> RowItems => Items.GetChildren().OfType<Control>().Where(c => !c.IsQueuedForDeletion());
@@ -62,8 +69,11 @@ public partial class ScrollRow : MarginContainer
         bar.Changed += UpdateArrows;
         bar.ValueChanged += _ => UpdateArrows();
 
+        Scroller.GuiInput += OnScrollInput;
         LeftArrow.Pressed += () => ScrollByPage(-1);
         RightArrow.Pressed += () => ScrollByPage(1);
+        LeftArrow.GuiInput += @event => LeaveArrow(LeftArrow, @event);
+        RightArrow.GuiInput += @event => LeaveArrow(RightArrow, @event);
 
         Items.ChildOrderChanged += QueueChanged;
         GetViewport().GuiFocusChanged += OnFocusChanged;
@@ -98,6 +108,9 @@ public partial class ScrollRow : MarginContainer
         }
     }
 
+    // Where the row is, or is moving to.
+    private int CurrentTarget => _tween?.IsRunning() == true ? _scrollTarget : Scroller.ScrollHorizontal;
+
     private int MaxScroll
     {
         get
@@ -109,8 +122,30 @@ public partial class ScrollRow : MarginContainer
 
     private void UpdateArrows()
     {
-        LeftArrow.Visible = LeftFade.Visible = Scroller.ScrollHorizontal > 0;
-        RightArrow.Visible = RightFade.Visible = Scroller.ScrollHorizontal < MaxScroll;
+        ShowArrow(LeftArrow, LeftFade, Scroller.ScrollHorizontal > 0);
+        ShowArrow(RightArrow, RightFade, Scroller.ScrollHorizontal < MaxScroll);
+    }
+
+    private void ShowArrow(Button arrow, Control fade, bool isVisible)
+    {
+        if (!isVisible && arrow.HasFocus())
+            FocusItemBeside(arrow);
+        arrow.Visible = fade.Visible = isVisible;
+    }
+
+    // Only the mouse can select an arrow. Any direction then goes back to the items.
+    private void LeaveArrow(Button arrow, InputEvent @event)
+    {
+        if (!Directions.Any(d => @event.IsActionPressed(d, true))) return;
+        FocusItemBeside(arrow);
+        arrow.AcceptEvent();
+    }
+
+    private void FocusItemBeside(Button arrow)
+    {
+        var inView = RowItems.Where(i => Scroller.GetGlobalRect().Encloses(i.GetGlobalRect())).ToList();
+        var item = arrow == LeftArrow ? inView.FirstOrDefault() : inView.LastOrDefault();
+        (item as IRowItem)?.FocusTarget.GrabFocus();
     }
 
     // Several items are often added or removed at once, so update once at the end of the frame.
@@ -122,6 +157,8 @@ public partial class ScrollRow : MarginContainer
         {
             _changePending = false;
             if (!IsInsideTree()) return;
+            // Godot only does this when the width that is needed changed, not when it was larger for a moment.
+            Items.GetParent<Container>().QueueSort();
             UpdateNeighbors();
             Changed?.Invoke();
         }).CallDeferred();
@@ -152,7 +189,7 @@ public partial class ScrollRow : MarginContainer
 
     private void EnsureVisible(Control item)
     {
-        var scroll = _tween?.IsRunning() == true ? _scrollTarget : Scroller.ScrollHorizontal;
+        var scroll = CurrentTarget;
         var left = Items.Position.X + item.Position.X;
         var right = left + item.Size.X;
 
@@ -162,10 +199,35 @@ public partial class ScrollRow : MarginContainer
             ScrollTo(right + FadeWidth - Scroller.Size.X);
     }
 
+    private void OnScrollInput(InputEvent @event)
+    {
+        var distance = @event switch
+        {
+            InputEventPanGesture pan => pan.Delta.X * TrackpadSpeed,
+            InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown or MouseButton.WheelRight } wheel => wheel.Factor * WheelStep,
+            InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelLeft } wheel => -wheel.Factor * WheelStep,
+            _ => 0
+        };
+        if (distance == 0) return;
+
+        Scroller.AcceptEvent();
+        _scrollRest += distance;
+        var pixels = (int)_scrollRest;
+        _scrollRest -= pixels;
+
+        // A wheel moves in steps, which are smoothed. A trackpad is smooth already.
+        if (@event is InputEventMouseButton)
+        {
+            ScrollTo(CurrentTarget + pixels);
+            return;
+        }
+        _tween?.Kill();
+        Scroller.ScrollHorizontal += pixels;
+    }
+
     private void ScrollByPage(int direction)
     {
-        var scroll = _tween?.IsRunning() == true ? _scrollTarget : Scroller.ScrollHorizontal;
-        ScrollTo(scroll + direction * (Scroller.Size.X - 2 * FadeWidth));
+        ScrollTo(CurrentTarget + direction * (Scroller.Size.X - 2 * FadeWidth));
     }
 
     private void ScrollTo(float position)
@@ -176,6 +238,6 @@ public partial class ScrollRow : MarginContainer
 
         _tween = CreateTween();
         _tween.TweenProperty(Scroller, "scroll_horizontal", _scrollTarget, ScrollDuration)
-            .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
     }
 }

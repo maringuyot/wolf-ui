@@ -37,7 +37,8 @@ public static class LobbyActions
         });
     }
 
-    /// <summary>Asks for the PIN of the session, or else for the one of its owner, or else for a confirmation.</summary>
+    /// <summary>Asks for the PIN of the session, or else for the one of its owner, or else for a confirmation.
+    /// The apps of a profile are only shown after entering its PIN, so it isn't asked for again there.</summary>
     public static AppMenu.Item StopItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby)
     {
         var options = new MenuForm.Options("Stop session", pin => Stop(owner, lobby, pin))
@@ -51,7 +52,7 @@ public static class LobbyActions
 
         // Wolf doesn't know about this PIN, so it is only checked here.
         var profile = (Main.Singleton.UserList as UserList)?.FindProfile(lobby.ProfileId ?? lobby.StartedByProfileId);
-        if (profile?.Pin is { } ownerPin)
+        if (owner is not App && profile?.Pin is { } ownerPin)
             return new AppMenu.Item("Stop", options with
             {
                 PinLabel = "Profile PIN",
@@ -105,7 +106,7 @@ public static class LobbyActions
     public static void ShowEnded(IMenuOwner owner, string? name)
     {
         Menu.OpenError(owner, new AppMenu.Notice("This session has ended", $"{name} was closed before you could join."),
-            new AppMenu.Item("OK", Menu.Close));
+            new AppMenu.Item("OK", Menu.Cancel));
     }
 
     // Wolf accepts the request before the session is gone, so this also waits for that.
@@ -135,7 +136,7 @@ public static class LobbyActions
     private static bool HasError(ErrorResponse? response, string text) =>
         response is { Success: false } && response.Error?.Contains(text, StringComparison.OrdinalIgnoreCase) == true;
 
-    private static AppMenu.Item CloseItem(IMenuOwner owner) => new(owner is App ? "Cancel" : "Close", Menu.Close);
+    private static AppMenu.Item CloseItem(IMenuOwner owner) => new(owner is App ? "Cancel" : "Close", Menu.Cancel);
 
     private static void CloseMenu(IMenuOwner owner)
     {

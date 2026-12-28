@@ -65,7 +65,7 @@ public partial class UpdateButton : Button, IMenuOwner
         Menu.Open(this,
         [
             new AppMenu.Item("Close Wolf-UI", () => GetTree().Quit()),
-            new AppMenu.Item("Later", Menu.Close)
+            new AppMenu.Item("Later", Menu.Cancel)
         ], new AppMenu.Notice("Wolf-UI has been updated", "Close it, then open it again to use the new version.", false));
     }
 }

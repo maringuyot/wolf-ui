@@ -55,6 +55,7 @@ public partial class MenuForm : PanelContainer
         _keys = Pad.GetChildren().OfType<Button>().ToList();
         foreach (var key in _keys)
         {
+            key.Pressed += () => SoundEffects.Play(SoundEffects.Sound.Tick);
             if (key.Text.IsValidInt())
                 key.Pressed += () => Type(key.Text);
         }
@@ -138,6 +139,7 @@ public partial class MenuForm : PanelContainer
         else
             return;
 
+        SoundEffects.Play(SoundEffects.Sound.Tick);
         GetViewport().SetInputAsHandled();
     }
 
@@ -206,6 +208,7 @@ public partial class MenuForm : PanelContainer
         ErrorRow.Show();
         UpdatePin();
         FocusFirst();
+        SoundEffects.Play(SoundEffects.Sound.Error);
     }
 
     private async void Confirm()

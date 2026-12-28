@@ -148,7 +148,7 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
         [
             LobbyActions.JoinItem(this, _lobby, "Join", "Join session"),
             LobbyActions.StopItem(this, _lobby),
-            new AppMenu.Item("Close", Menu.Close)
+            new AppMenu.Item("Close", Menu.Cancel)
         ]);
     }
 }

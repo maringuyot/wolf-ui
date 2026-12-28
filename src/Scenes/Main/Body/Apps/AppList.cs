@@ -17,7 +17,7 @@ public partial class AppList : Control
 	private const int RowGap = 36;
 	private const int RowHeight = App.Height + RowGap;
 	private const int RingSpace = 24; // Keeps the focus ring of the first row inside the scrolled area.
-	private const double ScrollDuration = 0.2;
+	private const double ScrollDuration = 0.3;
 
 	public event EventHandler<Resources.WolfAPI.Lobby>? LobbyCreatedEvent;
 	public event EventHandler<string>? LobbyStoppedEvent;
@@ -85,7 +85,7 @@ public partial class AppList : Control
 		if (InputActions.IsActionJustPressed("ui_cancel") && !wasCovered && Main.Singleton.UserList is Control userList)
 		{
 			userList.Visible = true;
-			SoundEffects.PlayAcceptSound();
+			SoundEffects.Play(SoundEffects.Sound.Back);
 		}
 	}
 
@@ -308,6 +308,6 @@ public partial class AppList : Control
 
 		_tween = CreateTween();
 		_tween.TweenProperty(AppScrollContainer, "scroll_vertical", position, ScrollDuration)
-			.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+			.SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
 	}
 }

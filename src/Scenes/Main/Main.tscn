@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://cj111e8qqvul4"]
+[gd_scene load_steps=19 format=3 uid="uid://cj111e8qqvul4"]
 
 [ext_resource type="Script" uid="uid://duwpj7xjak0bd" path="res://Scenes/Main/Main.cs" id="1_xobeq"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
@@ -10,9 +10,7 @@
 [ext_resource type="Script" uid="uid://c4tkdw88qp173" path="res://Scenes/Main/Header/ExitButton.cs" id="8_qdkat"]
 [ext_resource type="PackedScene" uid="uid://dn04imsbhqte8" path="res://Scenes/Main/Body/Users/UserList.tscn" id="10_hcu3t"]
 [ext_resource type="Script" uid="uid://dcscvb3d1pva5" path="res://Misc/SoundEffects.cs" id="10_ykwdk"]
-[ext_resource type="AudioStream" uid="uid://c7e7c53qiijki" path="res://Audio/click.ogg" id="11_ecuro"]
 [ext_resource type="PackedScene" uid="uid://b4qkc5ost514t" path="res://Scenes/Main/Body/Apps/AppList.tscn" id="11_epx8f"]
-[ext_resource type="AudioStream" uid="uid://csnwuih5mmn5g" path="res://Audio/accept.ogg" id="11_hdjvh"]
 [ext_resource type="Script" uid="uid://cb2p4w2ipyjw2" path="res://Misc/InputActions.cs" id="11_xd21n"]
 [ext_resource type="PackedScene" uid="uid://8c0yr4763825" path="res://Scenes/Main/Body/Settings/Settings.tscn" id="11_xggvw"]
 [ext_resource type="Script" uid="uid://bj71nhnsgexja" path="res://Scenes/Main/Footer/ControllerIcon.cs" id="13_epx8f"]
@@ -300,5 +298,3 @@ color = Color(0.0235294, 0.0352941, 0.0431373, 0.88)
 
 [node name="SoundEffects" type="Node" parent="."]
 script = ExtResource("10_ykwdk")
-AcceptSound = ExtResource("11_hdjvh")
-HoverSound = ExtResource("11_ecuro")

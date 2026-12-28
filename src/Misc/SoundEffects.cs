@@ -1,67 +1,107 @@
-using Godot;
+using System;
 using System.Collections.Generic;
-
+using System.Linq;
+using Godot;
 
 namespace WolfUI;
 
+/// <summary>
+/// Plays the sounds of the menus. Moving and selecting are handled here for every button, the rest calls <see cref="Play"/>.
+/// </summary>
 [GlobalClass]
 public partial class SoundEffects : Node
 {
-#nullable disable
-	[Export]
-	AudioStream AcceptSound;
-	[Export]
-	AudioStream HoverSound;
+	/// <summary>
+	/// From the least to the most important: only the last one plays when there are several at once.
+	/// The exception is <see cref="Tick"/>, which plays along with <see cref="Move"/>.
+	/// </summary>
+	public enum Sound
+	{
+		Move,
+		Accept,
+		/// <summary>A key of the number pad, instead of <see cref="Accept"/>.</summary>
+		Tick,
+		Back,
+		Error,
+		Ready
+	}
 
-	private static AudioStreamPlayer2D _hoverSoundPlayer;
-	private static AudioStreamPlayer2D _acceptSoundPlayer;
-#nullable enable
-	private HashSet<Button> _hasSound = [];
+	private const int FramesWithoutMove = 4;
 
-	private static int _lockedAudio;
-	
-	// Called when the node enters the scene tree for the first time.
+	private static readonly StringName[] Directions =
+		["ui_left", "ui_right", "ui_up", "ui_down", "ui_focus_next", "ui_focus_prev"];
+
+	private static Sound? _next;
+	private static bool _hasMoved;
+
+	private readonly Dictionary<Sound, AudioStreamPlayer> _players = [];
+	private readonly HashSet<Button> _hasSound = [];
+	private ulong _inputFrame;
+	private int _framesUntilMove;
+
 	public override void _Ready()
 	{
-		_hasSound = [];
-		_hoverSoundPlayer = new AudioStreamPlayer2D { Stream = HoverSound };
-		_acceptSoundPlayer = new AudioStreamPlayer2D { Stream = AcceptSound };
-		AddChild(_hoverSoundPlayer);
-		AddChild(_acceptSoundPlayer);
+		foreach (var sound in Enum.GetValues<Sound>())
+		{
+			var player = new AudioStreamPlayer
+			{
+				Stream = GD.Load<AudioStream>($"res://Audio/{sound.ToString().ToLower()}.wav"),
+				MaxPolyphony = 10 // Otherwise a sound that is played again cuts off the previous one.
+			};
+			_players[sound] = player;
+			AddChild(player);
+		}
 	}
 
 	public void ApplySoundEffects(Node parent)
 	{
 		foreach (var child in parent.GetChildren())
 		{
-			if (child is Button button && !_hasSound.Contains(button))
+			if (child is Button button && _hasSound.Add(button))
 			{
-
-				button.FocusEntered += PlayHoverSound;
-				button.Pressed += PlayAcceptSound;
-				_hasSound.Add(button);
+				button.FocusEntered += PlayMove;
+				button.Pressed += () => Play(Sound.Accept);
 			}
 			ApplySoundEffects(child);
 		}
 	}
 
-	public static void PlayHoverSound()
+	/// <summary>Plays a sound at the end of this frame, unless a more important one is asked for as well.</summary>
+	public static void Play(Sound sound)
 	{
-		if (_lockedAudio > 0) return;
-		_hoverSoundPlayer.Play();
-		_lockedAudio = 4;
+		if (sound == Sound.Move)
+			_hasMoved = true;
+		else if (_next is null || sound > _next)
+			_next = sound;
 	}
 
-	public static void PlayAcceptSound()
+	public override void _Input(InputEvent @event)
 	{
-		if (_lockedAudio > 0) return;
-		_acceptSoundPlayer.Play();
-		_lockedAudio = 2;
+		if (@event is InputEventMouseButton { Pressed: true } || Directions.Any(d => @event.IsActionPressed(d, true)))
+			_inputFrame = Engine.GetProcessFrames();
 	}
 
 	public override void _Process(double delta)
 	{
-		if (_lockedAudio > 0)
-			_lockedAudio--;
+		if (_framesUntilMove > 0)
+			_framesUntilMove--;
+
+		var (sound, hasMoved) = (_next, _hasMoved);
+		(_next, _hasMoved) = (null, false);
+
+		// Number keys are pressed quickly after moving to them, so both are heard. Others hide the move they cause.
+		if (sound is not (null or Sound.Tick))
+			_framesUntilMove = FramesWithoutMove;
+		if (hasMoved && _framesUntilMove == 0)
+			_players[Sound.Move].Play();
+		if (sound is { } other)
+			_players[other].Play();
+	}
+
+	// The highlight also moves on its own, for example when a page has loaded.
+	private void PlayMove()
+	{
+		if (HoverFocus.IsMovingFocus || Engine.GetProcessFrames() - _inputFrame <= 1)
+			Play(Sound.Move);
 	}
 }

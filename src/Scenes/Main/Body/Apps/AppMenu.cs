@@ -84,7 +84,10 @@ public partial class AppMenu : Control
             Main.Singleton.AcceptHintLabel.Text = "Play now";
             Main.Singleton.CancelHintLabel.Text = "Don’t join";
             if (StartingPart.IsAppReady && InputActions.IsActionJustPressed("ui_cancel"))
+            {
+                SoundEffects.Play(SoundEffects.Sound.Back);
                 StartingPart.DontJoin();
+            }
             return;
         }
 
@@ -107,6 +110,7 @@ public partial class AppMenu : Control
         if (owner is not Control control || !IsInstanceValid(control) || !control.IsVisibleInTree()) return;
         Open(owner, items, notice);
         IsShowingError = true;
+        SoundEffects.Play(SoundEffects.Sound.Error);
     }
 
     /// <summary>Shows that an app is starting. The user can't close this until the app is ready.</summary>
@@ -127,7 +131,7 @@ public partial class AppMenu : Control
     {
         Show(owner);
         _isFormOnly = true;
-        SetItems([new Item("Cancel", Close)], null);
+        SetItems([new Item("Cancel", Cancel)], null);
         Items.MoveChild(FormPart, Message.GetIndex() + 1);
         FormPart.Open(title, form, _buttons[0]);
     }
@@ -158,6 +162,13 @@ public partial class AppMenu : Control
         Place();
     }
 
+    /// <summary>Closes the menu because the user doesn't want any of its options.</summary>
+    public void Cancel()
+    {
+        SoundEffects.Play(SoundEffects.Sound.Back);
+        Close();
+    }
+
     public void Close()
     {
         if (!Visible) return;
@@ -184,6 +195,7 @@ public partial class AppMenu : Control
     // Closes one step at a time: the number pad, the form and then the menu.
     private void GoBack()
     {
+        SoundEffects.Play(SoundEffects.Sound.Back);
         if (FormPart.Visible && FormPart.GoBack()) return;
         if (_openItem >= 0)
             CloseForm(true);
@@ -277,6 +289,6 @@ public partial class AppMenu : Control
     {
         if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right }
             && !StartingPart.Visible)
-            Close();
+            Cancel();
     }
 }

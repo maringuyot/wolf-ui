@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=51 format=3 uid="uid://v418qqxvwy87"]
+[gd_resource type="Theme" load_steps=52 format=3 uid="uid://v418qqxvwy87"]
 
 [ext_resource type="FontFile" uid="uid://bhuyw8y4qdkaf" path="res://Themes/Fonts/Barlow/Barlow-Medium.ttf" id="Medium"]
 [ext_resource type="FontFile" uid="uid://4bk7gugpvm8p" path="res://Themes/Fonts/Barlow/Barlow-SemiBold.ttf" id="SemiBold"]
@@ -280,6 +280,18 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.482353, 0.572549, 0.623529, 1)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+corner_detail = 20
+
+[sub_resource type="StyleBoxFlat" id="ArrowFocus"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.94902, 0.705882, 0.254902, 1)
 corner_radius_top_left = 36
 corner_radius_top_right = 36
 corner_radius_bottom_right = 36
@@ -591,14 +603,16 @@ AppNameSelected/constants/line_spacing = 1
 AppNameSelected/font_sizes/font_size = 27
 AppNameSelected/fonts/font = ExtResource("Bold")
 ArrowButton/base_type = &"Button"
+ArrowButton/colors/icon_focus_color = Color(0.101961, 0.078431, 0.023529, 1)
 ArrowButton/colors/icon_hover_color = Color(1, 1, 1, 1)
-ArrowButton/colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+ArrowButton/colors/icon_hover_pressed_color = Color(0.101961, 0.078431, 0.023529, 1)
 ArrowButton/colors/icon_normal_color = Color(1, 1, 1, 1)
-ArrowButton/colors/icon_pressed_color = Color(1, 1, 1, 1)
+ArrowButton/colors/icon_pressed_color = Color(0.101961, 0.078431, 0.023529, 1)
 ArrowButton/styles/disabled = SubResource("Arrow")
+ArrowButton/styles/focus = SubResource("ArrowFocus")
 ArrowButton/styles/hover = SubResource("Arrow")
 ArrowButton/styles/normal = SubResource("Arrow")
-ArrowButton/styles/pressed = SubResource("Arrow")
+ArrowButton/styles/pressed = SubResource("ArrowFocus")
 Button/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
 Button/colors/font_disabled_color = Color(0.552941, 0.611765, 0.643137, 1)
 Button/colors/font_focus_color = Color(0.101961, 0.078431, 0.023529, 1)

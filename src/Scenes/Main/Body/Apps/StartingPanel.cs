@@ -79,6 +79,7 @@ public partial class StartingPanel : MarginContainer
         UpdateCountdown();
         PlayButton.Show();
         PlayButton.GrabFocus();
+        SoundEffects.Play(SoundEffects.Sound.Ready);
         return _ready.Task;
     }
 

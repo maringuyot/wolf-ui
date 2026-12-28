@@ -142,7 +142,8 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
 
         // Room for two lines, so that a long name isn't cut off when it is selected.
         CustomMinimumSize = new Vector2(diameter, NameTop + 2 * NameLineHeight);
-        Picture.CustomMinimumSize = Picture.Size = new Vector2(diameter, diameter);
+        Picture.CustomMinimumSize = new Vector2(diameter, diameter);
+        Picture.Size = Picture.CustomMinimumSize; // Second, because it can't be smaller than the minimum.
         LockBadge.CustomMinimumSize = new Vector2(badge, badge);
         LockBadge.OffsetLeft = LockBadge.OffsetTop = -badge;
         LockIcon.Size = small ? new Vector2(30, 30) : new Vector2(36, 36);
