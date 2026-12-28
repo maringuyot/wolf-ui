@@ -10,21 +10,28 @@ namespace Resources.WolfAPI;
 
 public partial class WolfApi
 {
-    public static async Task<Texture2D?> GetIcon(App app, double hCacheDuration = 1.0, int retry = 0)
+    /// <summary>The app's own icon, or else the one published for its image. Null when there is neither.</summary>
+    public static string? GetIconPath(App app)
     {
-        if (app.IconPngPath is not null && app.IconPngPath != "") // image set, get image from wolf
-            return await GetIcon(app.IconPngPath, hCacheDuration, retry);
+        if (!string.IsNullOrEmpty(app.IconPngPath))
+            return app.IconPngPath;
 
         if (app.Runner?.Image is null || !app.Runner.Image.Contains("ghcr.io/games-on-whales/"))
             return null;
 
-        var name = app.Runner.Image.TrimPrefix("ghcr.io/games-on-whales/");//.TrimSuffix(":edge");
+        var name = app.Runner.Image.TrimPrefix("ghcr.io/games-on-whales/");
         var idx = name.LastIndexOf(':');
         if (idx >= 0)
             name = name[..idx];
 
-        return await GetIcon($"https://games-on-whales.github.io/wildlife/apps/{name}/assets/icon.png", hCacheDuration, retry);
+        return $"https://games-on-whales.github.io/wildlife/apps/{name}/assets/icon.png";
     }
+
+    public static async Task<Texture2D?> GetIcon(App app, double hCacheDuration = 1.0, int retry = 0)
+    {
+        return GetIconPath(app) is { } path ? await GetIcon(path, hCacheDuration, retry) : null;
+    }
+
     public static async Task<Texture2D?> GetIcon(string iconPath, double hCacheDuration = 1.0, int retry = 0)
     {
         if (retry >= 5)

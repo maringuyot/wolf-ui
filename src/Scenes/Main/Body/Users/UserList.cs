@@ -60,6 +60,7 @@ public partial class UserList : Control
 	private async Task LoadUsers()
 	{
 		Main.Singleton.OptionsButton.Visible = false;
+		Main.Singleton.ActiveProfile.Visible = false;
 		Main.Singleton.HeaderLabel.Text = "";
 
 		var profiles = await WolfApi.GetProfiles();

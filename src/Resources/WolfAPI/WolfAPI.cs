@@ -300,6 +300,8 @@ public partial class WolfApi : Resource
     public delegate void ImageAlreadyUptoDateEventHandler(string imageName);
     [Signal]
     public delegate void ImagePullProgressEventHandler(string imageName, double progress);
+    [Signal]
+    public delegate void ImagePullFailedEventHandler(string imageName);
 
     [Signal]
     public delegate void LobbyJoinEventEventHandler(string lobbyId);    

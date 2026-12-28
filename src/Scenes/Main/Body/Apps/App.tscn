@@ -1,75 +1,50 @@
-[gd_scene load_steps=7 format=3 uid="uid://chspw2lt1qcuc"]
+[gd_scene load_steps=5 format=3 uid="uid://chspw2lt1qcuc"]
 
 [ext_resource type="Script" uid="uid://cvdic2x7x65qx" path="res://Scenes/Main/Body/Apps/App.cs" id="1_u3jln"]
-[ext_resource type="Theme" uid="uid://v418qqxvwy87" path="res://Themes/OLED_theme.tres" id="2_8t7no"]
-[ext_resource type="Texture2D" uid="uid://wpxb54l4wult" path="res://Icons/UI/download-2-circle-svgrepo-com.svg" id="2_is3or"]
-[ext_resource type="Script" uid="uid://dy3vko5i4jvi3" path="res://Scenes/Main/Body/Apps/ThemedSVG.cs" id="3_8t7no"]
-[ext_resource type="Texture2D" uid="uid://d1uaf1ivwb32x" path="res://Icons/UI/play-circle-svgrepo-com.svg" id="4_nooyg"]
-[ext_resource type="Texture2D" uid="uid://cmj2w8tadwl8f" path="res://Icons/UI/check-circle-svgrepo-com.svg" id="5_2ceq8"]
+[ext_resource type="Texture2D" uid="uid://ctftnomm8d1y1" path="res://Icons/Wolf-UI/lock.svg" id="2_lock"]
 
-[node name="App" type="MarginContainer"]
-anchors_preset = -1
-anchor_right = 0.1625
-anchor_bottom = 0.409722
-size_flags_horizontal = 6
-size_flags_vertical = 6
-theme_type_variation = &"AppCard"
+[sub_resource type="Gradient" id="PlaceholderColors"]
+colors = PackedColorArray(0.207843, 0.270588, 0.309804, 1, 0.12549, 0.168627, 0.196078, 1)
+
+[sub_resource type="GradientTexture2D" id="PlaceholderBackground"]
+gradient = SubResource("PlaceholderColors")
+fill_to = Vector2(0, 1)
+
+[node name="App" type="Control"]
+custom_minimum_size = Vector2(264, 406)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 264.0
+offset_bottom = 406.0
+mouse_filter = 2
 script = ExtResource("1_u3jln")
-IconPngPath = ""
-StartVirtualCompositor = false
-Title = ""
-Id = ""
-RenderNode = ""
-State = 4
-_state = 4
-_isImageOnDisc = true
-_wasInView = false
-metadata/_edit_use_anchors_ = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="SpacerLeft" type="Control" parent="HBoxContainer"]
-custom_minimum_size = Vector2(10, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="AppButton" type="Button" parent="HBoxContainer"]
+[node name="Tile" type="Control" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(264, 382)
-layout_mode = 2
-theme_type_variation = &"TileButton"
-expand_icon = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 264.0
+offset_bottom = 406.0
+mouse_filter = 2
 
-[node name="Art" type="Panel" parent="HBoxContainer/AppButton"]
-clip_children = 2
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="FocusRing" type="Panel" parent="Tile"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 264.0
+offset_bottom = 352.0
+mouse_filter = 2
+theme_type_variation = &"TileRing"
+
+[node name="Art" type="Panel" parent="Tile"]
+clip_children = 1
+layout_mode = 0
+offset_right = 264.0
+offset_bottom = 352.0
 mouse_filter = 2
 theme_type_variation = &"AppCardBackground"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/AppButton/Art"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="Control" type="Control" parent="HBoxContainer/AppButton/Art/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="AppIcon" type="TextureRect" parent="HBoxContainer/AppButton/Art/VBoxContainer/Control"]
+[node name="Picture" type="Control" parent="Tile/Art"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -77,14 +52,69 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-size_flags_vertical = 3
 mouse_filter = 2
-expand_mode = 4
+
+[node name="Placeholder" type="TextureRect" parent="Tile/Art/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("PlaceholderBackground")
+expand_mode = 1
+
+[node name="LetterLabel" type="Label" parent="Tile/Art/Picture/Placeholder"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"AppLetter"
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AppIcon" type="TextureRect" parent="Tile/Art/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
 stretch_mode = 6
 
-[node name="DisabledIndicator" type="ColorRect" parent="HBoxContainer/AppButton/Art/VBoxContainer/Control"]
+[node name="Strip" type="ColorRect" parent="Tile/Art"]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -54.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="StripProgress" type="ColorRect" parent="Tile/Art/Strip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.42
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.184314, 0.435294, 0.619608, 1)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Tile/Art/Strip"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -92,168 +122,48 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 0.75)
+theme_override_constants/separation = 10
+alignment = 1
 
-[node name="NameMargin" type="MarginContainer" parent="HBoxContainer/AppButton/Art/VBoxContainer"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="ProgressBar" type="ProgressBar" parent="HBoxContainer/AppButton/Art/VBoxContainer/NameMargin"]
+[node name="StripIcon" type="TextureRect" parent="Tile/Art/Strip/HBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
-size_flags_vertical = 1
-mouse_filter = 2
-show_percentage = false
-
-[node name="AppName" type="Label" parent="HBoxContainer/AppButton/Art/VBoxContainer/NameMargin"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 0)
-layout_mode = 2
-theme = ExtResource("2_8t7no")
-theme_type_variation = &"AppLabel"
-text = "NAME"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="AppCardCorner" type="PanelContainer" parent="HBoxContainer/AppButton/Art"]
-layout_mode = 2
-offset_left = -0.5
-offset_top = -0.5
-offset_right = 65.5
-offset_bottom = 64.5
-size_flags_horizontal = 0
-size_flags_vertical = 0
-mouse_filter = 2
-theme_type_variation = &"AppCardCorner"
-
-[node name="LoadingMargin" type="MarginContainer" parent="HBoxContainer/AppButton/Art/AppCardCorner"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 30
-
-[node name="DownloadHint" type="TextureRect" parent="HBoxContainer/AppButton/Art/AppCardCorner/LoadingMargin"]
-unique_name_in_owner = true
-visible = false
-self_modulate = Color(0.757453, 0.0663632, 0, 1)
-custom_minimum_size = Vector2(15, 15)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"AppCardStatusIconDownload"
-texture = ExtResource("2_is3or")
-expand_mode = 2
-stretch_mode = 4
-script = ExtResource("3_8t7no")
-
-[node name="PlayingHint" type="TextureRect" parent="HBoxContainer/AppButton/Art/AppCardCorner/LoadingMargin"]
-unique_name_in_owner = true
-visible = false
-self_modulate = Color(0.773325, 0.641663, 0.178565, 1)
-custom_minimum_size = Vector2(15, 15)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"AppCardStatusIconPlaying"
-texture = ExtResource("4_nooyg")
-expand_mode = 2
-stretch_mode = 4
-script = ExtResource("3_8t7no")
-
-[node name="OkHint" type="TextureRect" parent="HBoxContainer/AppButton/Art/AppCardCorner/LoadingMargin"]
-unique_name_in_owner = true
-self_modulate = Color(0.292571, 0.533571, 0.177747, 1)
-custom_minimum_size = Vector2(15, 15)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"AppCardStatusIconOk"
-texture = ExtResource("5_2ceq8")
-expand_mode = 2
-stretch_mode = 4
-script = ExtResource("3_8t7no")
-
-[node name="AppMenu" type="CenterContainer" parent="HBoxContainer/AppButton"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -79.5
-offset_top = -76.0
-offset_right = 79.5
-offset_bottom = 76.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/AppButton/AppMenu"]
-layout_mode = 2
-theme_type_variation = &"PopupWindowContainer"
-
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/AppButton/AppMenu/PanelContainer"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/AppButton/AppMenu/PanelContainer/MarginContainer"]
-layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="MenuButtonStart" type="Button" parent="HBoxContainer/AppButton/AppMenu/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="StripLabel" type="Label" parent="Tile/Art/Strip/HBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-focus_neighbor_top = NodePath("../MenuButtonCancle")
-focus_neighbor_bottom = NodePath("../MenuButtonCoop")
-focus_next = NodePath("../MenuButtonCoop")
-focus_previous = NodePath("../MenuButtonCancle")
-text = "Start"
+theme_type_variation = &"StripLabel"
 
-[node name="MenuButtonStop" type="Button" parent="HBoxContainer/AppButton/AppMenu/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="StripLock" type="TextureRect" parent="Tile/Art/Strip/HBoxContainer"]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
-focus_neighbor_top = NodePath("../MenuButtonStart")
-focus_neighbor_bottom = NodePath("../MenuButtonCoop")
-focus_next = NodePath("../MenuButtonCoop")
-focus_previous = NodePath("../MenuButtonStart")
-text = "Stop"
-
-[node name="MenuButtonCoop" type="Button" parent="HBoxContainer/AppButton/AppMenu/PanelContainer/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_top = NodePath("../MenuButtonStart")
-focus_neighbor_bottom = NodePath("../MenuButtonUpdate")
-focus_next = NodePath("../MenuButtonUpdate")
-focus_previous = NodePath("../MenuButtonStart")
-text = "Start Co-op"
-
-[node name="MenuButtonUpdate" type="Button" parent="HBoxContainer/AppButton/AppMenu/PanelContainer/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_top = NodePath("../MenuButtonCoop")
-focus_neighbor_bottom = NodePath("../MenuButtonCancle")
-focus_next = NodePath("../MenuButtonCancle")
-focus_previous = NodePath("../MenuButtonCoop")
-text = "Check for Update"
-
-[node name="MenuButtonCancle" type="Button" parent="HBoxContainer/AppButton/AppMenu/PanelContainer/MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_neighbor_top = NodePath("../MenuButtonUpdate")
-focus_neighbor_bottom = NodePath("../MenuButtonStart")
-focus_next = NodePath("../MenuButtonStart")
-focus_previous = NodePath("../MenuButtonUpdate")
-text = "Cancel"
-
-[node name="SpacerRight" type="Control" parent="HBoxContainer"]
-custom_minimum_size = Vector2(10, 0)
-layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 4
 mouse_filter = 2
+texture = ExtResource("2_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AppButton" type="Button" parent="Tile"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 264.0
+offset_bottom = 352.0
+mouse_filter = 1
+theme_type_variation = &"PlainButton"
+
+[node name="AppName" type="Label" parent="Tile"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 366.0
+offset_right = 264.0
+offset_bottom = 406.0
+theme_type_variation = &"AppName"
+text = "NAME"
+text_overrun_behavior = 3

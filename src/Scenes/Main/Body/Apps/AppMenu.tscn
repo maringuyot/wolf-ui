@@ -1,0 +1,96 @@
+[gd_scene load_steps=2 format=3 uid="uid://c5w0lfappmenu"]
+
+[ext_resource type="Script" uid="uid://g6xx7a2o63k3" path="res://Scenes/Main/Body/Apps/AppMenu.cs" id="1_menu"]
+
+[node name="AppMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0235294, 0.0352941, 0.0431373, 0.88)
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+z_index = 2
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 356.0
+theme_type_variation = &"AppMenu"
+
+[node name="Items" type="VBoxContainer" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Message" type="MarginContainer" parent="Panel/Items"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Items/Message"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MessageTitle" type="Label" parent="Panel/Items/Message/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
+
+[node name="MessageText" type="Label" parent="Panel/Items/Message/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuText"
+autowrap_mode = 3
+
+[node name="Item1" type="Button" parent="Panel/Items"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "Option"
+alignment = 0
+
+[node name="Item2" type="Button" parent="Panel/Items"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "Option"
+alignment = 0
+
+[node name="Item3" type="Button" parent="Panel/Items"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "Option"
+alignment = 0
+
+[node name="Item4" type="Button" parent="Panel/Items"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "Option"
+alignment = 0
+
+[node name="Item5" type="Button" parent="Panel/Items"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "Option"
+alignment = 0

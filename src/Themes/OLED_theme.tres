@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=32 format=3 uid="uid://v418qqxvwy87"]
+[gd_resource type="Theme" load_steps=35 format=3 uid="uid://v418qqxvwy87"]
 
 [ext_resource type="FontFile" uid="uid://bhuyw8y4qdkaf" path="res://Themes/Fonts/Barlow/Barlow-Medium.ttf" id="Medium"]
 [ext_resource type="FontFile" uid="uid://4bk7gugpvm8p" path="res://Themes/Fonts/Barlow/Barlow-SemiBold.ttf" id="SemiBold"]
@@ -200,13 +200,6 @@ bg_color = Color(0.168627, 0.215686, 0.247059, 1)
 [sub_resource type="StyleBoxFlat" id="ProgressFill"]
 bg_color = Color(0.184314, 0.435294, 0.619608, 1)
 
-[sub_resource type="StyleBoxFlat" id="CardCorner"]
-bg_color = Color(0.117647, 0.156863, 0.184314, 1)
-corner_radius_bottom_right = 500
-corner_detail = 1
-expand_margin_right = 17.0
-expand_margin_bottom = 17.0
-
 [sub_resource type="StyleBoxFlat" id="Circle"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 500
@@ -328,27 +321,80 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="MenuItemFocus"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(0.94902, 0.705882, 0.254902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="MenuItemPressed"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(0.85098, 0.611765, 0.180392, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="MenuItemNormal"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(0.058824, 0.082353, 0.098039, 1)
+draw_center = false
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Menu"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.203922, 0.270588, 0.309804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.482353, 0.572549, 0.623529, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 32
+shadow_offset = Vector2(0, 16)
+
 [resource]
 default_font = ExtResource("Medium")
 default_font_size = 24
 AppCardBackground/base_type = &"Panel"
 AppCardBackground/styles/panel = SubResource("Card")
-AppCardCorner/base_type = &"PanelContainer"
-AppCardCorner/styles/panel = SubResource("CardCorner")
-AppCardStatusIconDownload/base_type = &"Label"
-AppCardStatusIconDownload/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
-AppCardStatusIconOk/base_type = &"Label"
-AppCardStatusIconOk/colors/font_color = Color(0.552941, 0.611765, 0.643137, 1)
-AppCardStatusIconPlaying/base_type = &"Label"
-AppCardStatusIconPlaying/colors/font_color = Color(0.94902, 0.705882, 0.254902, 1)
-AppLabel/base_type = &"Label"
-AppLabel/colors/font_outline_color = Color(0.058824, 0.082353, 0.098039, 1)
-AppLabel/constants/outline_size = 5
-AppLabel/font_sizes/font_size = 25
-AppLabel/fonts/font = ExtResource("SemiBold")
-AppListGrid/base_type = &"GridContainer"
-AppListGrid/constants/columns = 6
-AppListGrid/constants/v_separation = 24
+AppLetter/base_type = &"Label"
+AppLetter/colors/font_color = Color(0.87451, 0.901961, 0.913725, 1)
+AppLetter/font_sizes/font_size = 150
+AppLetter/fonts/font = ExtResource("Bold")
+AppMenu/base_type = &"PanelContainer"
+AppMenu/styles/panel = SubResource("Menu")
+AppName/base_type = &"Label"
+AppName/colors/font_color = Color(0.835294, 0.866667, 0.878431, 1)
+AppName/font_sizes/font_size = 27
+AppName/fonts/font = ExtResource("SemiBold")
+AppNameSelected/base_type = &"Label"
+AppNameSelected/colors/font_color = Color(1, 1, 1, 1)
+AppNameSelected/constants/line_spacing = 1
+AppNameSelected/font_sizes/font_size = 27
+AppNameSelected/fonts/font = ExtResource("Bold")
 ArrowButton/base_type = &"Button"
 ArrowButton/colors/icon_hover_color = Color(1, 1, 1, 1)
 ArrowButton/colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
@@ -395,6 +441,10 @@ HScrollBar/styles/grabber_highlight = SubResource("ScrollGrabberActive")
 HScrollBar/styles/grabber_pressed = SubResource("ScrollGrabberActive")
 HScrollBar/styles/scroll = SubResource("ScrollTrack")
 HScrollBar/styles/scroll_focus = SubResource("ScrollTrack")
+HeaderCount/base_type = &"Label"
+HeaderCount/colors/font_color = Color(0.705882, 0.752941, 0.776471, 1)
+HeaderCount/font_sizes/font_size = 52
+HeaderCount/fonts/font = ExtResource("Medium")
 HeaderTitle/base_type = &"Label"
 HeaderTitle/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
 HeaderTitle/font_sizes/font_size = 52
@@ -422,8 +472,32 @@ LineEdit/styles/normal = SubResource("Input")
 LineEdit/styles/read_only = SubResource("Input")
 LockBadge/base_type = &"Panel"
 LockBadge/styles/panel = SubResource("LockBadge")
+MenuItem/base_type = &"Button"
+MenuItem/font_sizes/font_size = 28
+MenuItem/fonts/font = ExtResource("SemiBold")
+MenuItem/styles/disabled = SubResource("MenuItemNormal")
+MenuItem/styles/focus = SubResource("MenuItemFocus")
+MenuItem/styles/hover = SubResource("MenuItemNormal")
+MenuItem/styles/normal = SubResource("MenuItemNormal")
+MenuItem/styles/pressed = SubResource("MenuItemPressed")
+MenuItemSelected/base_type = &"Button"
+MenuItemSelected/font_sizes/font_size = 28
+MenuItemSelected/fonts/font = ExtResource("Bold")
+MenuItemSelected/styles/disabled = SubResource("MenuItemNormal")
+MenuItemSelected/styles/focus = SubResource("MenuItemFocus")
+MenuItemSelected/styles/hover = SubResource("MenuItemNormal")
+MenuItemSelected/styles/normal = SubResource("MenuItemNormal")
+MenuItemSelected/styles/pressed = SubResource("MenuItemPressed")
 MenuPanel/base_type = &"Panel"
 MenuPanel/styles/panel = SubResource("Popup")
+MenuText/base_type = &"Label"
+MenuText/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
+MenuText/font_sizes/font_size = 25
+MenuText/fonts/font = ExtResource("Medium")
+MenuTitle/base_type = &"Label"
+MenuTitle/colors/font_color = Color(1, 0.705882, 0.639216, 1)
+MenuTitle/font_sizes/font_size = 28
+MenuTitle/fonts/font = ExtResource("Bold")
 NavButtons/base_type = &"Button"
 NavButtons/colors/icon_focus_color = Color(0.101961, 0.078431, 0.023529, 1)
 NavButtons/colors/icon_hover_color = Color(0.835294, 0.866667, 0.878431, 1)
@@ -445,6 +519,10 @@ PlainButton/styles/normal = SubResource("Empty")
 PlainButton/styles/pressed = SubResource("Empty")
 PopupWindowContainer/base_type = &"PanelContainer"
 PopupWindowContainer/styles/panel = SubResource("Popup")
+ProfileButtonName/base_type = &"Label"
+ProfileButtonName/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
+ProfileButtonName/font_sizes/font_size = 28
+ProfileButtonName/fonts/font = ExtResource("SemiBold")
 ProfileName/base_type = &"Label"
 ProfileName/colors/font_color = Color(0.764706, 0.803922, 0.823529, 1)
 ProfileName/font_sizes/font_size = 34
@@ -476,6 +554,10 @@ SessionButton/styles/normal = SubResource("SessionCard")
 SessionButton/styles/pressed = SubResource("SessionCard")
 SessionCard/base_type = &"Panel"
 SessionCard/styles/panel = SubResource("SessionCard")
+StripLabel/base_type = &"Label"
+StripLabel/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
+StripLabel/font_sizes/font_size = 24
+StripLabel/fonts/font = ExtResource("Bold")
 TileButton/base_type = &"Button"
 TileButton/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
 TileButton/colors/font_disabled_color = Color(0.552941, 0.611765, 0.643137, 1)
@@ -488,6 +570,8 @@ TileButton/styles/focus = SubResource("FocusRing")
 TileButton/styles/hover = SubResource("Tile")
 TileButton/styles/normal = SubResource("Tile")
 TileButton/styles/pressed = SubResource("Tile")
+TileRing/base_type = &"Panel"
+TileRing/styles/panel = SubResource("FocusRing")
 TitleLabel/base_type = &"Label"
 TitleLabel/fonts/font = ExtResource("Bold")
 VScrollBar/styles/grabber = SubResource("ScrollGrabber")

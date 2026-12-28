@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 using Resources.WolfAPI;
 using Skerga.GodotNodeUtilGenerator;
@@ -8,421 +8,120 @@ using WolfUI.Misc;
 namespace WolfUI;
 
 [GlobalClass, Tool, SceneAutoConfigure]
-public partial class App : MarginContainer, IRestorable<App>
+public partial class App : Control, IRestorable<App>
 {
 	private enum AppState
 	{
-		NOTONDISK = 0,
-		DOWNLOADING,
-		PLAYING,
-		OK,
-		NONE
+		Ready,
+		NotDownloaded,
+		Downloading,
+		DownloadFailed,
+		Running,
+		CoopRunning
 	}
-	private AppState _state = AppState.NONE;
-	private AppState State
-	{
-		get => _state;
-		set
-		{
-			if (_state == value) return;
-			_state = value;
-			OnStateChanged();
-		}
-	}
+
+	public const int Width = 264;
+	public const int Height = 406;
+
+	private const double UpToDateDuration = 5;
+
+	private static readonly Texture2D PlayIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/play.svg");
+	private static readonly Texture2D PlayersIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/players.svg");
+	private static readonly Texture2D DownloadIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/download.svg");
+	private static readonly Texture2D ErrorIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/error.svg");
+	private static readonly Texture2D CheckIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/check.svg");
+
+	private static readonly Color Accent = new("f2b441");
+	private static readonly Color OnAccent = new("1a1406");
+	private static readonly Color StripColor = new("2b373f");
+	private static readonly Color StripText = new("eef2f3");
+	private static readonly Color ErrorColor = new("5c2b24");
+	private static readonly Color ErrorText = new("ffd9d0");
+
+	private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+
 	private Resources.WolfAPI.Lobby? _runningLobby;
-	//private Resources.WolfAPI.AppEntry _appEntry;
-	private bool _isImageOnDisc = true;
-	
+	private bool _isImageOnDisk = true;
+	private bool _isUpToDate;
+	private bool _isBusy;
+	private bool _wasInView;
+	private Tween? _fade;
+
 	private App() { }
-	
+
 	public static App Restore()
 	{
 		return Create();
 	}
-	
-	private bool _wasInView;
-	[Signal]
-	private delegate void AppEnteredViewEventHandler();
 
-	[Signal]
-	private delegate void AppRunningEventHandler();
+	private string? Image => Runner?.Image;
 
-	[Signal]
-	private delegate void AppStoppedEventHandler();
-
-	private bool IsAlreadyRunning(Resources.WolfAPI.Lobby lobby)
+	private AppState State
 	{
-		//check if the App.Title is the same as the lobbies Name
-		if (lobby.Name == Title)
-			return true;
-		//check if this app uses the same folder as the lobby 
-		if (Runner?.Name is null || lobby.RunnerStateFolder == $"profile-data/{WolfApi.ActiveProfile.Id}/{Runner.Name}")
-			return true;
-
-		return false;
+		get
+		{
+			if (WolfApi.GetPullProgress(Image) is not null) return AppState.Downloading;
+			if (WolfApi.HasPullFailed(Image)) return AppState.DownloadFailed;
+			if (_runningLobby is not null) return _runningLobby.MultiUser ? AppState.CoopRunning : AppState.Running;
+			return _isImageOnDisk ? AppState.Ready : AppState.NotDownloaded;
+		}
 	}
 
-	// Called when the node enters the scene tree for the first time.
 	public override async void _Ready()
 	{
 		if (Engine.IsEditorHint())
-		{
 			return;
-		}
 
-		if (AppName is null)
-		{
-			return;
-		}
 		AppName.Text = Title;
-		//DownloadIcon.Hide();
-		//AppProgress.Hide();
-		AppButton.Pressed += OnPressed;
+		LetterLabel.Text = string.IsNullOrWhiteSpace(Title) ? "?" : Title.Trim()[..1].ToUpper();
 
-		AppMenu.AddToGroup(HoverFocus.MenuGroup);
-		FocusEntered += AppMenu.Hide;
-		MenuButtonCancle.Pressed += AppButton.GrabFocus; //Hides menu via the FocusEntered above
-		MenuButtonUpdate.Pressed += PullImage;
-		MenuButtonCoop.Pressed += OnCoopPressed;
-		MenuButtonStop.Pressed += OnStopPressed;
-		MenuButtonStart.Pressed += OnStartPressed;
-
-		State = AppState.OK;
+		AppButton.Pressed += OpenMenu;
+		AppButton.FocusEntered += UpdateSelected;
+		AppButton.FocusExited += UpdateSelected;
 
 		if (Main.Singleton.AppList is AppList appList)
 		{
-			appList.LobbyCreatedEvent += OnLobbyCreatedEvent;
-			appList.LobbyStoppedEvent += OnLobbyStoppedEvent;
+			appList.LobbyCreatedEvent += OnLobbyCreated;
+			appList.LobbyStoppedEvent += OnLobbyStopped;
 		}
-
-		AppRunning += () =>
-		{
-			State = AppState.PLAYING;
-		};
-
-		AppStopped += () =>
-		{
-			State = _isImageOnDisc ? AppState.OK : AppState.NOTONDISK;
-		};
 
 		WolfApi.Singleton.ImageUpdated += OnImageUpdated;
 		WolfApi.Singleton.ImageAlreadyUptoDate += OnImageUpdated;
 		WolfApi.Singleton.ImagePullProgress += OnImagePullProgress;
+		WolfApi.Singleton.ImagePullFailed += OnImagePullFailed;
 
-		AppEnteredView += async () =>
-		{
-			AppIcon.Texture = await WolfApi.GetIcon(this);
-		};
-		
-		_isImageOnDisc = await WolfApi.IsImageOnDisk(Runner.Image);
-		
-		async void onTimeout()
-		{
-			_isImageOnDisc = await WolfApi.IsImageOnDisk(Runner.Image);
-			GetTree().CreateTimer(15.0, true).Timeout += onTimeout;
-		};
-		GetTree().CreateTimer(15.0, true).Timeout += onTimeout;
+		UpdateState();
+
+		if (Image is null) return;
+		var isOnDisk = await WolfApi.IsImageOnDisk(Image);
+		if (!IsInstanceValid(this) || !IsInsideTree()) return;
+		_isImageOnDisk = isOnDisk;
+		UpdateState();
 	}
 
 	public override void _ExitTree()
 	{
-		base._ExitTree();
-
 		if (Engine.IsEditorHint())
-		{
 			return;
-		}
+
+		WolfApi.Singleton.ImageUpdated -= OnImageUpdated;
+		WolfApi.Singleton.ImageAlreadyUptoDate -= OnImageUpdated;
+		WolfApi.Singleton.ImagePullProgress -= OnImagePullProgress;
+		WolfApi.Singleton.ImagePullFailed -= OnImagePullFailed;
 
 		if (Main.Singleton.AppList is not AppList appList) return;
-		appList.LobbyCreatedEvent -= OnLobbyCreatedEvent;
-		appList.LobbyStoppedEvent -= OnLobbyStoppedEvent;
+		appList.LobbyCreatedEvent -= OnLobbyCreated;
+		appList.LobbyStoppedEvent -= OnLobbyStopped;
 	}
 
-	private void OnLobbyCreatedEvent(object? caller, Resources.WolfAPI.Lobby lobby)
+	public override void _Process(double delta)
 	{
-		if (!IsInstanceValid(this) || !IsAlreadyRunning(lobby)) return;
-		_runningLobby = lobby;
-		EmitSignalAppRunning();
-	}
+		if (Engine.IsEditorHint() || _wasInView) return;
+		if (Main.Singleton.AppList is not AppList appList
+		    || !GetGlobalRect().Intersection(appList.GetGlobalRect()).HasArea()) return;
 
-	private void OnLobbyStoppedEvent(object? caller, string lobbyId)
-	{
-		if (!IsInstanceValid(this) || lobbyId != _runningLobby?.Id) return;
-		_runningLobby = null;
-		EmitSignalAppStopped();
-	}
-
-	private void OnImageUpdated(string image)
-	{
-		if (!IsInstanceValid(this) || Runner?.Image != image) return;
-		State = _runningLobby is null ? AppState.OK : AppState.PLAYING;
-	}
-
-	private void OnImagePullProgress(string image, double progress)
-	{
-		if (Runner?.Image is null || image != Runner.Image) return;
-		if (!IsInstanceValid(ProgressBar) || !IsInstanceValid(AppButton) || !IsInstanceValid(DisabledIndicator)) return;
-
-		State = AppState.DOWNLOADING;
-
-		if (!ProgressBar.Visible || !AppButton.Disabled || !DisabledIndicator.Visible)
-		{
-			ProgressBar.Visible = true;
-			AppButton.Disabled = true;
-			DisabledIndicator.Visible = true;
-		}
-
-		ProgressBar.Value = progress;
-	}
-
-	public override async void _Process(double delta)
-	{
-		base._Process(delta);
-
-		if (Engine.IsEditorHint())
-		{
-			return;
-		}
-
-		if (!_wasInView 
-		    && Main.Singleton.AppList is AppList appList 
-		    && GetGlobalRect().Intersection(appList.GetGlobalRect()).HasArea())
-		{
-			EmitSignalAppEnteredView();
-			_wasInView = true;
-		}
-
-
-		if (AppMenu.Visible && !(
-				MenuButtonCancle.HasFocus() ||
-				MenuButtonUpdate.HasFocus() ||
-				MenuButtonCoop.HasFocus() ||
-				MenuButtonStop.HasFocus() ||
-				MenuButtonStart.HasFocus())
-			)
-		{
-			AppMenu.Hide();
-		}
-
-		if (AppMenu.Visible && InputActions.IsActionJustPressed("ui_cancel"))
-		{
-			AppButton.GrabFocus();
-		}
-
-		if (Runner?.Image is null || State == AppState.DOWNLOADING) return;
-		
-		State = _isImageOnDisc ? _runningLobby is null ? AppState.OK : AppState.PLAYING : AppState.NOTONDISK;
-	}
-
-	// Disabled items can't be focused, so navigation skips over them.
-	private void SetMenuItemEnabled(Button item, bool enabled)
-	{
-		if (!enabled && item.HasFocus())
-			AppButton.GrabFocus();
-
-		item.Disabled = !enabled;
-		item.FocusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None;
-	}
-
-	private void OnStateChanged()
-	{
-		switch (State)
-		{
-			case AppState.OK:
-				DownloadHint.Visible = false;
-				PlayingHint.Visible = false;
-				OkHint.Visible = true;
-
-				DisabledIndicator.Visible = false;
-				ProgressBar.Visible = false;
-
-				AppButton.Disabled = false;
-				ProgressBar.Value = 0;
-
-				MenuButtonStart.Text = "Start";
-				MenuButtonStart.Disabled = false;
-				MenuButtonStop.Visible = false;
-				SetMenuItemEnabled(MenuButtonCoop, true);
-				SetMenuItemEnabled(MenuButtonUpdate, true);
-
-				MenuButtonStart.FocusNeighborBottom = MenuButtonCoop.GetPath();
-				MenuButtonStart.FocusNext = MenuButtonCoop.GetPath();
-
-				MenuButtonCoop.FocusPrevious = MenuButtonStart.GetPath();
-				MenuButtonCoop.FocusNeighborTop = MenuButtonStart.GetPath();
-				break;
-			
-			case AppState.PLAYING:
-				DownloadHint.Visible = false;
-				PlayingHint.Visible = true;
-				OkHint.Visible = false;
-				ProgressBar.Value = 0;
-
-				if (_runningLobby is not null && !_runningLobby.MultiUser)
-				{
-					MenuButtonStart.Text = "Connect";
-					MenuButtonStop.Visible = true;
-				}
-
-				SetMenuItemEnabled(MenuButtonCoop, false);
-
-				MenuButtonStart.FocusNeighborBottom = MenuButtonStop.GetPath();
-				MenuButtonStart.FocusNext = MenuButtonStop.GetPath();
-
-				MenuButtonStop.FocusPrevious = MenuButtonStart.GetPath();
-				MenuButtonStop.FocusNeighborTop = MenuButtonStart.GetPath();
-
-				MenuButtonStop.FocusNeighborBottom = MenuButtonCoop.GetPath();
-				MenuButtonStop.FocusNext = MenuButtonCoop.GetPath();
-
-				MenuButtonCoop.FocusPrevious = MenuButtonStop.GetPath();
-				MenuButtonCoop.FocusNeighborTop = MenuButtonStop.GetPath();
-				break;
-			
-			case AppState.NOTONDISK:
-				DownloadHint.Visible = true;
-				PlayingHint.Visible = false;
-				OkHint.Visible = false;
-				ProgressBar.Value = 0;
-
-				SetMenuItemEnabled(MenuButtonCoop, false);
-				SetMenuItemEnabled(MenuButtonUpdate, false);
-				MenuButtonStart.Text = "Download";
-
-				DisabledIndicator.Visible = true;
-				break;
-			
-			case AppState.DOWNLOADING:
-				DownloadHint.Visible = true;
-				PlayingHint.Visible = false;
-				OkHint.Visible = false;
-
-				ProgressBar.Visible = true;
-				AppButton.Disabled = true;
-				DisabledIndicator.Visible = true;
-				break;
-			
-			case AppState.NONE:
-				break;
-			
-			default:
-				throw new ArgumentOutOfRangeException();
-		}
-	}
-
-	private void OnPressed()
-	{
-		AppMenu.Visible = true;
-		MenuButtonStart.GrabFocus();
-	}
-
-	private string? GetIconPath()
-	{
-		string icon;
-		if (IconPngPath is null)
-		{
-			if (Runner?.Image is null || !Runner.Image.Contains("ghcr.io/games-on-whales/"))
-				return null;
-
-			var name = Runner.Image.TrimPrefix("ghcr.io/games-on-whales/");
-			var idx = name.LastIndexOf(':');
-			if (idx >= 0)
-				name = name[..idx];
-
-			icon = $"https://games-on-whales.github.io/wildlife/apps/{name}/assets/icon.png";
-		}
-		else
-		{
-			icon = IconPngPath;
-		}
-		return icon;
-	}
-
-	private async void OnStartPressed()
-	{
-		//TODO: check if user already has a open singleplayer lobby for the chosen ap or folder and if yes re-join.
-
-		if (Runner?.Name is null) return;
-
-		MenuButtonStart.Disabled = true;
-
-		if (!_isImageOnDisc)
-		{
-			PullImage();
-			GrabFocus();
-			return;
-		}
-
-		var lobby = _runningLobby;
-
-		var lobbyId = lobby?.Id;
-		if (lobby == null)
-		{
-			var session = await WolfApi.GetSession();
-			if (session?.ClientSettings is null)
-				return;
-
-			lobby = new Resources.WolfAPI.Lobby
-			{
-				ProfileId = WolfApi.ActiveProfile.Id,
-				Name = Title,
-				MultiUser = false,
-				IconPngPath = GetIconPath(),
-				StopWhenEveryoneLeaves = false,
-				RunnerStateFolder = $"profile-data/{WolfApi.ActiveProfile.Id}/{Runner.Name}",
-				Runner = Runner,
-				VideoSettings = new VideoSettings
-				{
-					Width = session.VideoWidth,
-					Height = session.VideoHeight,
-					RefreshRate = session.VideoRefreshRate,
-					RunnerRenderNode = RenderNode,
-					WaylandRenderNode = RenderNode,
-					VideoProducerBufferCaps = System.Environment.GetEnvironmentVariable("WOLF_VIDEO_BUFFER_CAPS") ?? ""
-				},
-				AudioSettings = new AudioSettings
-				{
-					ChannelCount = session.AudioChannelCount
-				},
-				ClientSettings = session.ClientSettings
-			};
-			lobbyId = await WolfApi.CreateLobby(lobby);
-		}
-
-		State = AppState.PLAYING;
-
-
-		if (lobbyId is not null)
-		{
-			var response = await WolfApi.JoinLobby(lobbyId, WolfApi.SessionId);
-			if (response?.Success == false)
-			{
-				await QuestionDialogue.OpenDialogue("Lobby full", "The Lobby you tried joining is Full.", new Dictionary<string, bool>()
-				{
-					{"OK", true}
-				});
-			}
-		}
-
-
-		MenuButtonStart.Disabled = false;
-
-		AppButton.GrabFocus();
-	}
-
-	private async void OnStopPressed()
-	{
-		if (_runningLobby?.Id is null)
-			return;
-
-
-		MenuButtonStop.Disabled = true;
-		await WolfApi.StopLobby(_runningLobby.Id);
-		MenuButtonStop.Disabled = false;
-
-		State = _isImageOnDisc ? AppState.NOTONDISK : AppState.OK;
-
-		AppButton.GrabFocus();
+		_wasInView = true;
+		LoadArtwork();
 	}
 
 	public new void GrabFocus()
@@ -430,25 +129,271 @@ public partial class App : MarginContainer, IRestorable<App>
 		AppButton.GrabFocus();
 	}
 
-	private async void OnCoopPressed()
+	/// <summary>Shows the tile above the dimmed screen while its menu is open.</summary>
+	public void Lift()
 	{
-		if (Runner?.Name is null)
-			return;
+		Tile.TopLevel = true;
+		Tile.ZIndex = 1;
+		Tile.Position = GlobalPosition;
+		AppButton.MouseFilter = MouseFilterEnum.Ignore;
+		UpdateSelected();
+	}
 
-		MenuButtonCoop.Disabled = true;
+	public void Lower()
+	{
+		Tile.TopLevel = false;
+		Tile.ZIndex = 0;
+		Tile.Position = Vector2.Zero;
+		AppButton.MouseFilter = MouseFilterEnum.Pass;
+		UpdateSelected();
+	}
+
+	// Until the artwork is loaded, or when there is none, the first letter of the name is shown.
+	private async void LoadArtwork()
+	{
+		var artwork = await WolfApi.GetIcon(this);
+		if (artwork is null || !IsInstanceValid(this)) return;
+		AppIcon.Texture = artwork;
+		Placeholder.Hide();
+	}
+
+	// The selected name may use a second line, the others are cut off.
+	private void UpdateSelected()
+	{
+		var selected = AppButton.HasFocus() || Menu.IsOpenFor(this);
+		FocusRing.Visible = selected;
+		AppName.ThemeTypeVariation = selected ? "AppNameSelected" : "AppName";
+		AppName.AutowrapMode = selected ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+		AppName.MaxLinesVisible = selected ? 2 : 1;
+		AppName.Size = new Vector2(Width, selected ? 72 : 40);
+	}
+
+	private bool IsRunningIn(Resources.WolfAPI.Lobby lobby)
+	{
+		return lobby.Name == Title || (Runner?.Name is not null && lobby.RunnerStateFolder == StateFolder);
+	}
+
+	private string StateFolder => $"profile-data/{WolfApi.ActiveProfile.Id}/{Runner?.Name}";
+
+	private void OnLobbyCreated(object? caller, Resources.WolfAPI.Lobby lobby)
+	{
+		if (!IsRunningIn(lobby)) return;
+		_runningLobby = lobby;
+		UpdateState();
+	}
+
+	private void OnLobbyStopped(object? caller, string lobbyId)
+	{
+		if (lobbyId != _runningLobby?.Id) return;
+		_runningLobby = null;
+		UpdateState();
+	}
+
+	private void OnImagePullProgress(string image, double progress)
+	{
+		if (image == Image) UpdateState();
+	}
+
+	private void OnImagePullFailed(string image)
+	{
+		if (image == Image) UpdateState();
+	}
+
+	private void OnImageUpdated(string image)
+	{
+		if (image != Image) return;
+		_isUpToDate = _isImageOnDisk; // Not after a first download.
+		_isImageOnDisk = true;
+		UpdateState();
+	}
+
+	private void HideUpToDateLater()
+	{
+		_fade = CreateTween();
+		_fade.TweenInterval(UpToDateDuration);
+		_fade.TweenProperty(Strip, "modulate:a", 0f, 0.4);
+		_fade.TweenCallback(Callable.From(() =>
+		{
+			_isUpToDate = false;
+			UpdateState();
+		}));
+	}
+
+	private void UpdateState()
+	{
+		var state = State;
+		var progress = WolfApi.GetPullProgress(Image) ?? 0;
+
+		// Otherwise it would come back once the app is stopped.
+		if (state != AppState.Ready)
+			_isUpToDate = false;
+
+		_fade?.Kill();
+		Strip.Modulate = Colors.White;
+		StripProgress.Visible = state == AppState.Downloading;
+		StripProgress.AnchorRight = (float)(progress / 100);
+		StripLock.Visible = state == AppState.CoopRunning && _runningLobby!.IsPinLocked;
+
+		switch (state)
+		{
+			case AppState.Running:
+				ShowStrip("Running", PlayIcon, Accent, OnAccent);
+				break;
+			case AppState.CoopRunning:
+				ShowStrip("Co-op running", PlayersIcon, Accent, OnAccent);
+				break;
+			case AppState.NotDownloaded:
+				ShowStrip("Not downloaded", DownloadIcon, StripColor, StripText);
+				break;
+			case AppState.Downloading when _isImageOnDisk && progress <= 0:
+				ShowStrip("Checking…", DownloadIcon, StripColor, StripText);
+				break;
+			case AppState.Downloading when progress >= 100:
+				ShowStrip("Installing…", DownloadIcon, StripColor, Colors.White);
+				break;
+			case AppState.Downloading:
+				ShowStrip($"Downloading {progress:0}%", DownloadIcon, StripColor, Colors.White);
+				break;
+			case AppState.DownloadFailed:
+				ShowStrip("Download failed", ErrorIcon, ErrorColor, ErrorText);
+				break;
+			case AppState.Ready when _isUpToDate:
+				ShowStrip("Up to date", CheckIcon, StripColor, Colors.White);
+				HideUpToDateLater();
+				break;
+			default:
+				Strip.Hide();
+				break;
+		}
+
+		Picture.Modulate = new Color(1, 1, 1, _isImageOnDisk ? 1 : 0.4f);
+		AppButton.Disabled = state == AppState.Downloading;
+
+		if (!Menu.IsOpenFor(this)) return;
+		if (state == AppState.Downloading)
+			Menu.Close();
+		else
+			Menu.SetItems(GetMenuItems(), GetMenuNotice());
+	}
+
+	private void ShowStrip(string text, Texture2D icon, Color background, Color foreground)
+	{
+		Strip.Color = background;
+		StripIcon.Texture = icon;
+		StripLabel.Text = text;
+		StripIcon.SelfModulate = StripLock.SelfModulate = StripLabel.SelfModulate = foreground;
+		Strip.Show();
+	}
+
+	private void OpenMenu()
+	{
+		if (_isBusy) return;
+		Menu.Open(this, GetMenuItems(), GetMenuNotice());
+	}
+
+	private AppMenu.Notice? GetMenuNotice()
+	{
+		return State == AppState.DownloadFailed
+			? new AppMenu.Notice("Download failed", $"Wolf couldn’t download {Title}.")
+			: null;
+	}
+
+	private AppMenu.Item[] GetMenuItems()
+	{
+		var cancel = new AppMenu.Item("Cancel", Menu.Close);
+		var update = new AppMenu.Item("Check for update", PullImage, Image is not null);
+
+		return State switch
+		{
+			AppState.NotDownloaded => [new("Download", PullImage), cancel],
+			AppState.DownloadFailed => [new("Try again", PullImage), new("Cancel", DismissFailure)],
+			AppState.Running or AppState.CoopRunning =>
+				[new("Connect", Connect), new("Stop", Stop), cancel],
+			_ => [new("Start", Start), new("Start co-op", StartCoop), update, cancel]
+		};
+	}
+
+	private void PullImage()
+	{
+		Menu.Close();
+		if (Image is not null)
+			WolfApi.PullImage(Image);
+	}
+
+	private void DismissFailure()
+	{
+		Menu.Close();
+		WolfApi.ClearPullFailure(Image);
+		UpdateState();
+	}
+
+	private async void Start()
+	{
+		if (!BeginAction()) return;
+		await CreateAndJoin(false, null);
+		_isBusy = false;
+	}
+
+	private async void StartCoop()
+	{
+		if (!BeginAction()) return;
+
+		var usePin = await QuestionDialogue.OpenDialogue("Pin", "Add Pin to Lobby?",
+			new Dictionary<string, bool> { { "Yes", true }, { "No", false } },
+			new Dictionary<string, System.Func<bool>> { { "No", () => InputActions.IsActionJustPressed("ui_cancel") } });
+		var pin = usePin ? await PinInput.RequestPin() : null;
+		if (pin is not { Count: 0 }) // Empty when the user cancels.
+			await CreateAndJoin(true, pin);
+		_isBusy = false;
+	}
+
+	private async void Connect()
+	{
+		var lobby = _runningLobby;
+		if (lobby?.Id is null || !BeginAction()) return;
+
+		var pin = lobby.IsPinLocked ? await PinInput.RequestPin() : null;
+		if (pin is not { Count: 0 })
+			await Join(lobby.Id, pin);
+		_isBusy = false;
+	}
+
+	private async void Stop()
+	{
+		var lobby = _runningLobby;
+		if (lobby?.Id is null || !BeginAction()) return;
+
+		var pin = lobby.IsPinLocked ? await PinInput.RequestPin() : null;
+		if (pin is not { Count: 0 })
+			await WolfApi.StopLobby(lobby.Id, pin); // The tile changes once Wolf reports the session as stopped.
+		_isBusy = false;
+	}
+
+	// Pressing the tile again while an action is running does nothing.
+	private bool BeginAction()
+	{
+		Menu.Close();
+		if (_isBusy) return false;
+		_isBusy = true;
+		return true;
+	}
+
+	private async Task CreateAndJoin(bool coop, List<int>? pin)
+	{
+		if (Runner?.Name is null) return;
 
 		var session = await WolfApi.GetSession();
-		if (session?.ClientSettings is null)
-			return;
+		if (session?.ClientSettings is null) return;
 
-		Resources.WolfAPI.Lobby lobby = new()
+		var lobbyId = await WolfApi.CreateLobby(new Resources.WolfAPI.Lobby
 		{
 			ProfileId = WolfApi.ActiveProfile.Id,
 			Name = Title,
-			MultiUser = true,
-			IconPngPath = GetIconPath(),
+			MultiUser = coop,
+			Pin = pin,
+			IconPngPath = WolfApi.GetIconPath(this),
 			StopWhenEveryoneLeaves = false,
-			RunnerStateFolder = $"profile-data/{WolfApi.ActiveProfile.Id}/{Runner.Name}",
+			RunnerStateFolder = StateFolder,
 			Runner = Runner,
 			VideoSettings = new VideoSettings
 			{
@@ -464,39 +409,18 @@ public partial class App : MarginContainer, IRestorable<App>
 				ChannelCount = session.AudioChannelCount
 			},
 			ClientSettings = session.ClientSettings
-		};
+		});
 
-		if (await QuestionDialogue.OpenDialogue("Pin", "Add Pin to Lobby?",
-			new Dictionary<string, bool> {
-				{ "Yes", true },
-				{ "No", false }
-			},
-			new Dictionary<string, Func<bool>>
-			{
-				{"No", () => InputActions.IsActionJustPressed("ui_cancel") }
-			}
-		))
-		{
-			var pin = await PinInput.RequestPin();
-			lobby.Pin = pin;
-		}
-
-		var lobbyId = await WolfApi.CreateLobby(lobby);
 		if (lobbyId is not null)
-			await WolfApi.JoinLobby(lobbyId, WolfApi.SessionId, lobby.Pin);
-
-		SetMenuItemEnabled(MenuButtonCoop, State == AppState.OK);
-
-		AppButton.GrabFocus();
-
-		State = AppState.PLAYING;
+			await Join(lobbyId, pin);
 	}
 
-	private void PullImage()
+	private async Task Join(string lobbyId, List<int>? pin)
 	{
-		State = AppState.DOWNLOADING;
-		AppButton.GrabFocus();
-		if (Runner?.Image is null) return;
-		WolfApi.PullImage(Runner.Image);
+		var response = await WolfApi.JoinLobby(lobbyId, WolfApi.SessionId, pin);
+		if (response?.Success != false) return;
+
+		await QuestionDialogue.OpenDialogue($"Couldn’t connect to {Title}", response.Error ?? "",
+			new Dictionary<string, bool> { { "OK", true } });
 	}
 }

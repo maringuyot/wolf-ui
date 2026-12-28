@@ -12,7 +12,6 @@ public class ControlCounter
 public partial class InputActions : HBoxContainer
 {
     [Export] private Control _cancelContainer = null!;
-    [Export] private Control _backContainer = null!;
     
     private static Dictionary<string, ControlCounter> _checkCounter =  new Dictionary<string, ControlCounter>();
     private static InputActions _singleton = null!;
@@ -20,11 +19,6 @@ public partial class InputActions : HBoxContainer
     public override void _Ready()
     {
         _singleton ??= this;
-        _checkCounter["ui_select"] = new ControlCounter()
-        {
-            counter = 0,
-            control = _backContainer,
-        };
         _checkCounter["ui_cancel"] = new ControlCounter()
         {
             counter = 0,

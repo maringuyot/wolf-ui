@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -89,104 +91,131 @@ public partial class WolfApi
         public long Total { get; init; }
     }
 
+    // Kept here so that they survive leaving the app grid. Written from the background tasks below.
+    private static readonly ConcurrentDictionary<string, double> PullProgress = new();
+    private static readonly ConcurrentDictionary<string, bool> FailedPulls = new();
+
+    /// <summary>The progress of a running pull in percent, or null when the image isn't being pulled.</summary>
+    public static double? GetPullProgress(string? imageName) =>
+        imageName is not null && PullProgress.TryGetValue(imageName, out var progress) ? progress : null;
+
+    public static bool HasPullFailed(string? imageName) => imageName is not null && FailedPulls.ContainsKey(imageName);
+
+    public static void ClearPullFailure(string? imageName)
+    {
+        if (imageName is not null)
+            FailedPulls.TryRemove(imageName, out _);
+    }
+
+    /// <summary>
+    /// Pulls an image in the background. Ends with one of the signals ImageUpdated, ImageAlreadyUptoDate or ImagePullFailed.
+    /// </summary>
     public static void PullImage(string imageName)
     {
+        if (!PullProgress.TryAdd(imageName, 0))
+            return;
+        ClearPullFailure(imageName);
+
         _ = Task.Run(async () =>
         {
-            var json = $$"""
-             {
-                 "image_name": "{{imageName}}"
-             }
-             """;
-
-            EmitSignalDeferredImagePullProgress(imageName, 0.0);
-
-            Logger.LogInformation("Pulling image: {0}", imageName);
-
-            var reqMsg = new HttpRequestMessage(HttpMethod.Post, $"{Api}/docker/images/pull")
+            StringName result;
+            try
             {
-                Content = new StringContent(json)
-            };
-
-            var response = await HttpClient.SendAsync(reqMsg, HttpCompletionOption.ResponseHeadersRead);
-            Logger.LogInformation("Pull request: {0}", response.StatusCode);
-            if (response.StatusCode != HttpStatusCode.OK)
+                result = await PullImageAsync(imageName);
+            }
+            catch (Exception e)
             {
-                Logger.LogError("Cant Pull Image: {0}, {1}", imageName, response.StatusCode);
+                Logger.LogError("Pulling image {0} failed: {1}", imageName, e.Message);
+                result = SignalName.ImagePullFailed;
             }
 
-            var stream = await response.Content.ReadAsStreamAsync();
-            using var reader = new StreamReader(stream);
-
-            Dictionary<string, PullImageResponse> layerSizes = [];
-            var isUnpacking = false;
-            long lastCurrent = 0;
-            var hasDownloaded = false;
-            while (!reader.EndOfStream)
-            {
-                var line = await reader.ReadLineAsync();
-                if (line is null)
-                    continue;
-
-                var parsed = JsonSerializer.Deserialize<PullImageResponse>(line, JsonOptions);
-                if (parsed is null)
-                    continue;
-
-
-                if (parsed.Success is not null && parsed.Success == true)
-                {
-                    var cacheKey = $"{Api}/docker/images/inspect?image_name={imageName}";
-                    if (_cache.Contains(cacheKey))
-                        _cache.Remove(cacheKey);
-                    _cache.Add(cacheKey, "exists", WolfAPICachePolicy);
-
-                    if (hasDownloaded)
-                        EmitSignalDeferredImageUpdated(imageName);
-                    else
-                        EmitSignalDeferredImageAlreadyUptoDate(imageName);
-
-                    Logger.LogInformation("Image: {0} {1}", imageName, hasDownloaded ? "was Updated" : "is already up to Date");
-                    return;
-                }
-
-                hasDownloaded = true;
-
-                if (parsed.LayerId is null)
-                    continue;
-
-                layerSizes[parsed.LayerId] = new PullImageResponse
-                {
-                    LayerId = parsed.LayerId,
-                    CurrentProgress = parsed.CurrentProgress,
-                    Total = parsed.Total
-                };
-
-                long current = 0;
-                long total = 0;
-
-                foreach (var kv in layerSizes)
-                {
-                    current += kv.Value.CurrentProgress;
-                    total += kv.Value.Total;
-                }
-
-                var sizeTotal = total;
-                total *= 2;
-
-                if (total <= 1000) continue;
-                
-                if (lastCurrent > 0 && lastCurrent > current + 0.3 * lastCurrent)
-                    isUnpacking = true;
-                lastCurrent = current;
-                var percentProgress = 100.0 * (current + (isUnpacking ? sizeTotal : 0)) / total;
-                EmitSignalDeferredImagePullProgress(imageName, percentProgress);
-            }
-
-            return;
-
-            void EmitSignalDeferredImagePullProgress(string argImageName, double progress) => Singleton.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.ImagePullProgress, argImageName, progress);
-            void EmitSignalDeferredImageAlreadyUptoDate(string argImageName) => Singleton.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.ImageAlreadyUptoDate, argImageName);
-            void EmitSignalDeferredImageUpdated(string argImageName) => Singleton.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.ImageUpdated, argImageName);
+            if (result == SignalName.ImagePullFailed)
+                FailedPulls[imageName] = true;
+            PullProgress.TryRemove(imageName, out _);
+            Singleton.CallDeferred(GodotObject.MethodName.EmitSignal, result, imageName);
         });
+    }
+
+    // Returns the signal that tells how the pull ended.
+    private static async Task<StringName> PullImageAsync(string imageName)
+    {
+        var json = $$"""
+         {
+             "image_name": "{{imageName}}"
+         }
+         """;
+
+        EmitSignalDeferredImagePullProgress(imageName, 0.0);
+
+        Logger.LogInformation("Pulling image: {0}", imageName);
+
+        var reqMsg = new HttpRequestMessage(HttpMethod.Post, $"{Api}/docker/images/pull")
+        {
+            Content = new StringContent(json)
+        };
+
+        var response = await HttpClient.SendAsync(reqMsg, HttpCompletionOption.ResponseHeadersRead);
+        Logger.LogInformation("Pull request: {0}", response.StatusCode);
+        if (response.StatusCode != HttpStatusCode.OK)
+        {
+            Logger.LogError("Cant Pull Image: {0}, {1}", imageName, response.StatusCode);
+            return SignalName.ImagePullFailed;
+        }
+
+        var stream = await response.Content.ReadAsStreamAsync();
+        using var reader = new StreamReader(stream);
+
+        Dictionary<string, (long Downloaded, long Total)> layers = [];
+        var hasDownloaded = false;
+        while (!reader.EndOfStream)
+        {
+            var line = await reader.ReadLineAsync();
+            if (line is null)
+                continue;
+
+            var parsed = JsonSerializer.Deserialize<PullImageResponse>(line, JsonOptions);
+            if (parsed is null)
+                continue;
+
+
+            if (parsed.Success == false)
+                break;
+
+            if (parsed.Success == true)
+            {
+                var cacheKey = $"{Api}/docker/images/inspect?image_name={imageName}";
+                if (_cache.Contains(cacheKey))
+                    _cache.Remove(cacheKey);
+                _cache.Add(cacheKey, "exists", WolfAPICachePolicy);
+
+                Logger.LogInformation("Image: {0} {1}", imageName, hasDownloaded ? "was Updated" : "is already up to Date");
+                return hasDownloaded ? SignalName.ImageUpdated : SignalName.ImageAlreadyUptoDate;
+            }
+
+            hasDownloaded = true;
+
+            if (parsed.LayerId is null)
+                continue;
+
+            // Unpacking a layer counts from zero again, so only its highest value is the download.
+            var downloaded = Math.Max(parsed.CurrentProgress, layers.GetValueOrDefault(parsed.LayerId).Downloaded);
+            layers[parsed.LayerId] = (downloaded, parsed.Total);
+
+            var total = layers.Values.Sum(l => l.Total);
+            if (total <= 1000) continue;
+
+            // Stays at 100 while the last layers are unpacked.
+            var percentProgress = Math.Min(100.0 * layers.Values.Sum(l => l.Downloaded) / total, 100);
+            EmitSignalDeferredImagePullProgress(imageName, percentProgress);
+        }
+
+        Logger.LogError("Pulling image {0} ended without success", imageName);
+        return SignalName.ImagePullFailed;
+
+        void EmitSignalDeferredImagePullProgress(string argImageName, double progress)
+        {
+            PullProgress[argImageName] = progress;
+            Singleton.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.ImagePullProgress, argImageName, progress);
+        }
     }
 }

@@ -6,7 +6,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 
 - [x] **1. Colors, font and button styles**
 - [x] **2. Profile screen:** profiles with a lock when they need a PIN, Exit button, session cards, single-row scrolling, long names
-- [ ] **3. App grid and menu:** 3:4 tiles, status strips, menu placement, long lists, long names, missing artwork
+- [x] **3. App grid and menu:** 3:4 tiles, status strips, menu placement, long lists, long names, missing artwork
 - [ ] **4. PIN panels and sessions:** co-op, profile, join, stop and connect, with errors shown in the panel
 - [ ] **5. Feedback, errors and loading:** starting, failed downloads and starts, connection error, placeholders, empty lists, update button
 
@@ -14,11 +14,14 @@ Rules and build list for the new interface, designed at 1920x1080.
 
 - Everything works with a controller and with keyboard and mouse.
 - There is only one highlight. Moving the mouse over something moves the highlight there; there is no separate hover style.
-- A menu opens to the right of its tile, or to the left when there is no room. It moves up only as far as needed to stay above the button hints, and keeps its side while open.
+- A menu opens to the right of its tile, or to the left when there is no room. It moves up only as far as needed to stay above the button hints, and keeps its side while open. The tile keeps its size.
+- The menu of a running app only offers Connect, Stop and Cancel.
+- B (Esc) goes back everywhere. In the app grid it goes back to the profiles, like the Switch profile button beside the power button.
 - "Start co-op" opens inside the menu, with the PIN box selected. The number pad opens when the box is pressed. Back closes one step at a time: number pad, co-op part, menu.
 - A PIN being chosen for co-op is visible. PINs typed to open a profile, or to join or stop a session, show as dots.
 - Stopping a session asks for its PIN. If it has none, it asks for the owner's profile PIN. If neither exists, it asks for confirmation.
 - The "Starting" panel stays for at least 5 seconds, counted from when it opens. Once the app is ready, a new press on A skips the rest.
+- The download percentage only counts the download. "Installing…" shows while the image is unpacked.
 - "Up to date" shows for 5 seconds. "Download failed" stays until the user tries again or cancels. A failed download never opens a dialog by itself.
 - Loading placeholders appear only after about 0.3 seconds.
 - Texts don't name a specific streaming client.
@@ -37,7 +40,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 | Text, dimmed menu item | `#eef2f3`, `#8d9ca4` |
 | Error text, error strip | `#ffb4a3`, `#5c2b24` |
 | Dimmed background | `rgba(6, 9, 11, .88)` |
-| App tile | 264x352, 6 per row |
+| App tile | 264x352, 6 per row (more on wider screens) |
 | Status strip | 54 high |
 | Focus ring | 5 wide, 5 away, corner radius 24 around art with radius 14, so the gap is even |
 

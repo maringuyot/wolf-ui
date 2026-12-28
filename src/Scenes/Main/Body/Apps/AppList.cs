@@ -1,36 +1,53 @@
 using Godot;
 using Resources.WolfAPI;
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using Skerga.GodotNodeUtilGenerator;
-using WolfUI.Misc;
 
 namespace WolfUI;
 
+/// <summary>The apps of the active profile, in a grid that scrolls by whole rows.</summary>
 [Tool, GlobalClass, SceneAutoConfigure(GenerateNewMethod = false)]
 public partial class AppList : Control
 {
-    public event EventHandler<Resources.WolfAPI.Lobby>? LobbyCreatedEvent;
-    public event EventHandler<string>? LobbyStoppedEvent;
+	private const int SideMargin = 96;
+	private const int TopMargin = 8;
+	private const int MinColumnGap = 28;
+	private const int RowGap = 36;
+	private const int RowHeight = App.Height + RowGap;
+	private const int RingSpace = 24; // Keeps the focus ring of the first row inside the scrolled area.
+	private const double ScrollDuration = 0.2;
 
-	// Called when the node enters the scene tree for the first time.
+	public event EventHandler<Resources.WolfAPI.Lobby>? LobbyCreatedEvent;
+	public event EventHandler<string>? LobbyStoppedEvent;
+
+	private Tween? _tween;
+	private App? _lastApp;
+	private int _firstRow;
+	private int _visibleRows = 2;
+	private int _loadCount;
+	private bool _isLoading;
+	private float _panDistance;
+
+	private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+	private List<App> Apps => AppGrid.GetChildren().OfType<App>().Where(a => !a.IsQueuedForDeletion()).ToList();
+	private int RowCount => (Apps.Count + AppGrid.Columns - 1) / AppGrid.Columns;
+
 	public override void _Ready()
 	{
 		if (Engine.IsEditorHint())
 		{
-			ThemeChanged += EditorMockupReady;
-			EditorMockupReady();
+			for (var i = 0; i < 10; i++)
+				AppGrid.AddChild(App.Restore());
 			return;
-		}
-		
-		if (Main.Singleton.controllerMap is not null)
-		{
-			Main.Singleton.controllerMap.UsedControllerChanged += OnControllerChanged;
 		}
 
 		VisibilityChanged += RebuildAppList;
-		ThemeChanged += RebuildAppList;
+		Resized += UpdateLayout;
+		AppScrollContainer.GuiInput += OnScrollInput;
+		RowScrollBar.ValueChanged += row => ScrollToRow((int)row);
+		GetViewport().GuiFocusChanged += OnFocusChanged;
 
 		WolfApi.Singleton.LobbyCreatedEvent += OnLobbyStarted;
 		WolfApi.Singleton.LobbyStoppedEvent += OnLobbyStopped;
@@ -38,165 +55,206 @@ public partial class AppList : Control
 
 	public override void _ExitTree()
 	{
+		if (Engine.IsEditorHint()) return;
+
+		GetViewport().GuiFocusChanged -= OnFocusChanged;
 		WolfApi.Singleton.LobbyCreatedEvent -= OnLobbyStarted;
 		WolfApi.Singleton.LobbyStoppedEvent -= OnLobbyStopped;
 	}
-	
-	private void OnControllerChanged(ControllerMap.ControllerType  controllerType)
-	{
-		if (!Visible) return;
-		
-		// Ensure at least one element is focused when switching to controller.
-		var focus = Main.Singleton.GetViewport().GuiGetFocusOwner();
-		if (focus is not null || Main.Singleton.TopLayer.GetChildCount() > 0) return;
 
-		if (AppGrid.GetChildren().Select(n => n as App).FirstOrDefault(n => n is not null) is { } ctrl)
-			ctrl.GrabFocus();	
-		else
-			Main.Singleton.OptionsButton.GrabFocus();
-
-	}
-	
-	private async void RebuildAppList()
-	{
-		if (!Visible)
-		{
-			Main.Singleton.BackHint.Hide();
-			return;
-		}
-
-		AppGrid.Columns = AppGrid.GetThemeConstant("columns", "AppListGrid").Between(1, 6);
-		Main.Singleton.BackHint.Visible = true;
-		await LoadAppList();
-
-		var lobbies = await WolfApi.GetLobbies();
-		lobbies.ForEach(l => OnLobbyStarted(this, l));
-
-		if (AppGrid.GetChildren().Select(n => n as App).FirstOrDefault(n => n is not null) is { } ctrl)
-			ctrl.GrabFocus();	
-		else
-			Main.Singleton.OptionsButton.GrabFocus();
-	}
-
-	private void OnLobbyStopped(object? caller, string lobbyId)
-	{
-		if (!Visible)
-			return;
-
-		LobbyStoppedEvent?.Invoke(this, lobbyId);
-	}
-
-	private void OnLobbyStarted(object? sender, Resources.WolfAPI.Lobby? lobby)
-	{
-		if (!Visible) return;
-
-		if (lobby?.ProfileId != WolfApi.ActiveProfile.Id &&
-		    lobby?.StartedByProfileId != WolfApi.ActiveProfile.Id) return;
-		if (lobby is null)
-			return;
-		LobbyCreatedEvent?.Invoke(this, lobby);
-	}
+	private bool _wasCovered;
 
 	public override void _Process(double delta)
 	{
-		if (!Visible) return;
-		
-		if (Engine.IsEditorHint())
-		{
-			return;
-		}
+		if (Engine.IsEditorHint() || !Visible) return;
 
-		if (InputActions.IsActionJustPressed("ui_select") && Main.Singleton.UserList is Control userList)
+		var focus = GetViewport().GuiGetFocusOwner();
+		var isCovered = Menu.Visible || Main.Singleton.IsPopupOpen;
+		Main.Singleton.AcceptHintLabel.Text = !isCovered && focus is not null && IsAncestorOf(focus) ? "Options" : "Select";
+		Main.Singleton.CancelHintLabel.Text = isCovered ? "Close" : "Switch profile";
+		// The press that closes a menu or popup must not leave the page as well.
+		var wasCovered = _wasCovered;
+		_wasCovered = isCovered;
+		if (isCovered) return;
+
+		if (focus is null && !_isLoading)
+			FocusLastApp();
+
+		if (InputActions.IsActionJustPressed("ui_cancel") && !wasCovered && Main.Singleton.UserList is Control userList)
 		{
 			userList.Visible = true;
 			SoundEffects.PlayAcceptSound();
 		}
 	}
 
-	private async Task LoadAppList()
+	private async void RebuildAppList()
 	{
-		Main.Singleton.OptionsButton.Visible = true;
-		Main.Singleton.HeaderLabel.Text = "Loading...";
-		
-		
+		Menu.Close();
+		if (!Visible)
+		{
+			Main.Singleton.HeaderCount.Hide();
+			Main.Singleton.AcceptHintLabel.Text = "Select";
+			Main.Singleton.CancelHintLabel.Text = "Close";
+			return;
+		}
+
+		Main.Singleton.HeaderLabel.Text = "Apps";
+		((OptionsButton)Main.Singleton.OptionsButton).ShowProfile(WolfApi.ActiveProfile);
+
+		// The page can be left and opened again while the apps are loading.
+		var load = ++_loadCount;
+		_isLoading = true;
+		Clear();
+		var apps = await WolfApi.GetApps(WolfApi.ActiveProfile);
+		if (load != _loadCount || !Visible) return;
+
+		for (var i = 0; i < apps.Count; i++)
+		{
+			apps[i].Name = $"App {i}";
+			AppGrid.AddChild(apps[i]);
+		}
+		_isLoading = false;
+		UpdateLayout();
+		FocusLastApp();
+
+		var lobbies = await WolfApi.GetLobbies();
+		if (load == _loadCount)
+			lobbies.ForEach(l => OnLobbyStarted(this, l));
+	}
+
+	private void Clear()
+	{
 		foreach (var child in AppGrid.GetChildren())
 		{
-			child.QueueFree();
 			AppGrid.RemoveChild(child);
-		}
-		
-		var enumerator = (await WolfApi.GetApps(WolfApi.ActiveProfile))
-			.Select((value, i) => (value, i));
-		
-		foreach (var vi in enumerator)
-		{
-			vi.value.Name = $"App {vi.i}";
-			AddAppEntry(vi.value);
-		}
-		
-		var firstChildren = AppGrid.GetChildren()[..AppGrid.Columns].OfType<App>();
-		foreach(var child in firstChildren)
-		{
-			child.AppButton.FocusEntered += () =>
-			{
-				AppScrollContainer.ScrollVertical = 0;
-			};
-		};
-		
-		var remainder = AppGrid.GetChildCount() % AppGrid.Columns;
-		var idx = AppGrid.GetChildCount() - (remainder == 0 ? AppGrid.Columns : remainder);
-		var lastChildren = AppGrid.GetChildren()[idx..].OfType<App>();
-		foreach(var child in lastChildren)
-		{
-			child.AppButton.FocusEntered += () =>
-			{
-				AppScrollContainer.ScrollVertical = (int)AppScrollContainer.GetChildren().Cast<Control>().First().Size.X;
-			};
-		};
-		
-		Main.Singleton.HeaderLabel.Text = "Select Application";
-	}
-
-	private void EditorMockupReady()
-	{
-		
-		AppGrid.Columns = AppGrid.GetThemeConstant("columns", "AppListGrid").Between(1, 6);
-		foreach (var child in AppGrid.GetChildren())
 			child.QueueFree();
+		}
+		_lastApp = null;
+		_firstRow = 0;
+		_tween?.Kill();
+		AppScrollContainer.ScrollVertical = 0;
+		RowScrollBar.Hide();
+		Main.Singleton.HeaderCount.Hide();
+	}
 
-		var scene = ResourceLoader.Load<PackedScene>("uid://chspw2lt1qcuc");
-		for (var i = 0; i < 6; i++)
+	private void FocusLastApp()
+	{
+		var apps = Apps;
+		var app = apps.Find(a => a == _lastApp) ?? apps.FirstOrDefault();
+		if (app is not null)
+			app.GrabFocus();
+		else
+			Main.Singleton.OptionsButton.GrabFocus();
+	}
+
+	private void OnLobbyStopped(object? caller, string lobbyId)
+	{
+		if (Visible)
+			LobbyStoppedEvent?.Invoke(this, lobbyId);
+	}
+
+	private void OnLobbyStarted(object? sender, Resources.WolfAPI.Lobby? lobby)
+	{
+		if (!Visible || lobby is null) return;
+		if (lobby.ProfileId != WolfApi.ActiveProfile.Id && lobby.StartedByProfileId != WolfApi.ActiveProfile.Id) return;
+		LobbyCreatedEvent?.Invoke(this, lobby);
+	}
+
+	// Six columns at 1920x1080. Only whole rows are shown.
+	private void UpdateLayout()
+	{
+		var width = (int)Size.X - 2 * SideMargin;
+		var columns = Math.Max(1, (width + MinColumnGap) / (App.Width + MinColumnGap));
+		AppGrid.Columns = columns;
+		if (columns > 1)
+			AppGrid.AddThemeConstantOverride("h_separation", Mathf.RoundToInt((width - columns * App.Width) / (columns - 1f)));
+
+		_visibleRows = Math.Max(1, ((int)Size.Y - TopMargin + RowGap) / RowHeight);
+		AppScrollContainer.OffsetBottom = AppScrollContainer.OffsetTop + RingSpace + _visibleRows * RowHeight;
+
+		var rows = RowCount;
+		var scrolls = rows > _visibleRows;
+		RowScrollBar.Visible = scrolls;
+		RowScrollBar.OffsetBottom = RowScrollBar.OffsetTop + _visibleRows * RowHeight - RowGap;
+		RowScrollBar.MaxValue = rows;
+		RowScrollBar.Page = _visibleRows;
+		Main.Singleton.HeaderCount.Visible = Visible && scrolls;
+		Main.Singleton.HeaderCount.Text = $"({Apps.Count})";
+
+		UpdateNeighbors();
+		ScrollToRow(_firstRow);
+	}
+
+	// Right at the end of a row goes on to the next row, and down always reaches the last row.
+	private void UpdateNeighbors()
+	{
+		var buttons = Apps.Select(a => a.AppButton).ToList();
+		var columns = AppGrid.Columns;
+		for (var i = 0; i < buttons.Count; i++)
 		{
-			for (var j = 0; j < AppGrid.Columns; j++)
-			{
-				AppGrid.AddChild(scene.Instantiate());
-			}
+			var isLastRow = i / columns == (buttons.Count - 1) / columns;
+			var below = isLastRow ? i : Math.Min(i + columns, buttons.Count - 1);
+			var above = i < columns ? Main.Singleton.OptionsButton : buttons[i - columns];
+
+			buttons[i].FocusNeighborLeft = buttons[Math.Max(i - 1, 0)].GetPath();
+			buttons[i].FocusNeighborRight = buttons[Math.Min(i + 1, buttons.Count - 1)].GetPath();
+			buttons[i].FocusNeighborTop = above.GetPath();
+			buttons[i].FocusNeighborBottom = buttons[below].GetPath();
 		}
 	}
 
-	private static Control BuildSpacer()
+	private void OnFocusChanged(Control control)
 	{
-		return new Control()
-		{
-			SizeFlagsHorizontal = SizeFlags.ExpandFill
-		};
+		if (!Visible) return;
+
+		var apps = Apps;
+		var index = apps.FindIndex(a => a.IsAncestorOf(control));
+		if (index < 0) return;
+
+		_lastApp = apps[index];
+		foreach (var button in new[] { Main.Singleton.OptionsButton, Main.Singleton.ExitButton })
+			button.FocusNeighborBottom = _lastApp.AppButton.GetPath();
+
+		// Scrolling would move the app away from under the mouse.
+		if (HoverFocus.IsMovingFocus) return;
+		var row = index / AppGrid.Columns;
+		ScrollToRow(Math.Clamp(_firstRow, row - _visibleRows + 1, row));
 	}
 
-	private void AddAppEntry(App newApp)
+	private void OnScrollInput(InputEvent @event)
 	{
-		if (AppGrid is not { } gridContainer) return;
-		var appEntryCount = gridContainer.GetChildCount();
-		var gridColumns = gridContainer.Columns;
+		switch (@event)
+		{
+			case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel:
+				if (wheel.Pressed)
+					ScrollToRow(_firstRow + (wheel.ButtonIndex == MouseButton.WheelDown ? 1 : -1));
+				break;
 
-		gridContainer.AddChild(newApp);
+			case InputEventPanGesture pan: // Trackpads report many small movements.
+				if (_tween?.IsRunning() == true) break;
+				_panDistance += pan.Delta.Y;
+				if (Math.Abs(_panDistance) < 1) break;
+				ScrollToRow(_firstRow + Math.Sign(_panDistance));
+				_panDistance = 0;
+				break;
 
-		if (appEntryCount < gridColumns) return;
-		var aboveApp = gridContainer.GetChild<App>(appEntryCount - gridColumns);
-		newApp.FocusNeighborTop = aboveApp.GetPath();
+			default:
+				return;
+		}
+		AppScrollContainer.AcceptEvent();
+	}
 
-		if (appEntryCount % gridColumns != 0) return;
-		var app = gridContainer.GetChild<App>(appEntryCount - 1);
-		app.FocusNeighborRight = gridContainer.GetChild<App>(-1).GetPath();
-		gridContainer.GetChild<App>(-1).FocusNeighborLeft = app.GetPath();
+	private void ScrollToRow(int row)
+	{
+		_firstRow = Math.Clamp(row, 0, Math.Max(0, RowCount - _visibleRows));
+		RowScrollBar.SetValueNoSignal(_firstRow);
+
+		_tween?.Kill();
+		var position = _firstRow * RowHeight;
+		if (position == AppScrollContainer.ScrollVertical) return;
+
+		_tween = CreateTween();
+		_tween.TweenProperty(AppScrollContainer, "scroll_vertical", position, ScrollDuration)
+			.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
 	}
 }
