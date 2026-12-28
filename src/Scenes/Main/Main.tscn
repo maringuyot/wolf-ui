@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://cj111e8qqvul4"]
+[gd_scene load_steps=22 format=3 uid="uid://cj111e8qqvul4"]
 
 [ext_resource type="Script" uid="uid://duwpj7xjak0bd" path="res://Scenes/Main/Main.cs" id="1_xobeq"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
@@ -20,6 +20,8 @@
 [ext_resource type="Script" uid="uid://bl4qtym2pauyu" path="res://Scenes/Main/Header/UpdateButton.cs" id="18_update"]
 [ext_resource type="Texture2D" uid="uid://cbvyvdegpy7o7" path="res://Icons/Wolf-UI/update.svg" id="19_update"]
 [ext_resource type="Texture2D" uid="uid://ctdagrscp0jb1" path="res://Icons/Wolf/wolf-logo.svg" id="20_logo"]
+[ext_resource type="Script" uid="uid://bsnmb7qrla7hv" path="res://Scenes/Main/Startup/StartupScreen.cs" id="21_startup"]
+[ext_resource type="Texture2D" uid="uid://chwgbtx8fk72q" path="res://Icons/Wolf/wolf.svg" id="22_wolf"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -175,6 +177,7 @@ theme_override_constants/separation = 14
 [node name="HeaderLogo" type="TextureRect" parent="Header/HBoxContainer/Title"]
 unique_name_in_owner = true
 visible = false
+texture_filter = 4
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
@@ -307,6 +310,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0235294, 0.0352941, 0.0431373, 0.88)
+
+[node name="Startup" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("21_startup")
+_logo = ExtResource("20_logo")
+_wolf = ExtResource("22_wolf")
 
 [node name="SoundEffects" type="Node" parent="."]
 script = ExtResource("10_ykwdk")

@@ -35,6 +35,7 @@ public partial class Main
         if (WolfApi.IsReachable || IsConnectionLost) return;
 
         ((AppMenu)AppMenu).Close();
+        if (IsInstanceValid(Startup)) ((StartupScreen)Startup).Finish();
         HeaderLogo.Hide();
         HeaderLabel.Hide();
         HeaderCount.Hide();

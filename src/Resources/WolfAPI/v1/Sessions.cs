@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Resources.WolfAPI;
@@ -25,6 +26,34 @@ public partial class WolfApi
         };
     }
     
+    /// <summary>True once the user's device is connected to the stream. Only known after <see cref="WatchStream"/>.</summary>
+    public static bool IsStreamConnected { get; private set; }
+
+    private static string? _clientIp;
+
+    /// <summary>Starts keeping <see cref="IsStreamConnected"/> up to date. Returns false if there is no stream.</summary>
+    public static async Task<bool> WatchStream()
+    {
+        _clientIp = (await GetSession())?.ClientIp;
+        return _clientIp is not null;
+    }
+
+    private static void OnStreamResumed(string dataJson)
+    {
+        using var document = JsonDocument.Parse(dataJson);
+        if (document.RootElement.GetProperty("session_id").ToString() == SessionId)
+            IsStreamConnected = true;
+    }
+
+    // Devices keep sending these while they are connected. The other event is missed if it comes before Wolf-UI listens.
+    private static void OnVideoPing(string dataJson)
+    {
+        if (IsStreamConnected || _clientIp is null) return;
+        using var document = JsonDocument.Parse(dataJson);
+        if (document.RootElement.GetProperty("client_ip").GetString() == _clientIp)
+            IsStreamConnected = true;
+    }
+
     public static async void StopSession(string sessionId)
     {
         var url = "/session/stop";

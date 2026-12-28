@@ -15,6 +15,7 @@ run/main_scene="res://Scenes/Main/Main.tscn"
 config/features=PackedStringArray("4.4", "C#", "GL Compatibility")
 run/max_fps=60
 run/low_processor_mode=true
+boot_splash/bg_color=Color(0.0588235, 0.0823529, 0.0980392, 1)
 boot_splash/show_image=false
 boot_splash/fullsize=false
 config/icon="uid://xf0e52qsi032"
