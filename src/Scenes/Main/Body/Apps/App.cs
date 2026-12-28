@@ -406,27 +406,29 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		if (_runningLobby?.Id is { } leftover)
 			await StopLeftover(leftover, previousPin);
 		var lobbyId = await CreateLobby(options);
-		var isReady = false;
+		var result = StartingPanel.Result.Closed;
 		if (lobbyId is not null && IsPresent)
 		{
 			SetStartState(AppState.Started);
-			isReady = await Menu.WaitForPlay(Title);
+			result = await Menu.WaitForPlay(Title);
 		}
-		var response = isReady ? await WolfApi.JoinLobby(lobbyId!, WolfApi.SessionId, options.Pin) : null;
+		var response = result == StartingPanel.Result.Play
+			? await WolfApi.JoinLobby(lobbyId!, WolfApi.SessionId, options.Pin)
+			: null;
 
 		_isBusy = false;
 		if (!IsPresent) return;
 
 		if (!WolfApi.IsReachable)
 			SetStartState(null);
-		else if (!isReady || LobbyActions.HasEnded(response))
+		else if (result == StartingPanel.Result.Closed || LobbyActions.HasEnded(response))
 			OnStartFailed(options);
 		else
 		{
 			SetStartState(null);
 			if (Menu.IsOpenFor(this))
 				Menu.Close();
-			if (response is not { Success: true })
+			if (result == StartingPanel.Result.Play && response is not { Success: true })
 				LobbyActions.ShowJoinError(this, _runningLobby ?? new Resources.WolfAPI.Lobby
 				{
 					Id = lobbyId, Name = Title, MultiUser = options.Coop, Pin = options.Pin

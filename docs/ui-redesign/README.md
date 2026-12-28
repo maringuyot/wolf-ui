@@ -17,11 +17,12 @@ Rules and build list for the new interface, designed at 1920x1080.
 - A menu opens to the right of its tile, or to the left when there is no room. It moves up only as far as needed to stay above the button hints, and keeps its side while open. The tile keeps its size.
 - The menu of a running app only offers Connect, Stop and Cancel.
 - B (Esc) goes back everywhere. In the app grid it goes back to the profiles, like the Switch profile button beside the power button.
+- With a mouse, the B (Esc) hint at the bottom right can be clicked to do the same. It has a button background while the mouse is in use, and gets brighter under the mouse.
 - "Start co-op" opens inside the menu, with the PIN box selected. The number pad opens when the box is pressed. Back closes one step at a time: number pad, co-op part, menu.
 - A PIN being chosen for co-op is visible. PINs typed to open a profile, or to join or stop a session, show as dots.
 - Digits can be typed on a keyboard at any time. The highlight then moves to the button that confirms, so Enter submits the PIN.
 - Stopping a session asks for its PIN. If it has none, it asks for the owner's profile PIN. If neither exists, it asks for confirmation.
-- Once an app is ready, the "Starting" panel counts down from 5 seconds before opening it, however long the app took to start. A new press on A skips the rest.
+- Once an app is ready, the "Starting" panel counts down from 5 seconds before opening it, however long the app took to start. A new press on A skips the rest. B cancels joining and leaves the app running; only the button hint shows this, there is no button for it.
 - The download percentage only counts the download. "Installing…" shows while the image is unpacked.
 - "Up to date" shows for 5 seconds. "Download failed" stays until the user tries again or cancels. A failed download never opens a dialog by itself.
 - An app that couldn't start keeps its strip until the user tries again or cancels, like a failed download.

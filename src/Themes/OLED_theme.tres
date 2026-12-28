@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=50 format=3 uid="uid://v418qqxvwy87"]
+[gd_resource type="Theme" load_steps=51 format=3 uid="uid://v418qqxvwy87"]
 
 [ext_resource type="FontFile" uid="uid://bhuyw8y4qdkaf" path="res://Themes/Fonts/Barlow/Barlow-Medium.ttf" id="Medium"]
 [ext_resource type="FontFile" uid="uid://4bk7gugpvm8p" path="res://Themes/Fonts/Barlow/Barlow-SemiBold.ttf" id="SemiBold"]
@@ -285,6 +285,14 @@ corner_radius_top_right = 36
 corner_radius_bottom_right = 36
 corner_radius_bottom_left = 36
 corner_detail = 20
+
+[sub_resource type="StyleBoxFlat" id="ClickableHint"]
+bg_color = Color(0.168627, 0.215686, 0.247059, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 12
 
 [sub_resource type="StyleBoxFlat" id="HintButton"]
 content_margin_left = 2.0
@@ -623,6 +631,8 @@ ClearPanel/base_type = &"Panel"
 ClearPanel/styles/panel = SubResource("Empty")
 ClearPanelContainer/base_type = &"PanelContainer"
 ClearPanelContainer/styles/panel = SubResource("Empty")
+ClickableHint/base_type = &"HBoxContainer"
+ClickableHint/styles/normal = SubResource("ClickableHint")
 FormError/base_type = &"Label"
 FormError/colors/font_color = Color(1, 0.705882, 0.639216, 1)
 FormError/font_sizes/font_size = 26

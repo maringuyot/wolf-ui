@@ -12,18 +12,26 @@ namespace WolfUI;
 [SceneAutoConfigure(GenerateNewMethod = false)]
 public partial class StartingPanel : MarginContainer
 {
+    /// <summary>How the countdown ended. It's closed when the session stops or Wolf can't be reached.</summary>
+    public enum Result
+    {
+        Play,
+        DontJoin,
+        Closed
+    }
+
     public const int Width = 600;
 
     private const double CountdownDuration = 5;
 
     private double _timeLeft;
-    private TaskCompletionSource<bool>? _ready;
+    private TaskCompletionSource<Result>? _ready;
 
     public bool IsAppReady => _ready is not null;
 
     public override void _Ready()
     {
-        PlayButton.Pressed += () => Finish(true);
+        PlayButton.Pressed += () => Finish(Result.Play);
 
         var self = PlayButton.GetPath();
         PlayButton.FocusNeighborTop = PlayButton.FocusNeighborBottom = self;
@@ -36,7 +44,7 @@ public partial class StartingPanel : MarginContainer
 
         _timeLeft -= delta;
         if (_timeLeft <= 0)
-            Finish(true);
+            Finish(Result.Play);
         else
             UpdateCountdown();
     }
@@ -61,12 +69,11 @@ public partial class StartingPanel : MarginContainer
     }
 
     /// <summary>Counts down now that the app is ready, until it ends or the user wants to play.</summary>
-    /// <returns>False when the panel was closed instead.</returns>
-    public Task<bool> WaitForPlay(string? appName)
+    public Task<Result> WaitForPlay(string? appName)
     {
-        if (!Visible) return Task.FromResult(false);
+        if (!Visible) return Task.FromResult(Result.Closed);
 
-        _ready = new TaskCompletionSource<bool>();
+        _ready = new TaskCompletionSource<Result>();
         _timeLeft = CountdownDuration;
         TitleLabel.Text = $"{appName} is ready";
         UpdateCountdown();
@@ -75,10 +82,13 @@ public partial class StartingPanel : MarginContainer
         return _ready.Task;
     }
 
+    /// <summary>Ends the countdown without joining. The app keeps running.</summary>
+    public void DontJoin() => Finish(Result.DontJoin);
+
     public void Close()
     {
         Hide();
-        Finish(false);
+        Finish(Result.Closed);
     }
 
     private void UpdateCountdown()
@@ -87,10 +97,10 @@ public partial class StartingPanel : MarginContainer
         SubtitleLabel.Text = seconds == 1 ? "Opening in 1 second…" : $"Opening in {seconds} seconds…";
     }
 
-    private void Finish(bool play)
+    private void Finish(Result result)
     {
         var ready = _ready;
         _ready = null;
-        ready?.TrySetResult(play);
+        ready?.TrySetResult(result);
     }
 }

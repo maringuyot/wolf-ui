@@ -43,9 +43,6 @@ public partial class MenuForm : PanelContainer
     private static readonly Color PinColor = new("ffffff");
     private static readonly Color PlaceholderColor = new("7d8a91");
 
-    /// <summary>Raised when the header of the form is clicked.</summary>
-    public event Action? HeaderPressed;
-
     private Options? _options;
     private List<Button> _keys = [];
     private Control? _below;
@@ -68,11 +65,6 @@ public partial class MenuForm : PanelContainer
         PinBox.FocusEntered += UpdatePin;
         PinBox.FocusExited += UpdatePin;
         ConfirmButton.Pressed += Confirm;
-        Header.GuiInput += @event =>
-        {
-            if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && !_isStandalone)
-                HeaderPressed?.Invoke();
-        };
     }
 
     /// <param name="title">The option the form belongs to.</param>
@@ -90,7 +82,6 @@ public partial class MenuForm : PanelContainer
             Margin.AddThemeConstantOverride(side, _isStandalone ? 14 : 20);
         TitleLabel.Text = title;
         TitleLabel.AddThemeFontSizeOverride("font_size", _isStandalone ? 32 : 28);
-        Chevron.Visible = !_isStandalone;
 
         DescriptionLabel.Text = options.Text ?? "";
         DescriptionLabel.Visible = options.Text is not null;

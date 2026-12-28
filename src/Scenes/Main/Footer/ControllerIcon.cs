@@ -59,14 +59,16 @@ public partial class ControllerIcon : PanelContainer
             _symbol.Texture = GD.Load<Texture2D>($"res://Icons/Wolf-UI/{symbol}.svg");
     }
 
+    // Pictures, because text is moved to whole pixels, which shows when it should be in the middle of a circle.
     private static string? GetSymbol(ControllerMap.ControllerType controller, ControllerMap.ControllerButton button)
     {
-        if (controller != ControllerMap.ControllerType.PS) return null;
+        if (controller == ControllerMap.ControllerType.None) return null;
+        var isPlayStation = controller == ControllerMap.ControllerType.PS;
         return button switch
         {
-            ControllerMap.ControllerButton.Accept => "ps-cross",
-            ControllerMap.ControllerButton.Cancel => "ps-circle",
-            ControllerMap.ControllerButton.Back => "ps-triangle",
+            ControllerMap.ControllerButton.Accept => isPlayStation ? "ps-cross" : "button-a",
+            ControllerMap.ControllerButton.Cancel => isPlayStation ? "ps-circle" : "button-b",
+            ControllerMap.ControllerButton.Back when isPlayStation => "ps-triangle",
             _ => null
         };
     }

@@ -65,7 +65,6 @@ public partial class AppMenu : Control
             button.FocusExited += () => button.ThemeTypeVariation = "MenuItem";
         }
 
-        FormPart.HeaderPressed += () => CloseForm(true);
         GuiInput += OnGuiInput;
         Resized += Place;
         Panel.MinimumSizeChanged += Place;
@@ -83,6 +82,9 @@ public partial class AppMenu : Control
         {
             Main.Singleton.AcceptHint.Visible = StartingPart.IsAppReady;
             Main.Singleton.AcceptHintLabel.Text = "Play now";
+            Main.Singleton.CancelHintLabel.Text = "Don’t join";
+            if (StartingPart.IsAppReady && InputActions.IsActionJustPressed("ui_cancel"))
+                StartingPart.DontJoin();
             return;
         }
 
@@ -107,7 +109,7 @@ public partial class AppMenu : Control
         IsShowingError = true;
     }
 
-    /// <summary>Shows that an app is starting. This can't be closed by the user.</summary>
+    /// <summary>Shows that an app is starting. The user can't close this until the app is ready.</summary>
     public void OpenStarting(IMenuOwner owner, string? appName)
     {
         Show(owner, StartingPanel.Width);
@@ -118,7 +120,7 @@ public partial class AppMenu : Control
     }
 
     /// <inheritdoc cref="StartingPanel.WaitForPlay"/>
-    public Task<bool> WaitForPlay(string? appName) => StartingPart.WaitForPlay(appName);
+    public Task<StartingPanel.Result> WaitForPlay(string? appName) => StartingPart.WaitForPlay(appName);
 
     /// <summary>Opens a menu that only has a form and a button to cancel it.</summary>
     public void OpenForm(IMenuOwner owner, string title, MenuForm.Options form)

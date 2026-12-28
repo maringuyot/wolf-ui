@@ -1,7 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://d0stn7fdqdsti"]
+[gd_scene load_steps=3 format=3 uid="uid://d0stn7fdqdsti"]
 
 [ext_resource type="Script" uid="uid://cgwinmiq0by7" path="res://Scenes/Main/Body/Apps/MenuForm.cs" id="1_form"]
-[ext_resource type="Texture2D" uid="uid://bkuctglvs7m7p" path="res://Icons/Wolf-UI/chevron-up.svg" id="2_chevron"]
 [ext_resource type="Texture2D" uid="uid://quuc6iovyr4v" path="res://Icons/Wolf-UI/error.svg" id="3_error"]
 
 [node name="MenuForm" type="PanelContainer"]
@@ -32,16 +31,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"FormTitle"
 text_overrun_behavior = 3
-
-[node name="Chevron" type="TextureRect" parent="Margin/VBoxContainer/Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 28)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("2_chevron")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="DescriptionLabel" type="Label" parent="Margin/VBoxContainer"]
 unique_name_in_owner = true

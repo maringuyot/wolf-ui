@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkuctglvs7m7p"
-path="res://.godot/imported/chevron-up.svg-8432f95ca61d0240da1141a1bf47d946.ctex"
+uid="uid://0xiw1gg2roy6"
+path="res://.godot/imported/button-a.svg-4f3f53a10fce624afeecda8b1615df64.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Icons/Wolf-UI/chevron-up.svg"
-dest_files=["res://.godot/imported/chevron-up.svg-8432f95ca61d0240da1141a1bf47d946.ctex"]
+source_file="res://Icons/Wolf-UI/button-a.svg"
+dest_files=["res://.godot/imported/button-a.svg-4f3f53a10fce624afeecda8b1615df64.ctex"]
 
 [params]
 
