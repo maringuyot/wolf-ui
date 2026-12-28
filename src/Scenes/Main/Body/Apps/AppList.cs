@@ -71,10 +71,10 @@ public partial class AppList : Control
 		if (Engine.IsEditorHint() || !Visible || Main.Singleton.IsConnectionLost) return;
 
 		var focus = GetViewport().GuiGetFocusOwner();
-		var isCovered = Menu.Visible || Main.Singleton.IsPopupOpen;
+		var isCovered = Menu.Visible;
 		Main.Singleton.AcceptHintLabel.Text = !isCovered && focus is not null && AppGrid.IsAncestorOf(focus) ? "Options" : "Select";
 		Main.Singleton.CancelHintLabel.Text = isCovered ? "Close" : "Switch profile";
-		// The press that closes a menu or popup must not leave the page as well.
+		// The press that closes a menu must not leave the page as well.
 		var wasCovered = _wasCovered;
 		_wasCovered = isCovered;
 		if (isCovered) return;

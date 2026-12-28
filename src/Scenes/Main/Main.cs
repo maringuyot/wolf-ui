@@ -11,9 +11,6 @@ public partial class Main : Control
 	public ControllerMap? controllerMap;
 	public static Main Singleton { get; private set; }
 
-	/// <summary>True while a dialog or the PIN box covers the screen.</summary>
-	public bool IsPopupOpen => TopLayer.GetParent<Control>().Visible;
-
 	public Main() 
 	{
 		Singleton ??= this;

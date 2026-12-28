@@ -72,7 +72,7 @@ public partial class AppMenu : Control
 
     public override void _Process(double delta)
     {
-        if (!Visible || Main.Singleton.IsPopupOpen) return;
+        if (!Visible) return;
 
         // The tile can still be scrolling into view, or move when others appear.
         if (_owner is GodotObject owner && IsInstanceValid(owner) && _owner.MenuArea != _area)

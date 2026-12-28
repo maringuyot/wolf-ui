@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=52 format=3 uid="uid://v418qqxvwy87"]
+[gd_resource type="Theme" load_steps=51 format=3 uid="uid://v418qqxvwy87"]
 
 [ext_resource type="FontFile" uid="uid://bhuyw8y4qdkaf" path="res://Themes/Fonts/Barlow/Barlow-Medium.ttf" id="Medium"]
 [ext_resource type="FontFile" uid="uid://4bk7gugpvm8p" path="res://Themes/Fonts/Barlow/Barlow-SemiBold.ttf" id="SemiBold"]
@@ -117,23 +117,6 @@ corner_radius_top_left = 28
 corner_radius_top_right = 28
 corner_radius_bottom_right = 28
 corner_radius_bottom_left = 28
-corner_detail = 12
-
-[sub_resource type="StyleBoxFlat" id="Popup"]
-content_margin_left = 14.0
-content_margin_top = 14.0
-content_margin_right = 14.0
-content_margin_bottom = 14.0
-bg_color = Color(0.203922, 0.270588, 0.309804, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.482353, 0.572549, 0.623529, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
 corner_detail = 12
 
 [sub_resource type="StyleBoxFlat" id="Input"]
@@ -641,8 +624,6 @@ Circle/base_type = &"Panel"
 Circle/styles/panel = SubResource("Circle")
 CircleRing/base_type = &"Panel"
 CircleRing/styles/panel = SubResource("CircleRing")
-ClearPanel/base_type = &"Panel"
-ClearPanel/styles/panel = SubResource("Empty")
 ClearPanelContainer/base_type = &"PanelContainer"
 ClearPanelContainer/styles/panel = SubResource("Empty")
 ClickableHint/base_type = &"HBoxContainer"
@@ -734,8 +715,6 @@ MenuItemSelected/styles/focus = SubResource("MenuItemFocus")
 MenuItemSelected/styles/hover = SubResource("MenuItemNormal")
 MenuItemSelected/styles/normal = SubResource("MenuItemNormal")
 MenuItemSelected/styles/pressed = SubResource("MenuItemPressed")
-MenuPanel/base_type = &"Panel"
-MenuPanel/styles/panel = SubResource("Popup")
 MenuSection/base_type = &"PanelContainer"
 MenuSection/styles/panel = SubResource("MenuSection")
 MenuText/base_type = &"Label"
@@ -843,8 +822,6 @@ PlainButton/styles/focus = SubResource("Empty")
 PlainButton/styles/hover = SubResource("Empty")
 PlainButton/styles/normal = SubResource("Empty")
 PlainButton/styles/pressed = SubResource("Empty")
-PopupWindowContainer/base_type = &"PanelContainer"
-PopupWindowContainer/styles/panel = SubResource("Popup")
 ProfileButtonName/base_type = &"Label"
 ProfileButtonName/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
 ProfileButtonName/font_sizes/font_size = 28

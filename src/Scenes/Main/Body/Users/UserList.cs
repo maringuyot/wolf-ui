@@ -58,8 +58,7 @@ public partial class UserList : Control
 		}
 
 		if (!Visible || Main.Singleton.IsConnectionLost || ((AppMenu)Main.Singleton.AppMenu).Visible) return;
-		var focus = Main.Singleton.GetViewport().GuiGetFocusOwner();
-		if (focus is not null || Main.Singleton.TopLayer.GetParent<Control>().Visible) return;
+		if (GetViewport().GuiGetFocusOwner() is not null) return;
 		(EmptyMessage.Visible ? EmptyMessage.Button : Row.FocusTarget)?.GrabFocus();
 	}
 

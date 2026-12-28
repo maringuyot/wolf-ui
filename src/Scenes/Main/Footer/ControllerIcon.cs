@@ -68,7 +68,6 @@ public partial class ControllerIcon : PanelContainer
         {
             ControllerMap.ControllerButton.Accept => isPlayStation ? "ps-cross" : "button-a",
             ControllerMap.ControllerButton.Cancel => isPlayStation ? "ps-circle" : "button-b",
-            ControllerMap.ControllerButton.Back when isPlayStation => "ps-triangle",
             _ => null
         };
     }
@@ -80,8 +79,6 @@ public partial class ControllerIcon : PanelContainer
         {
             ControllerMap.ControllerButton.Accept => keyboard ? "Enter" : "A",
             ControllerMap.ControllerButton.Cancel => keyboard ? "Esc" : "B",
-            ControllerMap.ControllerButton.Back when keyboard => "Backspace",
-            ControllerMap.ControllerButton.Back => controller == ControllerMap.ControllerType.Switch ? "X" : "Y",
             _ => button.ToString()
         };
     }

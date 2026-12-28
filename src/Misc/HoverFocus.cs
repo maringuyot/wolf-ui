@@ -22,8 +22,7 @@ public partial class HoverFocus : Node
 
     public override void _Ready()
     {
-        Main.Singleton.GetViewport().GuiFocusChanged += OnFocusChanged;
-        Main.Singleton.TopLayer.GuiFocusChanged += OnFocusChanged;
+        GetViewport().GuiFocusChanged += OnFocusChanged;
     }
 
     public override void _Input(InputEvent @event)
@@ -37,9 +36,7 @@ public partial class HoverFocus : Node
         if (!_mouseMoved) return;
         _mouseMoved = false;
 
-        var topLayer = Main.Singleton.TopLayer;
-        var viewport = topLayer.GetParent<Control>().Visible ? topLayer : Main.Singleton.GetViewport();
-
+        var viewport = GetViewport();
         var target = viewport.GuiGetHoveredControl();
         while (target is not null && target.FocusMode != Control.FocusModeEnum.All)
             target = target.GetParentOrNull<Control>();

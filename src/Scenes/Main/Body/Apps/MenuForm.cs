@@ -126,7 +126,7 @@ public partial class MenuForm : PanelContainer
     // Typing works wherever the highlight is. It then moves to the button that confirms, so that Enter doesn't add a digit.
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (!IsVisibleInTree() || _options?.PinLabel is null || Main.Singleton.IsPopupOpen) return;
+        if (!IsVisibleInTree() || _options?.PinLabel is null) return;
         if (@event is not InputEventKey { Pressed: true } key) return;
 
         if (key.Keycode == Key.Backspace)
