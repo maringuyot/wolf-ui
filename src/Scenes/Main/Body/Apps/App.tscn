@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://chspw2lt1qcuc"]
 
 [ext_resource type="Script" uid="uid://cvdic2x7x65qx" path="res://Scenes/Main/Body/Apps/App.cs" id="1_u3jln"]
-[ext_resource type="Texture2D" uid="uid://ctftnomm8d1y1" path="res://Icons/Wolf-UI/lock.svg" id="2_lock"]
+[ext_resource type="PackedScene" uid="uid://b6w0lfstrip" path="res://Scenes/Main/Body/Apps/AppStrip.tscn" id="2_strip"]
 
 [sub_resource type="Gradient" id="PlaceholderColors"]
 colors = PackedColorArray(0.207843, 0.270588, 0.309804, 1, 0.12549, 0.168627, 0.196078, 1)
@@ -10,7 +10,7 @@ colors = PackedColorArray(0.207843, 0.270588, 0.309804, 1, 0.12549, 0.168627, 0.
 gradient = SubResource("PlaceholderColors")
 fill_to = Vector2(0, 1)
 
-[node name="App" type="Control"]
+[node name="App" type="Control" node_paths=PackedStringArray("Strip")]
 custom_minimum_size = Vector2(264, 406)
 layout_mode = 3
 anchors_preset = 0
@@ -18,6 +18,7 @@ offset_right = 264.0
 offset_bottom = 406.0
 mouse_filter = 2
 script = ExtResource("1_u3jln")
+Strip = NodePath("Tile/Art/Strip")
 
 [node name="Tile" type="Control" parent="."]
 unique_name_in_owner = true
@@ -91,64 +92,9 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Strip" type="ColorRect" parent="Tile/Art"]
-unique_name_in_owner = true
+[node name="Strip" parent="Tile/Art" instance=ExtResource("2_strip")]
 visible = false
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -54.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="StripProgress" type="ColorRect" parent="Tile/Art/Strip"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.42
-anchor_bottom = 1.0
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.184314, 0.435294, 0.619608, 1)
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Tile/Art/Strip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="StripIcon" type="TextureRect" parent="Tile/Art/Strip/HBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="StripLabel" type="Label" parent="Tile/Art/Strip/HBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"StripLabel"
-
-[node name="StripLock" type="TextureRect" parent="Tile/Art/Strip/HBoxContainer"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("2_lock")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="AppButton" type="Button" parent="Tile"]
 unique_name_in_owner = true
