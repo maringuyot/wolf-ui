@@ -57,7 +57,7 @@ public partial class UserList : Control
 			return;
 		}
 
-		if (!Visible || Main.Singleton.IsConnectionLost || ((AppMenu)Main.Singleton.AppMenu).Visible) return;
+		if (!Visible || Main.Singleton.IsConnectionLost || ((ContextMenu)Main.Singleton.ContextMenu).Visible) return;
 		if (GetViewport().GuiGetFocusOwner() is not null) return;
 		(EmptyMessage.Visible ? EmptyMessage.Button : Row.FocusTarget)?.GrabFocus();
 	}
@@ -73,7 +73,7 @@ public partial class UserList : Control
 
 	private async Task LoadUsers()
 	{
-		Main.Singleton.OptionsButton.Visible = false;
+		Main.Singleton.SwitchProfileButton.Visible = false;
 		Main.Singleton.ActiveProfile.Visible = false;
 		Main.Singleton.HeaderLabel.Text = "Wolf";
 		Main.Singleton.HeaderLogo.Show();

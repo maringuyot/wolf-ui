@@ -13,7 +13,7 @@ public static class LobbyActions
 
     private static bool _isJoining;
 
-    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
 
     /// <summary>True while a session is being stopped from here, so not by someone else.</summary>
     public static bool IsStopping(string lobbyId) => Stopping.Contains(lobbyId);
@@ -21,16 +21,16 @@ public static class LobbyActions
     public static bool HasEnded(ErrorResponse? response) =>
         HasError(response, "not found") || HasError(response, "Invalid lobby ID");
 
-    public static AppMenu.Item JoinItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, string text, string confirmText)
+    public static ContextMenu.Item JoinItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, string text, string confirmText)
     {
         if (!lobby.IsPinLocked)
-            return new AppMenu.Item(text, async void () =>
+            return new ContextMenu.Item(text, async void () =>
             {
                 Menu.Close();
                 await Join(owner, lobby, null);
             });
 
-        return new AppMenu.Item(text, new MenuForm.Options(confirmText, pin => Join(owner, lobby, pin))
+        return new ContextMenu.Item(text, new MenuForm.Options(confirmText, pin => Join(owner, lobby, pin))
         {
             PinLabel = "Session PIN",
             BusyText = "Connecting…"
@@ -39,7 +39,7 @@ public static class LobbyActions
 
     /// <summary>Asks for the PIN of the session, or else for the one of its owner, or else for a confirmation.
     /// The apps of a profile are only shown after entering its PIN, so it isn't asked for again there.</summary>
-    public static AppMenu.Item StopItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby)
+    public static ContextMenu.Item StopItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby)
     {
         var options = new MenuForm.Options("Stop session", pin => Stop(owner, lobby, pin))
         {
@@ -48,19 +48,19 @@ public static class LobbyActions
         };
 
         if (lobby.IsPinLocked)
-            return new AppMenu.Item("Stop", options with { PinLabel = "Session PIN" });
+            return new ContextMenu.Item("Stop", options with { PinLabel = "Session PIN" });
 
         // Wolf doesn't know about this PIN, so it is only checked here.
         var profile = (Main.Singleton.UserList as UserList)?.FindProfile(lobby.ProfileId ?? lobby.StartedByProfileId);
         if (owner is not App && profile?.Pin is { } ownerPin)
-            return new AppMenu.Item("Stop", options with
+            return new ContextMenu.Item("Stop", options with
             {
                 PinLabel = "Profile PIN",
                 OnConfirm = async pin =>
                     pin!.SequenceEqual(ownerPin) ? await Stop(owner, lobby, null) : MenuForm.IncorrectPin
             });
 
-        return new AppMenu.Item("Stop", options);
+        return new ContextMenu.Item("Stop", options);
     }
 
     /// <returns>An error to show next to the PIN, or null.</returns>
@@ -87,15 +87,15 @@ public static class LobbyActions
             return;
         }
 
-        var retry = new AppMenu.Item("Try again", async void () =>
+        var retry = new ContextMenu.Item("Try again", async void () =>
         {
             Menu.Close();
             await Join(owner, lobby, pin);
         });
         var isFull = HasError(response, "full");
         var notice = isFull
-            ? new AppMenu.Notice("Already in use", $"{lobby.Name} is open on another device. Leave it there, or stop it here.")
-            : new AppMenu.Notice($"Couldn’t connect to {lobby.Name}", "The session didn’t respond.");
+            ? new ContextMenu.Notice("Already in use", $"{lobby.Name} is open on another device. Leave it there, or stop it here.")
+            : new ContextMenu.Notice($"Couldn’t connect to {lobby.Name}", "The session didn’t respond.");
 
         if (isFull)
             Menu.OpenError(owner, notice, retry, StopItem(owner, lobby), CloseItem(owner));
@@ -105,8 +105,8 @@ public static class LobbyActions
 
     public static void ShowEnded(IMenuOwner owner, string? name)
     {
-        Menu.OpenError(owner, new AppMenu.Notice("This session has ended", $"{name} was closed before you could join."),
-            new AppMenu.Item("OK", Menu.Cancel));
+        Menu.OpenError(owner, new ContextMenu.Notice("This session has ended", $"{name} was closed before you could join."),
+            new ContextMenu.Item("OK", Menu.Cancel));
     }
 
     // Wolf accepts the request before the session is gone, so this also waits for that.
@@ -123,8 +123,8 @@ public static class LobbyActions
         CloseMenu(owner);
         if (isStopped || !WolfApi.IsReachable || Menu.Visible) return null; // Visible for something else by now.
 
-        Menu.OpenError(owner, new AppMenu.Notice($"Couldn’t stop {lobby.Name}", "The session is still running."),
-            new AppMenu.Item("Try again", async void () =>
+        Menu.OpenError(owner, new ContextMenu.Notice($"Couldn’t stop {lobby.Name}", "The session is still running."),
+            new ContextMenu.Item("Try again", async void () =>
             {
                 Menu.Close();
                 await Stop(owner, lobby, pin);
@@ -136,7 +136,7 @@ public static class LobbyActions
     private static bool HasError(ErrorResponse? response, string text) =>
         response is { Success: false } && response.Error?.Contains(text, StringComparison.OrdinalIgnoreCase) == true;
 
-    private static AppMenu.Item CloseItem(IMenuOwner owner) => new(owner is App ? "Cancel" : "Close", Menu.Cancel);
+    private static ContextMenu.Item CloseItem(IMenuOwner owner) => new(owner is App ? "Cancel" : "Close", Menu.Cancel);
 
     private static void CloseMenu(IMenuOwner owner)
     {

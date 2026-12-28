@@ -32,7 +32,7 @@ public partial class AppList : Control
 
 	private MessageScreen EmptyMessage => (MessageScreen)Message;
 
-	private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+	private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
 	private List<App> Apps => AppGrid.GetChildren().OfType<App>().Where(a => !a.IsQueuedForDeletion()).ToList();
 	private int RowCount => (Apps.Count + AppGrid.Columns - 1) / AppGrid.Columns;
 
@@ -107,7 +107,7 @@ public partial class AppList : Control
 
 		Main.Singleton.HeaderLabel.Text = "Apps";
 		Main.Singleton.HeaderLogo.Hide();
-		((OptionsButton)Main.Singleton.OptionsButton).ShowProfile(WolfApi.ActiveProfile);
+		((SwitchProfileButton)Main.Singleton.SwitchProfileButton).ShowProfile(WolfApi.ActiveProfile);
 
 		// The page can be left and opened again while the apps are loading.
 		var load = ++_loadCount;
@@ -158,7 +158,7 @@ public partial class AppList : Control
 
 	private void ShowMessage(bool hasFailed)
 	{
-		var switchProfile = Main.Singleton.OptionsButton;
+		var switchProfile = Main.Singleton.SwitchProfileButton;
 		EmptyMessage.Open(new MessageScreen.Content(
 			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-apps.svg"),
 			hasFailed ? "Couldn’t load the apps" : "No apps yet",
@@ -198,7 +198,7 @@ public partial class AppList : Control
 		if (app is not null)
 			app.GrabFocus();
 		else
-			Main.Singleton.OptionsButton.GrabFocus();
+			Main.Singleton.SwitchProfileButton.GrabFocus();
 	}
 
 	private void OnLobbyStopped(object? caller, string lobbyId)
@@ -248,7 +248,7 @@ public partial class AppList : Control
 		{
 			var isLastRow = i / columns == (buttons.Count - 1) / columns;
 			var below = isLastRow ? i : Math.Min(i + columns, buttons.Count - 1);
-			var above = i < columns ? Main.Singleton.OptionsButton : buttons[i - columns];
+			var above = i < columns ? Main.Singleton.SwitchProfileButton : buttons[i - columns];
 
 			buttons[i].FocusNeighborLeft = buttons[Math.Max(i - 1, 0)].GetPath();
 			buttons[i].FocusNeighborRight = buttons[Math.Min(i + 1, buttons.Count - 1)].GetPath();
@@ -266,7 +266,7 @@ public partial class AppList : Control
 		if (index < 0) return;
 
 		_lastApp = apps[index];
-		foreach (var button in new[] { Main.Singleton.OptionsButton, Main.Singleton.ExitButton })
+		foreach (var button in new[] { Main.Singleton.SwitchProfileButton, Main.Singleton.ExitButton })
 			button.FocusNeighborBottom = _lastApp.AppButton.GetPath();
 
 		// Scrolling would move the app away from under the mouse.

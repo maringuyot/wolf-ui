@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://d0stn7fdqdsti"]
 
-[ext_resource type="Script" uid="uid://cgwinmiq0by7" path="res://Scenes/Main/Body/Apps/MenuForm.cs" id="1_form"]
+[ext_resource type="Script" uid="uid://cgwinmiq0by7" path="res://Scenes/Main/Menu/MenuForm.cs" id="1_form"]
 [ext_resource type="Texture2D" uid="uid://quuc6iovyr4v" path="res://Icons/Wolf-UI/error.svg" id="3_error"]
 
 [node name="MenuForm" type="PanelContainer"]

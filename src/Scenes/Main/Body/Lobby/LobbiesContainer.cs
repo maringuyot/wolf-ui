@@ -19,7 +19,7 @@ public partial class LobbiesContainer : VBoxContainer
     // Ended while its menu was open. The card stays until the user has read that.
     private Lobby? _endedLobby;
 
-    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
 
     public ScrollRow Row => (ScrollRow)LobbiesRow;
 

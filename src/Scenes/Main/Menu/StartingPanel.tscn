@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://b8s0lfstart"]
 
-[ext_resource type="Script" uid="uid://ctputvx0lsbwb" path="res://Scenes/Main/Body/Apps/StartingPanel.cs" id="1_starting"]
+[ext_resource type="Script" uid="uid://ctputvx0lsbwb" path="res://Scenes/Main/Menu/StartingPanel.cs" id="1_starting"]
 
 [node name="StartingPanel" type="MarginContainer"]
 offset_right = 568.0

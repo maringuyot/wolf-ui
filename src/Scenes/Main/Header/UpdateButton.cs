@@ -6,7 +6,7 @@ public partial class UpdateButton : Button, IMenuOwner
 {
     private bool _isUpdated;
 
-    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
 
     private Panel Ring => GetNode<Panel>("Ring");
 
@@ -64,8 +64,8 @@ public partial class UpdateButton : Button, IMenuOwner
     {
         Menu.Open(this,
         [
-            new AppMenu.Item("Close Wolf-UI", () => GetTree().Quit()),
-            new AppMenu.Item("Later", Menu.Cancel)
-        ], new AppMenu.Notice("Wolf-UI has been updated", "Close it, then open it again to use the new version.", false));
+            new ContextMenu.Item("Close Wolf-UI", () => GetTree().Quit()),
+            new ContextMenu.Item("Later", Menu.Cancel)
+        ], new ContextMenu.Notice("Wolf-UI has been updated", "Close it, then open it again to use the new version.", false));
     }
 }

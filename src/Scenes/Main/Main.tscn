@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://b1hsxbuaepuaf" path="res://Icons/Wolf-UI/power.svg" id="6_power"]
 [ext_resource type="Texture2D" uid="uid://cdtcdc31n2twm" path="res://Icons/Wolf-UI/switch-profile.svg" id="6_switch"]
 [ext_resource type="Script" uid="uid://bpe8wv7q6ajud" path="res://Scenes/Main/Body/VisibilitySwitcher.cs" id="7_axei7"]
-[ext_resource type="Script" uid="uid://cnrk2pyyp3r1p" path="res://Scenes/Main/Header/OptionsButton.cs" id="7_qdkat"]
+[ext_resource type="Script" uid="uid://cnrk2pyyp3r1p" path="res://Scenes/Main/Header/SwitchProfileButton.cs" id="7_qdkat"]
 [ext_resource type="Script" uid="uid://c4tkdw88qp173" path="res://Scenes/Main/Header/ExitButton.cs" id="8_qdkat"]
 [ext_resource type="PackedScene" uid="uid://dn04imsbhqte8" path="res://Scenes/Main/Body/Users/UserList.tscn" id="10_hcu3t"]
 [ext_resource type="Script" uid="uid://dcscvb3d1pva5" path="res://Misc/SoundEffects.cs" id="10_ykwdk"]
@@ -14,7 +14,7 @@
 [ext_resource type="Script" uid="uid://cb2p4w2ipyjw2" path="res://Misc/InputActions.cs" id="11_xd21n"]
 [ext_resource type="PackedScene" uid="uid://8c0yr4763825" path="res://Scenes/Main/Body/Settings/Settings.tscn" id="11_xggvw"]
 [ext_resource type="Script" uid="uid://bj71nhnsgexja" path="res://Scenes/Main/Footer/ControllerIcon.cs" id="13_epx8f"]
-[ext_resource type="PackedScene" uid="uid://c5w0lfappmenu" path="res://Scenes/Main/Body/Apps/AppMenu.tscn" id="16_menu"]
+[ext_resource type="PackedScene" uid="uid://c5w0lfappmenu" path="res://Scenes/Main/Menu/ContextMenu.tscn" id="16_menu"]
 [ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="17_message"]
 [ext_resource type="Script" uid="uid://bl4qtym2pauyu" path="res://Scenes/Main/Header/UpdateButton.cs" id="18_update"]
 [ext_resource type="Texture2D" uid="uid://cbvyvdegpy7o7" path="res://Icons/Wolf-UI/update.svg" id="19_update"]
@@ -257,7 +257,7 @@ layout_mode = 2
 theme_type_variation = &"ProfileButtonName"
 text_overrun_behavior = 3
 
-[node name="OptionsButton" type="Button" parent="Header/HBoxContainer"]
+[node name="SwitchProfileButton" type="Button" parent="Header/HBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
@@ -277,7 +277,7 @@ icon = ExtResource("6_power")
 expand_icon = true
 script = ExtResource("8_qdkat")
 
-[node name="AppMenu" parent="." instance=ExtResource("16_menu")]
+[node name="ContextMenu" parent="." instance=ExtResource("16_menu")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

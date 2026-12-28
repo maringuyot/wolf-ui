@@ -11,7 +11,7 @@ namespace WolfUI;
 /// The options of an app, session or profile, shown beside its tile while the rest of the screen is dimmed.
 /// </summary>
 [SceneAutoConfigure(GenerateNewMethod = false)]
-public partial class AppMenu : Control
+public partial class ContextMenu : Control
 {
     /// <summary>An option that does something, or that opens a form below itself.</summary>
     public record Item(string Text, Action OnPressed, bool Enabled = true)

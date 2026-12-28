@@ -34,13 +34,13 @@ public partial class Main
     {
         if (WolfApi.IsReachable || IsConnectionLost) return;
 
-        ((AppMenu)AppMenu).Close();
+        ((ContextMenu)ContextMenu).Close();
         if (IsInstanceValid(Startup)) ((StartupScreen)Startup).Finish();
         HeaderLogo.Hide();
         HeaderLabel.Hide();
         HeaderCount.Hide();
         ActiveProfile.Hide();
-        OptionsButton.Hide();
+        SwitchProfileButton.Hide();
         UpdateButton.Hide();
         CancelHintLabel.Text = "Close";
         AcceptHintLabel.Text = "Select";
@@ -75,7 +75,7 @@ public partial class Main
     // Goes on where the user was, with what Wolf has now.
     private void OnReconnected()
     {
-        ((AppMenu)AppMenu).Close();
+        ((ContextMenu)ContextMenu).Close();
         ConnectionPanel.Hide();
         HeaderLabel.Show();
         ExitButton.FocusNeighborLeft = "";

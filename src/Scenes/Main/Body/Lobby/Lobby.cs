@@ -12,7 +12,7 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
     public const int WideCard = 620;
     public const int NarrowCard = 500;
 
-    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
 
     public Control FocusTarget => LobbyMainButton;
 
@@ -148,7 +148,7 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
         [
             LobbyActions.JoinItem(this, _lobby, "Join", "Join session"),
             LobbyActions.StopItem(this, _lobby),
-            new AppMenu.Item("Close", Menu.Cancel)
+            new ContextMenu.Item("Close", Menu.Cancel)
         ]);
     }
 }

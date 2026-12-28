@@ -3,7 +3,7 @@ using Godot;
 using WolfUI;
 
 /// <summary>Goes back to the profiles. The active profile is shown beside it.</summary>
-public partial class OptionsButton : Button
+public partial class SwitchProfileButton : Button
 {
     private const int MaxNameWidth = 360;
 

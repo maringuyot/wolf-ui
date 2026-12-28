@@ -44,7 +44,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	private static readonly Color ErrorColor = new("5c2b24");
 	private static readonly Color ErrorText = new("ffd9d0");
 
-	private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+	private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
 
 	/// <summary>What was chosen to start the app, to be able to try again.</summary>
 	private record StartOptions(bool Coop, List<int>? Pin);
@@ -327,21 +327,21 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		Menu.Open(this, GetMenuItems(), GetMenuNotice());
 	}
 
-	private AppMenu.Notice? GetMenuNotice()
+	private ContextMenu.Notice? GetMenuNotice()
 	{
 		return State switch
 		{
-			AppState.DownloadFailed => new AppMenu.Notice("Download failed", $"Wolf couldn’t download {Title}."),
-			AppState.StartFailed => new AppMenu.Notice($"Couldn’t start {Title}",
+			AppState.DownloadFailed => new ContextMenu.Notice("Download failed", $"Wolf couldn’t download {Title}."),
+			AppState.StartFailed => new ContextMenu.Notice($"Couldn’t start {Title}",
 				"It stopped before it was ready, or took too long to start."),
 			_ => null
 		};
 	}
 
-	private AppMenu.Item[] GetMenuItems()
+	private ContextMenu.Item[] GetMenuItems()
 	{
-		var cancel = new AppMenu.Item("Cancel", Menu.Cancel);
-		var update = new AppMenu.Item("Check for update", PullImage, Image is not null);
+		var cancel = new ContextMenu.Item("Cancel", Menu.Cancel);
+		var update = new ContextMenu.Item("Check for update", PullImage, Image is not null);
 
 		return State switch
 		{

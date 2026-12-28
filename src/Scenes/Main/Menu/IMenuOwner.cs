@@ -2,7 +2,7 @@ using Godot;
 
 namespace WolfUI;
 
-/// <summary>A tile that <see cref="AppMenu"/> can open beside.</summary>
+/// <summary>A tile that <see cref="ContextMenu"/> can open beside.</summary>
 public interface IMenuOwner
 {
     /// <summary>The control that gets the focus back when the menu closes.</summary>
