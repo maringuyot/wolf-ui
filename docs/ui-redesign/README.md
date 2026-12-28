@@ -19,6 +19,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 - B (Esc) goes back everywhere. In the app grid it goes back to the profiles, like the Switch profile button beside the power button.
 - With a mouse, the B (Esc) hint at the bottom right can be clicked to do the same. It has a button background while the mouse is in use, and gets brighter under the mouse.
 - Holding a direction on a controller keeps moving the highlight, like holding an arrow key.
+- The profile screen shows the Wolf logo and name at the top left, where the app grid has its title. The logo is white and can't be selected.
 - The arrows beside a long row are highlighted under the mouse like any button. A direction, or reaching the end, moves the highlight back to the items.
 - Sounds: moving, accepting, pressing a key of the number pad, going back, an error and an app being ready each have their own. When several happen at once, only the most important one plays, and the highlight moving by itself is silent.
 - "Start co-op" opens inside the menu, with the PIN box selected. The number pad opens when the box is pressed. Back closes one step at a time: number pad, co-op part, menu.

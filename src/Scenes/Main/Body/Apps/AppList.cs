@@ -106,6 +106,7 @@ public partial class AppList : Control
 		}
 
 		Main.Singleton.HeaderLabel.Text = "Apps";
+		Main.Singleton.HeaderLogo.Hide();
 		((OptionsButton)Main.Singleton.OptionsButton).ShowProfile(WolfApi.ActiveProfile);
 
 		// The page can be left and opened again while the apps are loading.

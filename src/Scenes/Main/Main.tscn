@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://cj111e8qqvul4"]
+[gd_scene load_steps=20 format=3 uid="uid://cj111e8qqvul4"]
 
 [ext_resource type="Script" uid="uid://duwpj7xjak0bd" path="res://Scenes/Main/Main.cs" id="1_xobeq"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="17_message"]
 [ext_resource type="Script" uid="uid://bl4qtym2pauyu" path="res://Scenes/Main/Header/UpdateButton.cs" id="18_update"]
 [ext_resource type="Texture2D" uid="uid://cbvyvdegpy7o7" path="res://Icons/Wolf-UI/update.svg" id="19_update"]
+[ext_resource type="Texture2D" uid="uid://ctdagrscp0jb1" path="res://Icons/Wolf/wolf-logo.svg" id="20_logo"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -170,6 +171,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 14
+
+[node name="HeaderLogo" type="TextureRect" parent="Header/HBoxContainer/Title"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("20_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="HeaderLabel" type="Label" parent="Header/HBoxContainer/Title"]
 unique_name_in_owner = true

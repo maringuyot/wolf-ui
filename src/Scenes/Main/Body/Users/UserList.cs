@@ -73,7 +73,8 @@ public partial class UserList : Control
 	{
 		Main.Singleton.OptionsButton.Visible = false;
 		Main.Singleton.ActiveProfile.Visible = false;
-		Main.Singleton.HeaderLabel.Text = "";
+		Main.Singleton.HeaderLabel.Text = "Wolf";
+		Main.Singleton.HeaderLogo.Show();
 
 		var load = ++_loadCount;
 		ShowPlaceholdersLater(load);
