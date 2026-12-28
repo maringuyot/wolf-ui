@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Godot;
 
 namespace Resources.WolfAPI;
 
@@ -26,12 +27,14 @@ public partial class WolfApi
         };
     }
     
-    /// <summary>True once the user's device is connected to the stream. Only known after <see cref="WatchStream"/>.</summary>
-    public static bool IsStreamConnected { get; private set; }
+    /// <summary>The user's device is connected to the stream. Raised once, and only after <see cref="WatchStream"/>.</summary>
+    [Signal]
+    public delegate void StreamConnectedEventHandler();
 
+    private static bool _isStreamConnected;
     private static string? _clientIp;
 
-    /// <summary>Starts keeping <see cref="IsStreamConnected"/> up to date. Returns false if there is no stream.</summary>
+    /// <summary>Starts looking for <see cref="StreamConnected"/>. Returns false if there is no stream.</summary>
     public static async Task<bool> WatchStream()
     {
         _clientIp = (await GetSession())?.ClientIp;
@@ -42,16 +45,23 @@ public partial class WolfApi
     {
         using var document = JsonDocument.Parse(dataJson);
         if (document.RootElement.GetProperty("session_id").ToString() == SessionId)
-            IsStreamConnected = true;
+            SetStreamConnected();
     }
 
     // Devices keep sending these while they are connected. The other event is missed if it comes before Wolf-UI listens.
     private static void OnVideoPing(string dataJson)
     {
-        if (IsStreamConnected || _clientIp is null) return;
+        if (_isStreamConnected || _clientIp is null) return;
         using var document = JsonDocument.Parse(dataJson);
         if (document.RootElement.GetProperty("client_ip").GetString() == _clientIp)
-            IsStreamConnected = true;
+            SetStreamConnected();
+    }
+
+    private static void SetStreamConnected()
+    {
+        if (_isStreamConnected) return;
+        _isStreamConnected = true;
+        Singleton.EmitSignal(SignalName.StreamConnected);
     }
 
     public static async void StopSession(string sessionId)

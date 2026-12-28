@@ -1,6 +1,7 @@
 using Godot;
 using Resources.WolfAPI;
 using Skerga.GodotNodeUtilGenerator;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,6 +21,9 @@ public partial class UserList : Control
 
     /// <summary>True once the profiles, or the message that there are none, can be shown.</summary>
     public bool IsLoaded { get; private set; }
+
+    /// <summary>Raised each time they have loaded.</summary>
+    public event Action? Loaded;
 
     private readonly PageLoader _loader;
 
@@ -91,6 +95,7 @@ public partial class UserList : Control
         }
 
         IsLoaded = true;
+        Loaded?.Invoke();
         Row.Clear();
         // Loads again once Wolf can be reached.
         if (profiles is null && !WolfApi.IsReachable) return;

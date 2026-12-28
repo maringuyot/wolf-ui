@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cj111e8qqvul4"]
+[gd_scene load_steps=13 format=3 uid="uid://cj111e8qqvul4"]
 
 [ext_resource type="Script" uid="uid://duwpj7xjak0bd" path="res://Scenes/Main/Main.cs" id="1_xobeq"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
@@ -9,9 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://8c0yr4763825" path="res://Scenes/Main/Body/Settings/Settings.tscn" id="11_xggvw"]
 [ext_resource type="PackedScene" uid="uid://c5w0lfappmenu" path="res://Scenes/Main/Menu/ContextMenu.tscn" id="16_menu"]
 [ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="17_message"]
-[ext_resource type="Texture2D" uid="uid://ctdagrscp0jb1" path="res://Icons/Wolf/wolf-logo.svg" id="20_logo"]
-[ext_resource type="Script" uid="uid://bsnmb7qrla7hv" path="res://Scenes/Main/Startup/StartupScreen.cs" id="21_startup"]
-[ext_resource type="Texture2D" uid="uid://chwgbtx8fk72q" path="res://Icons/Wolf/wolf.svg" id="22_wolf"]
+[ext_resource type="PackedScene" uid="uid://dphi86myn0fyo" path="res://Scenes/Main/Startup/StartupScreen.tscn" id="21_startup"]
 [ext_resource type="PackedScene" uid="uid://b6w0lfheader" path="res://Scenes/Main/Header/Header.tscn" id="23_header"]
 [ext_resource type="PackedScene" uid="uid://b6w0lffooter" path="res://Scenes/Main/Footer/Footer.tscn" id="24_footer"]
 
@@ -102,19 +100,10 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
-[node name="Startup" type="Control" parent="."]
+[node name="Startup" parent="." instance=ExtResource("21_startup")]
 visible = false
-texture_filter = 4
 z_index = 5
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("21_startup")
-_logo = ExtResource("20_logo")
-_wolf = ExtResource("22_wolf")
 
 [node name="SoundEffects" type="Node" parent="."]
 script = ExtResource("10_ykwdk")
