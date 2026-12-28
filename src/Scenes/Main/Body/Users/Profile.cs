@@ -33,7 +33,7 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     // The PIN panel is taller than the picture, so it starts higher.
     private const int MenuCenter = 294;
 
-    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+    private static ContextMenu Menu => Main.Singleton.Menu;
 
     public Control FocusTarget => this;
 
@@ -201,9 +201,7 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     private void ShowApps()
     {
         WolfApi.ActiveProfile = this;
-
-        if (Main.Singleton.AppList is AppList appList)
-            appList.Visible = true;
+        Main.Singleton.Apps.Show();
     }
 
     public override void _Process(double delta)
@@ -215,7 +213,7 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
 
 
         if (_wasInView || !GetGlobalRect().
-                Intersection(Main.Singleton.GetNode<Control>("%UserList").GetGlobalRect())
+                Intersection(Main.Singleton.Users.GetGlobalRect())
                 .HasArea()) return;
         
         EmitSignalEnteredView();

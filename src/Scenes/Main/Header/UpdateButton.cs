@@ -1,12 +1,13 @@
 using Godot;
-using WolfUI;
+
+namespace WolfUI;
 
 /// <summary>Appears on the profile screen once a new version of Wolf-UI has been downloaded.</summary>
 public partial class UpdateButton : Button, IMenuOwner
 {
     private bool _isUpdated;
 
-    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+    private static ContextMenu Menu => Main.Singleton.Menu;
 
     private Panel Ring => GetNode<Panel>("Ring");
 
@@ -22,7 +23,7 @@ public partial class UpdateButton : Button, IMenuOwner
         Pressed += OpenMenu;
         FocusEntered += UpdateRing;
         FocusExited += UpdateRing;
-        Callable.From(() => ((Control)Main.Singleton.UserList).VisibilityChanged += UpdateVisible).CallDeferred();
+        Main.Singleton.Users.VisibilityChanged += UpdateVisible;
     }
 
     public void ShowUpdate()
@@ -33,7 +34,7 @@ public partial class UpdateButton : Button, IMenuOwner
 
     public void UpdateVisible()
     {
-        Visible = _isUpdated && !Main.Singleton.IsConnectionLost && ((Control)Main.Singleton.UserList).Visible;
+        Visible = _isUpdated && !Main.Singleton.IsConnectionLost && Main.Singleton.Users.Visible;
     }
 
     public void Lift()

@@ -12,8 +12,6 @@ public partial class Main
 
     private bool _isRetrying;
 
-    private MessageScreen ConnectionMessage => (MessageScreen)ConnectionScreen;
-
     /// <summary>True while the message that Wolf can't be reached covers the pages.</summary>
     public bool IsConnectionLost => ConnectionPanel.Visible;
 
@@ -34,18 +32,11 @@ public partial class Main
     {
         if (WolfApi.IsReachable || IsConnectionLost) return;
 
-        ((ContextMenu)ContextMenu).Close();
-        if (IsInstanceValid(Startup)) ((StartupScreen)Startup).Finish();
-        HeaderLogo.Hide();
-        HeaderLabel.Hide();
-        HeaderCount.Hide();
-        ActiveProfile.Hide();
-        SwitchProfileButton.Hide();
-        UpdateButton.Hide();
-        CancelHintLabel.Text = "Close";
-        AcceptHintLabel.Text = "Select";
+        Menu.Close();
+        if (IsInstanceValid(Startup)) Startup.Finish();
 
         ConnectionPanel.Show();
+        Header.HidePageParts();
         ConnectionMessage.Open(new MessageScreen.Content(
             GD.Load<Texture2D>("res://Icons/Wolf-UI/disconnected.svg"),
             "Can’t connect to Wolf",
@@ -53,9 +44,9 @@ public partial class Main
             "Try again",
             Retry,
             $"Wolf-UI looked for Wolf’s socket at {Bold(WolfApi.SocketPath)}\n" +
-            $"Check that it’s mounted in the Wolf-UI container and that {Bold("WOLF_SOCKET_PATH")} is correct."), ExitButton);
-        ExitButton.FocusNeighborBottom = ConnectionMessage.Button.GetPath();
-        ExitButton.FocusNeighborLeft = ExitButton.GetPath();
+            $"Check that it’s mounted in the Wolf-UI container and that {Bold("WOLF_SOCKET_PATH")} is correct."), Header.ExitButton);
+        Header.ExitButton.FocusNeighborBottom = ConnectionMessage.Button.GetPath();
+        Header.ExitButton.FocusNeighborLeft = Header.ExitButton.GetPath();
     }
 
     /// <summary>Highlights a word in the help of a <see cref="MessageScreen"/>.</summary>
@@ -75,18 +66,16 @@ public partial class Main
     // Goes on where the user was, with what Wolf has now.
     private void OnReconnected()
     {
-        ((ContextMenu)ContextMenu).Close();
+        Menu.Close();
         ConnectionPanel.Hide();
-        HeaderLabel.Show();
-        ExitButton.FocusNeighborLeft = "";
-        ((UpdateButton)UpdateButton).UpdateVisible();
+        Header.ShowPageParts();
+        Header.ExitButton.FocusNeighborLeft = "";
 
-        var users = (UserList)UserList;
-        users.ReloadSessions();
-        if (AppList is AppList { Visible: true } apps)
-            apps.Reload();
+        Users.ReloadSessions();
+        if (Apps.Visible)
+            Apps.Reload();
         else
-            users.Reload();
+            Users.Reload();
         SelfUpdateAsync();
     }
 }

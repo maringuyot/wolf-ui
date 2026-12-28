@@ -11,6 +11,14 @@ public partial class Main : Control
 	public ControllerMap? controllerMap;
 	public static Main Singleton { get; private set; }
 
+	[Export] public UserList Users { get; private set; } = null!;
+	[Export] public AppList Apps { get; private set; } = null!;
+	[Export] public ContextMenu Menu { get; private set; } = null!;
+	[Export] public Header Header { get; private set; } = null!;
+	[Export] public Footer Footer { get; private set; } = null!;
+	[Export] public StartupScreen Startup { get; private set; } = null!;
+	[Export] public MessageScreen ConnectionMessage { get; private set; } = null!;
+
 	public Main() 
 	{
 		Singleton ??= this;

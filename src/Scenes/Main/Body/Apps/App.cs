@@ -44,7 +44,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	private static readonly Color ErrorColor = new("5c2b24");
 	private static readonly Color ErrorText = new("ffd9d0");
 
-	private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+	private static ContextMenu Menu => Main.Singleton.Menu;
 
 	/// <summary>What was chosen to start the app, to be able to try again.</summary>
 	private record StartOptions(bool Coop, List<int>? Pin);
@@ -92,11 +92,8 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		AppButton.FocusEntered += UpdateSelected;
 		AppButton.FocusExited += UpdateSelected;
 
-		if (Main.Singleton.AppList is AppList appList)
-		{
-			appList.LobbyCreatedEvent += OnLobbyCreated;
-			appList.LobbyStoppedEvent += OnLobbyStopped;
-		}
+		Main.Singleton.Apps.LobbyCreatedEvent += OnLobbyCreated;
+		Main.Singleton.Apps.LobbyStoppedEvent += OnLobbyStopped;
 
 		WolfApi.Singleton.ImageUpdated += OnImageUpdated;
 		WolfApi.Singleton.ImageAlreadyUptoDate += OnImageUpdated;
@@ -122,9 +119,8 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		WolfApi.Singleton.ImagePullProgress -= OnImagePullProgress;
 		WolfApi.Singleton.ImagePullFailed -= OnImagePullFailed;
 
-		if (Main.Singleton.AppList is not AppList appList) return;
-		appList.LobbyCreatedEvent -= OnLobbyCreated;
-		appList.LobbyStoppedEvent -= OnLobbyStopped;
+		Main.Singleton.Apps.LobbyCreatedEvent -= OnLobbyCreated;
+		Main.Singleton.Apps.LobbyStoppedEvent -= OnLobbyStopped;
 	}
 
 	public override void _Process(double delta)
@@ -134,8 +130,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 			StripIcon.Rotation += (float)(delta * Mathf.Tau / SpinnerTurnDuration);
 
 		if (_wasInView) return;
-		if (Main.Singleton.AppList is not AppList appList
-		    || !GetGlobalRect().Intersection(appList.GetGlobalRect()).HasArea()) return;
+		if (!GetGlobalRect().Intersection(Main.Singleton.Apps.GetGlobalRect()).HasArea()) return;
 
 		_wasInView = true;
 		LoadArtwork();

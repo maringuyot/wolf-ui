@@ -49,6 +49,10 @@ public partial class ContextMenu : Control
     /// <summary>True while the menu explains what went wrong, which shouldn't change until the user has read it.</summary>
     public bool IsShowingError { get; private set; }
 
+    public ButtonHints Hints => StartingPart.Visible
+        ? new ButtonHints(StartingPart.IsAppReady ? "Play now" : null, "Don’t join")
+        : new ButtonHints("Select", FormPart.Visible ? "Back" : "Close");
+
     public bool IsOpenFor(IMenuOwner owner) => Visible && ReferenceEquals(_owner, owner);
 
     public override void _Ready()
@@ -80,9 +84,6 @@ public partial class ContextMenu : Control
 
         if (StartingPart.Visible)
         {
-            Main.Singleton.AcceptHint.Visible = StartingPart.IsAppReady;
-            Main.Singleton.AcceptHintLabel.Text = "Play now";
-            Main.Singleton.CancelHintLabel.Text = "Don’t join";
             if (StartingPart.IsAppReady && InputActions.IsActionJustPressed("ui_cancel"))
             {
                 SoundEffects.Play(SoundEffects.Sound.Back);
@@ -91,7 +92,6 @@ public partial class ContextMenu : Control
             return;
         }
 
-        Main.Singleton.CancelHintLabel.Text = FormPart.Visible ? "Back" : "Close";
         if (InputActions.IsActionJustPressed("ui_cancel"))
             GoBack();
     }
@@ -175,9 +175,6 @@ public partial class ContextMenu : Control
         Hide();
         CloseForm(false);
         IsShowingError = false;
-        Main.Singleton.CancelHintLabel.Text = "Close";
-        Main.Singleton.AcceptHintLabel.Text = "Select";
-        Main.Singleton.AcceptHint.Show();
 
         var owner = _owner;
         _owner = null;

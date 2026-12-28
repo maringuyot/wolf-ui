@@ -57,7 +57,7 @@ public partial class UserList : Control
 			return;
 		}
 
-		if (!Visible || Main.Singleton.IsConnectionLost || ((ContextMenu)Main.Singleton.ContextMenu).Visible) return;
+		if (!Visible || Main.Singleton.IsConnectionLost || Main.Singleton.Menu.Visible) return;
 		if (GetViewport().GuiGetFocusOwner() is not null) return;
 		(EmptyMessage.Visible ? EmptyMessage.Button : Row.FocusTarget)?.GrabFocus();
 	}
@@ -73,10 +73,7 @@ public partial class UserList : Control
 
 	private async Task LoadUsers()
 	{
-		Main.Singleton.SwitchProfileButton.Visible = false;
-		Main.Singleton.ActiveProfile.Visible = false;
-		Main.Singleton.HeaderLabel.Text = "Wolf";
-		Main.Singleton.HeaderLogo.Show();
+		Main.Singleton.Header.ShowProfilesTitle();
 
 		var load = ++_loadCount;
 		ShowPlaceholdersLater(load);
@@ -124,7 +121,7 @@ public partial class UserList : Control
 	private void ShowMessage(bool hasFailed)
 	{
 		Sections.Hide();
-		var exit = Main.Singleton.ExitButton;
+		var exit = Main.Singleton.Header.ExitButton;
 		EmptyMessage.Open(new MessageScreen.Content(
 			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-profiles.svg"),
 			hasFailed ? "Couldn’t load the profiles" : "No profiles yet",
@@ -161,13 +158,13 @@ public partial class UserList : Control
 	// Up and down move between the exit button, the profiles and the sessions.
 	private void UpdateNeighbors()
 	{
-		var exit = Main.Singleton.ExitButton;
+		var exit = Main.Singleton.Header.ExitButton;
 		var profile = Row.FocusTarget;
 		var session = Sessions.Visible ? Sessions.Row.FocusTarget : null;
 
 		if (!Visible || EmptyMessage.Visible || Main.Singleton.IsConnectionLost) return;
 
-		var update = Main.Singleton.UpdateButton;
+		var update = Main.Singleton.Header.UpdateButton;
 		exit.FocusNeighborBottom = update.FocusNeighborBottom = profile?.GetPath() ?? "";
 		foreach (var item in Row.RowItems.OfType<IRowItem>())
 		{

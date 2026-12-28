@@ -1,28 +1,21 @@
-[gd_scene load_steps=22 format=3 uid="uid://cj111e8qqvul4"]
+[gd_scene load_steps=15 format=3 uid="uid://cj111e8qqvul4"]
 
 [ext_resource type="Script" uid="uid://duwpj7xjak0bd" path="res://Scenes/Main/Main.cs" id="1_xobeq"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
-[ext_resource type="Texture2D" uid="uid://b2ldm8oo4qslv" path="res://Icons/Wolf-UI/avatar.svg" id="4_avatar"]
-[ext_resource type="Texture2D" uid="uid://b1hsxbuaepuaf" path="res://Icons/Wolf-UI/power.svg" id="6_power"]
-[ext_resource type="Texture2D" uid="uid://cdtcdc31n2twm" path="res://Icons/Wolf-UI/switch-profile.svg" id="6_switch"]
 [ext_resource type="Script" uid="uid://bpe8wv7q6ajud" path="res://Scenes/Main/Body/VisibilitySwitcher.cs" id="7_axei7"]
-[ext_resource type="Script" uid="uid://cnrk2pyyp3r1p" path="res://Scenes/Main/Header/SwitchProfileButton.cs" id="7_qdkat"]
-[ext_resource type="Script" uid="uid://c4tkdw88qp173" path="res://Scenes/Main/Header/ExitButton.cs" id="8_qdkat"]
 [ext_resource type="PackedScene" uid="uid://dn04imsbhqte8" path="res://Scenes/Main/Body/Users/UserList.tscn" id="10_hcu3t"]
 [ext_resource type="Script" uid="uid://dcscvb3d1pva5" path="res://Misc/SoundEffects.cs" id="10_ykwdk"]
 [ext_resource type="PackedScene" uid="uid://b4qkc5ost514t" path="res://Scenes/Main/Body/Apps/AppList.tscn" id="11_epx8f"]
-[ext_resource type="Script" uid="uid://cb2p4w2ipyjw2" path="res://Misc/InputActions.cs" id="11_xd21n"]
 [ext_resource type="PackedScene" uid="uid://8c0yr4763825" path="res://Scenes/Main/Body/Settings/Settings.tscn" id="11_xggvw"]
-[ext_resource type="Script" uid="uid://bj71nhnsgexja" path="res://Scenes/Main/Footer/ControllerIcon.cs" id="13_epx8f"]
 [ext_resource type="PackedScene" uid="uid://c5w0lfappmenu" path="res://Scenes/Main/Menu/ContextMenu.tscn" id="16_menu"]
 [ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="17_message"]
-[ext_resource type="Script" uid="uid://bl4qtym2pauyu" path="res://Scenes/Main/Header/UpdateButton.cs" id="18_update"]
-[ext_resource type="Texture2D" uid="uid://cbvyvdegpy7o7" path="res://Icons/Wolf-UI/update.svg" id="19_update"]
 [ext_resource type="Texture2D" uid="uid://ctdagrscp0jb1" path="res://Icons/Wolf/wolf-logo.svg" id="20_logo"]
 [ext_resource type="Script" uid="uid://bsnmb7qrla7hv" path="res://Scenes/Main/Startup/StartupScreen.cs" id="21_startup"]
 [ext_resource type="Texture2D" uid="uid://chwgbtx8fk72q" path="res://Icons/Wolf/wolf.svg" id="22_wolf"]
+[ext_resource type="PackedScene" uid="uid://b6w0lfheader" path="res://Scenes/Main/Header/Header.tscn" id="23_header"]
+[ext_resource type="PackedScene" uid="uid://b6w0lffooter" path="res://Scenes/Main/Footer/Footer.tscn" id="24_footer"]
 
-[node name="Main" type="Control"]
+[node name="Main" type="Control" node_paths=PackedStringArray("Users", "Apps", "Menu", "Header", "Footer", "Startup", "ConnectionMessage")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,6 +24,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xobeq")
 controllerMap = ExtResource("4_hkvnm")
+Users = NodePath("Content/Body/VisibilitySwitcher/UserList")
+Apps = NodePath("Content/Body/VisibilitySwitcher/AppList")
+Menu = NodePath("ContextMenu")
+Header = NodePath("Header")
+Footer = NodePath("Content/Footer")
+Startup = NodePath("Startup")
+ConnectionMessage = NodePath("ConnectionPanel/ConnectionScreen")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1
@@ -65,11 +65,9 @@ grow_vertical = 2
 script = ExtResource("7_axei7")
 
 [node name="UserList" parent="Content/Body/VisibilitySwitcher" instance=ExtResource("10_hcu3t")]
-unique_name_in_owner = true
 layout_mode = 1
 
 [node name="AppList" parent="Content/Body/VisibilitySwitcher" instance=ExtResource("11_epx8f")]
-unique_name_in_owner = true
 visible = false
 layout_mode = 1
 offset_top = 128.0
@@ -80,59 +78,8 @@ layout_mode = 1
 offset_top = 128.0
 SwitchSzene = null
 
-[node name="Footer" type="PanelContainer" parent="Content"]
-z_index = 4
-custom_minimum_size = Vector2(0, 76)
+[node name="Footer" parent="Content" instance=ExtResource("24_footer")]
 layout_mode = 2
-theme_type_variation = &"ClearPanelContainer"
-
-[node name="MarginContainer" type="MarginContainer" parent="Content/Footer"]
-layout_mode = 2
-theme_override_constants/margin_left = 96
-theme_override_constants/margin_right = 96
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Content/Footer/MarginContainer" node_paths=PackedStringArray("_cancelContainer")]
-layout_mode = 2
-size_flags_horizontal = 8
-theme_override_constants/separation = 40
-script = ExtResource("11_xd21n")
-_cancelContainer = NodePath("CancelHint")
-
-[node name="AcceptHint" type="HBoxContainer" parent="Content/Footer/MarginContainer/HBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="AcceptIcon" type="PanelContainer" parent="Content/Footer/MarginContainer/HBoxContainer/AcceptHint"]
-layout_mode = 2
-size_flags_vertical = 4
-script = ExtResource("13_epx8f")
-controllerMap = ExtResource("4_hkvnm")
-buttonIcon = 0
-
-[node name="AcceptHintLabel" type="Label" parent="Content/Footer/MarginContainer/HBoxContainer/AcceptHint"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Select"
-
-[node name="CancelHint" type="HBoxContainer" parent="Content/Footer/MarginContainer/HBoxContainer"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Cancel" type="PanelContainer" parent="Content/Footer/MarginContainer/HBoxContainer/CancelHint"]
-layout_mode = 2
-size_flags_vertical = 4
-script = ExtResource("13_epx8f")
-controllerMap = ExtResource("4_hkvnm")
-buttonIcon = 1
-
-[node name="CancelHintLabel" type="Label" parent="Content/Footer/MarginContainer/HBoxContainer/CancelHint"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HintLabel"
-text = "Close"
 
 [node name="ConnectionPanel" type="Panel" parent="."]
 unique_name_in_owner = true
@@ -146,144 +93,16 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ConnectionScreen" parent="ConnectionPanel" instance=ExtResource("17_message")]
-unique_name_in_owner = true
 layout_mode = 1
 
-[node name="Header" type="MarginContainer" parent="."]
-custom_minimum_size = Vector2(0, 128)
+[node name="Header" parent="." instance=ExtResource("23_header")]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 128.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 96
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 96
-theme_override_constants/margin_bottom = 32
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Header"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 20
-
-[node name="Title" type="HBoxContainer" parent="Header/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="HeaderLogo" type="TextureRect" parent="Header/HBoxContainer/Title"]
-unique_name_in_owner = true
-visible = false
-texture_filter = 4
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("20_logo")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="HeaderLabel" type="Label" parent="Header/HBoxContainer/Title"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"HeaderTitle"
-
-[node name="HeaderCount" type="Label" parent="Header/HBoxContainer/Title"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"HeaderCount"
-
-[node name="UpdateButton" type="Button" parent="Header/HBoxContainer"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-size_flags_horizontal = 10
-size_flags_vertical = 4
-theme_type_variation = &"UpdateButton"
-text = "Wolf-UI update ready"
-icon = ExtResource("19_update")
-script = ExtResource("18_update")
-
-[node name="Ring" type="Panel" parent="Header/HBoxContainer/UpdateButton"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"UpdateRing"
-
-[node name="ActiveProfile" type="HBoxContainer" parent="Header/HBoxContainer"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="ActiveProfileArt" type="Panel" parent="Header/HBoxContainer/ActiveProfile"]
-unique_name_in_owner = true
-clip_children = 2
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"Circle"
-
-[node name="ActiveProfilePicture" type="TextureRect" parent="Header/HBoxContainer/ActiveProfile/ActiveProfileArt"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_avatar")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="ActiveProfileName" type="Label" parent="Header/HBoxContainer/ActiveProfile"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"ProfileButtonName"
-text_overrun_behavior = 3
-
-[node name="SwitchProfileButton" type="Button" parent="Header/HBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"NavButtons"
-icon = ExtResource("6_switch")
-expand_icon = true
-script = ExtResource("7_qdkat")
-
-[node name="ExitButton" type="Button" parent="Header/HBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"NavButtons"
-icon = ExtResource("6_power")
-expand_icon = true
-script = ExtResource("8_qdkat")
 
 [node name="ContextMenu" parent="." instance=ExtResource("16_menu")]
-unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
 [node name="Startup" type="Control" parent="."]
-unique_name_in_owner = true
 visible = false
 texture_filter = 4
 z_index = 5

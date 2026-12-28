@@ -12,7 +12,7 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
     public const int WideCard = 620;
     public const int NarrowCard = 500;
 
-    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+    private static ContextMenu Menu => Main.Singleton.Menu;
 
     public Control FocusTarget => LobbyMainButton;
 
@@ -135,8 +135,7 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
         if (Engine.IsEditorHint())
             return;
 
-        var list = (UserList)Main.Singleton.UserList;
-        if (_wasInView || !GetGlobalRect().Intersection(list.GetGlobalRect()).HasArea()) return;
+        if (_wasInView || !GetGlobalRect().Intersection(Main.Singleton.Users.GetGlobalRect()).HasArea()) return;
         EmitSignalLobbyEnteredView();
         _wasInView = true;
     }

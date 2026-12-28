@@ -13,7 +13,7 @@ public static class LobbyActions
 
     private static bool _isJoining;
 
-    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+    private static ContextMenu Menu => Main.Singleton.Menu;
 
     /// <summary>True while a session is being stopped from here, so not by someone else.</summary>
     public static bool IsStopping(string lobbyId) => Stopping.Contains(lobbyId);
@@ -51,7 +51,7 @@ public static class LobbyActions
             return new ContextMenu.Item("Stop", options with { PinLabel = "Session PIN" });
 
         // Wolf doesn't know about this PIN, so it is only checked here.
-        var profile = (Main.Singleton.UserList as UserList)?.FindProfile(lobby.ProfileId ?? lobby.StartedByProfileId);
+        var profile = Main.Singleton.Users.FindProfile(lobby.ProfileId ?? lobby.StartedByProfileId);
         if (owner is not App && profile?.Pin is { } ownerPin)
             return new ContextMenu.Item("Stop", options with
             {

@@ -19,7 +19,7 @@ public partial class LobbiesContainer : VBoxContainer
     // Ended while its menu was open. The card stays until the user has read that.
     private Lobby? _endedLobby;
 
-    private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+    private static ContextMenu Menu => Main.Singleton.Menu;
 
     public ScrollRow Row => (ScrollRow)LobbiesRow;
 
@@ -39,7 +39,7 @@ public partial class LobbiesContainer : VBoxContainer
 
         WolfApi.Singleton.LobbyCreatedEvent += AddLobby;
         WolfApi.Singleton.LobbyStoppedEvent += OnLobbyStopped;
-        Callable.From(() => Menu.Closed += RemoveEndedLobby).CallDeferred();
+        Menu.Closed += RemoveEndedLobby;
 
         await Reload();
     }

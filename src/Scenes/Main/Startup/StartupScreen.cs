@@ -44,8 +44,7 @@ public partial class StartupScreen : Control
 
     public override void _Ready()
     {
-        Main.Singleton.HeaderLogo.Modulate = Colors.Transparent;
-        Main.Singleton.HeaderLabel.Modulate = Colors.Transparent;
+        Main.Singleton.Header.Title.Modulate = Colors.Transparent;
         Show();
         CheckSession();
     }
@@ -90,7 +89,7 @@ public partial class StartupScreen : Control
                 Start(Phase.Holding);
                 break;
             case Phase.Reveal:
-                ((UserList)Main.Singleton.UserList).Position = new Vector2(0, PageOffset * (1 - Progress(0.15, 0.4)));
+                Main.Singleton.Users.Position = new Vector2(0, PageOffset * (1 - Progress(0.15, 0.4)));
                 if (_time >= RevealTime)
                 {
                     Finish();
@@ -98,7 +97,7 @@ public partial class StartupScreen : Control
                 }
                 break;
         }
-        if (_phase == Phase.Holding && ((UserList)Main.Singleton.UserList).IsLoaded)
+        if (_phase == Phase.Holding && Main.Singleton.Users.IsLoaded)
             Start(Phase.Reveal);
         QueueRedraw();
     }
@@ -107,9 +106,8 @@ public partial class StartupScreen : Control
     public void Finish()
     {
         if (IsQueuedForDeletion()) return;
-        Main.Singleton.HeaderLogo.Modulate = Colors.White;
-        Main.Singleton.HeaderLabel.Modulate = Colors.White;
-        ((UserList)Main.Singleton.UserList).Position = Vector2.Zero;
+        Main.Singleton.Header.Title.Modulate = Colors.White;
+        Main.Singleton.Users.Position = Vector2.Zero;
         Hide();
         QueueFree();
     }
@@ -128,8 +126,8 @@ public partial class StartupScreen : Control
         if (_phase == Phase.Connecting) return;
 
         // Everything is measured from its place in the header, where it ends up.
-        var logo = Main.Singleton.HeaderLogo.GetGlobalRect();
-        var label = Main.Singleton.HeaderLabel;
+        var logo = Main.Singleton.Header.HeaderLogo.GetGlobalRect();
+        var label = Main.Singleton.Header.HeaderLabel;
         var font = label.GetThemeFont("font");
         var fontSize = label.GetThemeFontSize("font_size");
         var name = label.Text;
@@ -165,10 +163,10 @@ public partial class StartupScreen : Control
         DrawText(font, namePosition, name, fontSize * scale, label.GetThemeColor("font_color") with { A = nameProgress * pulse });
 
         var subtitleAlpha = intro ? Progress(0.7, 0.25) : reveal ? 1 - Progress(0, 0.2) : 1;
-        var subtitleFont = Main.Singleton.HeaderCount.GetThemeFont("font");
+        var subtitleFont = Main.Singleton.Header.HeaderCount.GetThemeFont("font");
         var subtitleWidth = subtitleFont.GetStringSize(Subtitle, fontSize: SubtitleSize).X;
         DrawText(subtitleFont, center + new Vector2(-subtitleWidth / 2, SubtitleOffset), Subtitle, SubtitleSize,
-            Main.Singleton.HeaderCount.GetThemeColor("font_color") with { A = subtitleAlpha });
+            Main.Singleton.Header.HeaderCount.GetThemeColor("font_color") with { A = subtitleAlpha });
     }
 
     // Scaling a whole font size keeps the text sharp at every size.

@@ -32,8 +32,19 @@ public partial class AppList : Control
 
 	private MessageScreen EmptyMessage => (MessageScreen)Message;
 
-	private static ContextMenu Menu => (ContextMenu)Main.Singleton.ContextMenu;
+	private static ContextMenu Menu => Main.Singleton.Menu;
+	private static Header Header => Main.Singleton.Header;
 	private List<App> Apps => AppGrid.GetChildren().OfType<App>().Where(a => !a.IsQueuedForDeletion()).ToList();
+
+	public ButtonHints Hints
+	{
+		get
+		{
+			var focus = GetViewport().GuiGetFocusOwner();
+			return new ButtonHints(focus is not null && AppGrid.IsAncestorOf(focus) ? "Options" : "Select", "Switch profile");
+		}
+	}
+
 	private int RowCount => (Apps.Count + AppGrid.Columns - 1) / AppGrid.Columns;
 
 	public override void _Ready()
@@ -72,8 +83,6 @@ public partial class AppList : Control
 
 		var focus = GetViewport().GuiGetFocusOwner();
 		var isCovered = Menu.Visible;
-		Main.Singleton.AcceptHintLabel.Text = !isCovered && focus is not null && AppGrid.IsAncestorOf(focus) ? "Options" : "Select";
-		Main.Singleton.CancelHintLabel.Text = isCovered ? "Close" : "Switch profile";
 		// The press that closes a menu must not leave the page as well.
 		var wasCovered = _wasCovered;
 		_wasCovered = isCovered;
@@ -82,9 +91,9 @@ public partial class AppList : Control
 		if (focus is null && !_isLoading)
 			FocusLastApp();
 
-		if (InputActions.IsActionJustPressed("ui_cancel") && !wasCovered && Main.Singleton.UserList is Control userList)
+		if (InputActions.IsActionJustPressed("ui_cancel") && !wasCovered)
 		{
-			userList.Visible = true;
+			Main.Singleton.Users.Show();
 			SoundEffects.Play(SoundEffects.Sound.Back);
 		}
 	}
@@ -97,17 +106,9 @@ public partial class AppList : Control
 	private async void LoadApps(string? selectedId)
 	{
 		Menu.Close();
-		if (!Visible)
-		{
-			Main.Singleton.HeaderCount.Hide();
-			Main.Singleton.AcceptHintLabel.Text = "Select";
-			Main.Singleton.CancelHintLabel.Text = "Close";
-			return;
-		}
+		if (!Visible) return;
 
-		Main.Singleton.HeaderLabel.Text = "Apps";
-		Main.Singleton.HeaderLogo.Hide();
-		((SwitchProfileButton)Main.Singleton.SwitchProfileButton).ShowProfile(WolfApi.ActiveProfile);
+		Header.ShowAppsTitle(WolfApi.ActiveProfile);
 
 		// The page can be left and opened again while the apps are loading.
 		var load = ++_loadCount;
@@ -158,15 +159,15 @@ public partial class AppList : Control
 
 	private void ShowMessage(bool hasFailed)
 	{
-		var switchProfile = Main.Singleton.SwitchProfileButton;
+		var switchProfile = Header.SwitchProfileButton;
 		EmptyMessage.Open(new MessageScreen.Content(
 			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-apps.svg"),
 			hasFailed ? "Couldn’t load the apps" : "No apps yet",
 			hasFailed ? "Wolf is connected, but it didn’t send the apps." : $"{WolfApi.ActiveProfile.ProfileName}’s profile doesn’t have any apps.",
 			hasFailed ? "Try again" : "Switch profile",
-			hasFailed ? Reload : () => ((Control)Main.Singleton.UserList).Show(),
+			hasFailed ? Reload : () => Main.Singleton.Users.Show(),
 			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add apps to this profile in Wolf’s {Main.Bold("config.toml")}."), switchProfile);
-		foreach (var button in new[] { switchProfile, Main.Singleton.ExitButton })
+		foreach (var button in new[] { switchProfile, Header.ExitButton })
 			button.FocusNeighborBottom = EmptyMessage.Button.GetPath();
 	}
 
@@ -182,7 +183,7 @@ public partial class AppList : Control
 		_tween?.Kill();
 		AppScrollContainer.ScrollVertical = 0;
 		RowScrollBar.Hide();
-		Main.Singleton.HeaderCount.Hide();
+		Header.SetCount(null);
 	}
 
 	private void FocusLastApp()
@@ -198,7 +199,7 @@ public partial class AppList : Control
 		if (app is not null)
 			app.GrabFocus();
 		else
-			Main.Singleton.SwitchProfileButton.GrabFocus();
+			Header.SwitchProfileButton.GrabFocus();
 	}
 
 	private void OnLobbyStopped(object? caller, string lobbyId)
@@ -232,8 +233,8 @@ public partial class AppList : Control
 		RowScrollBar.OffsetBottom = RowScrollBar.OffsetTop + _visibleRows * RowHeight - RowGap;
 		RowScrollBar.MaxValue = rows;
 		RowScrollBar.Page = _visibleRows;
-		Main.Singleton.HeaderCount.Visible = Visible && scrolls;
-		Main.Singleton.HeaderCount.Text = $"({Apps.Count})";
+		if (Visible)
+			Header.SetCount(scrolls ? Apps.Count : null);
 
 		UpdateNeighbors();
 		ScrollToRow(_firstRow);
@@ -248,7 +249,7 @@ public partial class AppList : Control
 		{
 			var isLastRow = i / columns == (buttons.Count - 1) / columns;
 			var below = isLastRow ? i : Math.Min(i + columns, buttons.Count - 1);
-			var above = i < columns ? Main.Singleton.SwitchProfileButton : buttons[i - columns];
+			var above = i < columns ? Header.SwitchProfileButton : buttons[i - columns];
 
 			buttons[i].FocusNeighborLeft = buttons[Math.Max(i - 1, 0)].GetPath();
 			buttons[i].FocusNeighborRight = buttons[Math.Min(i + 1, buttons.Count - 1)].GetPath();
@@ -266,7 +267,7 @@ public partial class AppList : Control
 		if (index < 0) return;
 
 		_lastApp = apps[index];
-		foreach (var button in new[] { Main.Singleton.SwitchProfileButton, Main.Singleton.ExitButton })
+		foreach (var button in new[] { Header.SwitchProfileButton, Header.ExitButton })
 			button.FocusNeighborBottom = _lastApp.AppButton.GetPath();
 
 		// Scrolling would move the app away from under the mouse.

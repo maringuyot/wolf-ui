@@ -31,7 +31,7 @@ public partial class Main
         WolfApi.Singleton.ImageUpdated += updated =>
         {
             if (updated == image)
-                ((UpdateButton)UpdateButton).ShowUpdate();
+                Header.UpdateButton.ShowUpdate();
         };
         WolfApi.PullImage(image);
     }
