@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://b3scrollrow4k" path="res://Misc/ScrollRow.tscn" id="3_row"]
 [ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="4_message"]
 
-[node name="UserList" type="Control"]
+[node name="UserList" type="Control" node_paths=PackedStringArray("Row", "Sessions", "EmptyMessage")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,6 +14,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_vcdio")
+Row = NodePath("Sections/Profiles/ProfilesRow")
+Sessions = NodePath("Sections/LobbiesContainer")
+EmptyMessage = NodePath("Message")
 
 [node name="Sections" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -44,16 +47,13 @@ text = "Who’s playing?"
 horizontal_alignment = 1
 
 [node name="ProfilesRow" parent="Sections/Profiles" instance=ExtResource("3_row")]
-unique_name_in_owner = true
 layout_mode = 2
 CenterItems = true
 
 [node name="LobbiesContainer" parent="Sections" instance=ExtResource("2_r48rb")]
-unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
 [node name="Message" parent="." instance=ExtResource("4_message")]
-unique_name_in_owner = true
 visible = false
 layout_mode = 1

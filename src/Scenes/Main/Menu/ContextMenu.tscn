@@ -1,10 +1,10 @@
 [gd_scene load_steps=4 format=3 uid="uid://c5w0lfappmenu"]
 
 [ext_resource type="Script" uid="uid://g6xx7a2o63k3" path="res://Scenes/Main/Menu/ContextMenu.cs" id="1_menu"]
-[ext_resource type="PackedScene" uid="uid://c7m0lfmenuform" path="res://Scenes/Main/Menu/MenuForm.tscn" id="2_form"]
+[ext_resource type="PackedScene" uid="uid://b6w0lfoptions" path="res://Scenes/Main/Menu/MenuOptions.tscn" id="2_options"]
 [ext_resource type="PackedScene" uid="uid://b8s0lfstart" path="res://Scenes/Main/Menu/StartingPanel.tscn" id="3_starting"]
 
-[node name="ContextMenu" type="Control"]
+[node name="ContextMenu" type="Control" node_paths=PackedStringArray("Options", "Starting")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,6 +12,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+Options = NodePath("Panel/Items")
+Starting = NodePath("Panel/Starting")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -32,42 +34,9 @@ offset_right = 480.0
 offset_bottom = 356.0
 theme_type_variation = &"ContextMenu"
 
-[node name="Items" type="VBoxContainer" parent="Panel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Message" type="MarginContainer" parent="Panel/Items"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Items/Message"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="MessageTitle" type="Label" parent="Panel/Items/Message/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"MenuTitle"
-
-[node name="MessageText" type="Label" parent="Panel/Items/Message/VBoxContainer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 0)
-layout_mode = 2
-theme_type_variation = &"MenuText"
-autowrap_mode = 3
-
-[node name="Form" parent="Panel/Items" instance=ExtResource("2_form")]
-unique_name_in_owner = true
-visible = false
+[node name="Items" parent="Panel" instance=ExtResource("2_options")]
 layout_mode = 2
 
 [node name="Starting" parent="Panel" instance=ExtResource("3_starting")]
-unique_name_in_owner = true
 visible = false
 layout_mode = 2

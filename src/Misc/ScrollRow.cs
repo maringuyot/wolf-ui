@@ -53,13 +53,11 @@ public partial class ScrollRow : MarginContainer
     }
 
     /// <summary>The width available to items without scrolling.</summary>
-    public float AvailableWidth => Size.X - 2 * PageLayout.SideMargin;
+    public float AvailableWidth => Size.X - 2 * this.GetSideMargin();
 
     public override void _Ready()
     {
         Items.Alignment = CenterItems ? BoxContainer.AlignmentMode.Center : BoxContainer.AlignmentMode.Begin;
-        Padding.AddThemeConstantOverride("margin_left", PageLayout.SideMargin);
-        Padding.AddThemeConstantOverride("margin_right", PageLayout.SideMargin);
         Padding.AddThemeConstantOverride("margin_top", VerticalPadding);
         Padding.AddThemeConstantOverride("margin_bottom", VerticalPadding);
         LeftFade.OffsetRight = FadeWidth;

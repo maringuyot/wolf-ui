@@ -14,9 +14,9 @@ public partial class UserList : Control
     private const int SmallSeparation = 46;
     private const int PlaceholderCount = 3;
 
-    private ScrollRow Row => (ScrollRow)ProfilesRow;
-    private LobbiesContainer Sessions => (LobbiesContainer)LobbiesContainer;
-    private MessageScreen EmptyMessage => (MessageScreen)Message;
+    [Export] private ScrollRow Row { get; set; } = null!;
+    [Export] private LobbiesContainer Sessions { get; set; } = null!;
+    [Export] private MessageScreen EmptyMessage { get; set; } = null!;
 
     /// <summary>True once the profiles, or the message that there are none, can be shown.</summary>
     public bool IsLoaded { get; private set; }

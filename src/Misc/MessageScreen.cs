@@ -5,7 +5,7 @@ using Skerga.GodotNodeUtilGenerator;
 namespace WolfUI;
 
 /// <summary>Fills a page that has nothing to show with an explanation and a button.</summary>
-[SceneAutoConfigure(GenerateNewMethod = false)]
+[Tool, SceneAutoConfigure(GenerateNewMethod = false)]
 public partial class MessageScreen : CenterContainer
 {
     /// <param name="Icon">Drawn in its own colors.</param>
@@ -22,6 +22,8 @@ public partial class MessageScreen : CenterContainer
 
     public override void _Ready()
     {
+        if (Engine.IsEditorHint()) return;
+
         ActionButton.Pressed += () => _onPressed?.Invoke();
         ActionButton.FocusEntered += () => ActionButton.ThemeTypeVariation = "MessageButtonSelected";
         ActionButton.FocusExited += () => ActionButton.ThemeTypeVariation = "MessageButton";

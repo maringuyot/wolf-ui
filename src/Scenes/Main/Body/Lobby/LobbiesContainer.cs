@@ -22,7 +22,7 @@ public partial class LobbiesContainer : VBoxContainer
 
     private static ContextMenu Menu => Main.Singleton.Menu;
 
-    public ScrollRow Row => (ScrollRow)LobbiesRow;
+    [Export] public ScrollRow Row { get; private set; } = null!;
 
     public override async void _Ready()
     {

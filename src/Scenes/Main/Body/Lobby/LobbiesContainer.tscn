@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ba5e67ap55vwb" path="res://Scenes/Main/Body/Lobby/LobbiesContainer.cs" id="1_4f5y8"]
 [ext_resource type="PackedScene" uid="uid://b3scrollrow4k" path="res://Misc/ScrollRow.tscn" id="2_row"]
 
-[node name="LobbiesContainer" type="VBoxContainer"]
+[node name="LobbiesContainer" type="VBoxContainer" node_paths=PackedStringArray("Row")]
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 208.0
@@ -11,12 +11,12 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 script = ExtResource("1_4f5y8")
+Row = NodePath("LobbiesRow")
 
 [node name="LobbiesHeader" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 96
-theme_override_constants/margin_right = 96
+theme_type_variation = &"PageMargins"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="LobbiesHeader"]
 layout_mode = 2
@@ -36,6 +36,5 @@ theme_type_variation = &"SectionCount"
 text = "(0)"
 
 [node name="LobbiesRow" parent="." instance=ExtResource("2_row")]
-unique_name_in_owner = true
 layout_mode = 2
 FadeWidth = 230

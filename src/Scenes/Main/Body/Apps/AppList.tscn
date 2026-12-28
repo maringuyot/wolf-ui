@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://brs0ic67iu2en" path="res://Scenes/Main/Body/Apps/AppList.cs" id="1_wixkc"]
 [ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="2_message"]
 
-[node name="AppList" type="Control"]
+[node name="AppList" type="Control" node_paths=PackedStringArray("EmptyMessage")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,6 +14,7 @@ size_flags_horizontal = 6
 size_flags_vertical = 3
 mouse_filter = 1
 script = ExtResource("1_wixkc")
+EmptyMessage = NodePath("Message")
 
 [node name="AppScrollContainer" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
@@ -30,9 +31,8 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/margin_left = 96
+theme_type_variation = &"PageMargins"
 theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 96
 theme_override_constants/margin_bottom = 36
 
 [node name="AppGrid" type="GridContainer" parent="AppScrollContainer/MarginContainer"]
@@ -58,6 +58,5 @@ grow_horizontal = 0
 step = 1.0
 
 [node name="Message" parent="." instance=ExtResource("2_message")]
-unique_name_in_owner = true
 visible = false
 layout_mode = 1

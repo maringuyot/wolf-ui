@@ -28,18 +28,7 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     // Room for two lines, so that a long name isn't cut off when it is selected.
     public const int LargeHeight = LargeDiameter + LargeNameGap + 2 * NameLineHeight;
 
-    // Background and figure of the default picture.
-    private static readonly (Color Back, Color Front)[] AvatarColors =
-    [
-        (new Color("1d3a52"), new Color("7fb2d0")),
-        (new Color("5a2338"), new Color("e2647a")),
-        (new Color("23443a"), new Color("6fbf95")),
-        (new Color("33305e"), new Color("928be0")),
-        (new Color("7a3417"), new Color("f29a4a")),
-        (new Color("174a57"), new Color("4fc0c4")),
-        (new Color("4d2a5c"), new Color("c084d4")),
-        (new Color("5c3a1e"), new Color("d9a25a"))
-    ];
+    private const int AvatarColorCount = 8; // In the "Avatar" type of the theme.
 
     private Sizes _sizes = Large;
 
@@ -125,9 +114,9 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     /// <summary>Picks the colors of the default picture, so that neighbors look different.</summary>
     public void SetAvatarColor(int index)
     {
-        var (back, front) = AvatarColors[index % AvatarColors.Length];
-        Art.SelfModulate = back;
-        ProfileIcon.SelfModulate = front;
+        var number = index % AvatarColorCount + 1;
+        Art.SelfModulate = GetThemeColor($"background_{number}", "Avatar");
+        ProfileIcon.SelfModulate = GetThemeColor($"figure_{number}", "Avatar");
     }
 
     public void SetSmall(bool small)

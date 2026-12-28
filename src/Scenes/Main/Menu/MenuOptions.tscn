@@ -1,0 +1,38 @@
+[gd_scene load_steps=3 format=3 uid="uid://b6w0lfoptions"]
+
+[ext_resource type="Script" uid="uid://7y7yhxcayygx" path="res://Scenes/Main/Menu/MenuOptions.cs" id="1_options"]
+[ext_resource type="PackedScene" uid="uid://d0stn7fdqdsti" path="res://Scenes/Main/Menu/MenuForm.tscn" id="2_form"]
+
+[node name="MenuOptions" type="VBoxContainer" node_paths=PackedStringArray("Form")]
+theme_override_constants/separation = 6
+script = ExtResource("1_options")
+Form = NodePath("Form")
+
+[node name="Message" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Message"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MessageTitle" type="Label" parent="Message/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
+
+[node name="MessageText" type="Label" parent="Message/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuText"
+autowrap_mode = 3
+
+[node name="Form" parent="." instance=ExtResource("2_form")]
+visible = false
+layout_mode = 2

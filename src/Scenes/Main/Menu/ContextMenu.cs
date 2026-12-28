@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Skerga.GodotNodeUtilGenerator;
@@ -24,21 +23,16 @@ public partial class ContextMenu : Control
     public record Notice(string Title, string Text, bool IsError = true);
 
     private const int Width = 480;
-    private const int ItemHeight = 60;
     private const int TileGap = 32;
     private const int BelowGap = 24;
     private const int ScreenGap = 16; // To the sides of the screen and to the button hints.
 
-    private readonly List<Button> _buttons = [];
-    private IReadOnlyList<Item> _items = [];
+    [Export] private MenuOptions Options { get; set; } = null!;
+    [Export] private StartingPanel Starting { get; set; } = null!;
+
     private IMenuOwner? _owner;
     private Rect2 _area;
     private bool _opensLeft;
-    private bool _isFormOnly;
-    private int _openItem = -1;
-
-    private MenuForm FormPart => (MenuForm)Form;
-    private StartingPanel StartingPart => (StartingPanel)Starting;
 
     /// <summary>Raised after the menu closed.</summary>
     public event Action? Closed;
@@ -46,9 +40,9 @@ public partial class ContextMenu : Control
     /// <summary>True while the menu explains what went wrong, which shouldn't change until the user has read it.</summary>
     public bool IsShowingError { get; private set; }
 
-    public ButtonHints Hints => StartingPart.Visible
-        ? StartingPart.IsAppReady ? new ButtonHints("Play now", "Don’t join") : new ButtonHints(null, null)
-        : new ButtonHints("Select", FormPart.Visible ? "Back" : "Close");
+    public ButtonHints Hints => Starting.Visible
+        ? Starting.IsAppReady ? new ButtonHints("Play now", "Don’t join") : new ButtonHints(null, null)
+        : new ButtonHints("Select", Options.IsFormOpen ? "Back" : "Close");
 
     public bool IsOpenFor(IMenuOwner owner) => Visible && ReferenceEquals(_owner, owner);
 
@@ -70,12 +64,12 @@ public partial class ContextMenu : Control
         if (_owner is GodotObject owner && IsInstanceValid(owner) && _owner.MenuArea != _area)
             Place();
 
-        if (StartingPart.Visible)
+        if (Starting.Visible)
         {
-            if (StartingPart.IsAppReady && Input.IsActionJustPressed("ui_cancel"))
+            if (Starting.IsAppReady && Input.IsActionJustPressed("ui_cancel"))
             {
                 SoundEffects.Play(SoundEffects.Sound.Back);
-                StartingPart.DontJoin();
+                Starting.DontJoin();
             }
             return;
         }
@@ -87,9 +81,8 @@ public partial class ContextMenu : Control
     public void Open(IMenuOwner owner, IReadOnlyList<Item> items, Notice? notice = null)
     {
         Show(owner);
-        _isFormOnly = false;
-        SetItems(items, notice);
-        _buttons.First(b => b is { Visible: true, Disabled: false }).GrabFocus();
+        Options.Open(items, notice);
+        Place();
     }
 
     /// <summary>Opens a menu that explains what went wrong. Does nothing when its tile is gone.</summary>
@@ -105,45 +98,27 @@ public partial class ContextMenu : Control
     public void OpenStarting(IMenuOwner owner, string? appName)
     {
         Show(owner, StartingPanel.Width);
-        Items.Hide();
-        StartingPart.Open(appName);
+        Options.Hide();
+        Starting.Open(appName);
         GetViewport().GuiReleaseFocus();
         Place();
     }
 
     /// <inheritdoc cref="StartingPanel.WaitForPlay"/>
-    public Task<StartingPanel.Result> WaitForPlay(string? appName) => StartingPart.WaitForPlay(appName);
+    public Task<StartingPanel.Result> WaitForPlay(string? appName) => Starting.WaitForPlay(appName);
 
     /// <summary>Opens a menu that only has a form and a button to cancel it.</summary>
     public void OpenForm(IMenuOwner owner, string title, MenuForm.Options form)
     {
         Show(owner);
-        _isFormOnly = true;
-        SetItems([new Item("Cancel", Cancel)], null);
-        Items.MoveChild(FormPart, Message.GetIndex() + 1);
-        FormPart.Open(title, form, _buttons[0]);
+        Options.OpenForm(title, form, new Item("Cancel", Cancel));
+        Place();
     }
 
     /// <summary>Changes the options while the menu is open, keeping the selected one when it is still there.</summary>
     public void SetItems(IReadOnlyList<Item> items, Notice? notice)
     {
-        // Don't interrupt someone typing a PIN when the options stay the same.
-        if (_openItem >= 0 && items.Select(i => (i.Text, i.Enabled)).SequenceEqual(_items.Select(i => (i.Text, i.Enabled))))
-            return;
-
-        var hadForm = _openItem >= 0;
-        var selected = _buttons.Find(b => b.HasFocus())?.Text;
-        CloseForm(false);
-        _items = items;
-
-        Message.Visible = notice is not null;
-        MessageTitle.Text = notice?.Title ?? "";
-        MessageTitle.ThemeTypeVariation = notice is { IsError: true } ? "MenuTitleError" : "MenuTitle";
-        MessageText.Text = notice?.Text ?? "";
-
-        var enabled = UpdateButtons();
-        if (selected is not null || hadForm)
-            (enabled.Find(b => b.Text == selected) ?? enabled[0]).GrabFocus();
+        Options.SetItems(items, notice);
         Place();
     }
 
@@ -158,7 +133,7 @@ public partial class ContextMenu : Control
     {
         if (!Visible) return;
         Hide();
-        CloseForm(false);
+        Options.CloseForm();
         IsShowingError = false;
 
         var owner = _owner;
@@ -170,7 +145,7 @@ public partial class ContextMenu : Control
         }
 
         // Last, because whoever waits for the app to be ready may open the menu again.
-        StartingPart.Close();
+        Starting.Close();
         Closed?.Invoke();
     }
 
@@ -178,10 +153,7 @@ public partial class ContextMenu : Control
     private void GoBack()
     {
         SoundEffects.Play(SoundEffects.Sound.Back);
-        if (FormPart.Visible && FormPart.GoBack()) return;
-        if (_openItem >= 0)
-            CloseForm(true);
-        else
+        if (!Options.GoBack())
             Close();
     }
 
@@ -189,79 +161,10 @@ public partial class ContextMenu : Control
     {
         Close();
         _owner = owner;
-        Items.Show();
         Panel.CustomMinimumSize = new Vector2(width, 0);
         var area = owner.MenuArea;
-        _opensLeft = area.End.X + TileGap + Panel.CustomMinimumSize.X > Size.X - PageLayout.SideMargin;
+        _opensLeft = area.End.X + TileGap + Panel.CustomMinimumSize.X > Size.X - this.GetSideMargin();
         Show();
-    }
-
-    private void OnItemPressed(int index)
-    {
-        var item = _items[index];
-        if (item.Form is null)
-        {
-            item.OnPressed();
-            return;
-        }
-
-        _openItem = index;
-        Items.MoveChild(FormPart, _buttons[index].GetIndex());
-        FormPart.Open(item.Text, item.Form);
-        UpdateButtons();
-    }
-
-    private void CloseForm(bool selectItem)
-    {
-        var index = _openItem;
-        _openItem = -1;
-        FormPart.Close();
-        if (index < 0) return;
-        UpdateButtons();
-        if (selectItem)
-            _buttons[index].GrabFocus();
-    }
-
-    private void AddButton()
-    {
-        var index = _buttons.Count;
-        var button = new Button
-        {
-            Name = $"Item{index + 1}",
-            CustomMinimumSize = new Vector2(0, ItemHeight),
-            ThemeTypeVariation = "MenuItem"
-        };
-        button.Pressed += () => OnItemPressed(index);
-        button.FocusEntered += () => button.ThemeTypeVariation = "MenuItemSelected";
-        button.FocusExited += () => button.ThemeTypeVariation = "MenuItem";
-        _buttons.Add(button);
-        Items.AddChild(button);
-    }
-
-    // While a form is open it takes the place of its option, and the others can't be selected.
-    private List<Button> UpdateButtons()
-    {
-        while (_buttons.Count < _items.Count)
-            AddButton();
-
-        for (var i = 0; i < _buttons.Count; i++)
-        {
-            var item = i < _items.Count ? _items[i] : null;
-            var isEnabled = item is { Enabled: true } && _openItem < 0;
-            _buttons[i].Visible = item is not null && i != _openItem;
-            _buttons[i].Disabled = !isEnabled;
-            _buttons[i].FocusMode = isEnabled ? FocusModeEnum.All : FocusModeEnum.None;
-            _buttons[i].Text = item?.Text ?? "";
-            _buttons[i].Alignment = _isFormOnly ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        }
-
-        var enabled = _buttons.Where(b => b is { Visible: true, Disabled: false }).ToList();
-        for (var i = 0; i < enabled.Count; i++)
-        {
-            enabled[i].SetVerticalNeighbors(enabled[(i + enabled.Count - 1) % enabled.Count], enabled[(i + 1) % enabled.Count]);
-            enabled[i].SetHorizontalNeighbors();
-        }
-        return enabled;
     }
 
     // Beside the tile and level with its top, moved up only as far as needed to stay above the button hints.
@@ -288,7 +191,7 @@ public partial class ContextMenu : Control
     private void OnGuiInput(InputEvent @event)
     {
         if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right }
-            && !StartingPart.Visible)
+            && !Starting.Visible)
             Cancel();
     }
 }

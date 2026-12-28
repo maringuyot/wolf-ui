@@ -30,7 +30,7 @@ public partial class AppList : Control
     private bool _wasCovered;
     private readonly PageLoader _loader;
 
-    private MessageScreen EmptyMessage => (MessageScreen)Message;
+    [Export] private MessageScreen EmptyMessage { get; set; } = null!;
 
     private static ContextMenu Menu => Main.Singleton.Menu;
     private static Header Header => Main.Singleton.Header;
@@ -216,7 +216,7 @@ public partial class AppList : Control
     // Six columns at 1920x1080. Only whole rows are shown.
     private void UpdateLayout()
     {
-        var width = (int)Size.X - 2 * PageLayout.SideMargin;
+        var width = (int)Size.X - 2 * this.GetSideMargin();
         var columns = Math.Max(1, (width + MinColumnGap) / (App.Width + MinColumnGap));
         AppGrid.Columns = columns;
         if (columns > 1)
