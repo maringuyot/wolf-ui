@@ -29,9 +29,12 @@ public partial class WolfApi
         return;
     }
 
+    // Also the key of the cached answer.
+    private static string InspectUrl(string imageName) => $"{Api}/docker/images/inspect?image_name={imageName}";
+
     public static async Task<bool> IsImageOnDisk(string imageName, int retryCount = 0)
     {
-        var cacheKey = $"{Api}/docker/images/inspect?image_name={imageName}";
+        var cacheKey = InspectUrl(imageName);
 
         if (_cache.Contains(cacheKey))
         {
@@ -136,22 +139,19 @@ public partial class WolfApi
         });
     }
 
+    // In bytes. The progress would jump around before the size of the first real layer is known.
+    private const long MinPullSize = 1000;
+
     // Returns the signal that tells how the pull ended.
     private static async Task<StringName> PullImageAsync(string imageName)
     {
-        var json = $$"""
-         {
-             "image_name": "{{imageName}}"
-         }
-         """;
-
         EmitSignalDeferredImagePullProgress(imageName, 0.0);
 
         Logger.LogInformation("Pulling image: {0}", imageName);
 
         var reqMsg = new HttpRequestMessage(HttpMethod.Post, $"{Api}/docker/images/pull")
         {
-            Content = new StringContent(json)
+            Content = new StringContent(JsonSerializer.Serialize(new { image_name = imageName }))
         };
 
         var response = await HttpClient.SendAsync(reqMsg, HttpCompletionOption.ResponseHeadersRead);
@@ -177,16 +177,12 @@ public partial class WolfApi
             if (parsed is null)
                 continue;
 
-
             if (parsed.Success == false)
                 break;
 
             if (parsed.Success == true)
             {
-                var cacheKey = $"{Api}/docker/images/inspect?image_name={imageName}";
-                if (_cache.Contains(cacheKey))
-                    _cache.Remove(cacheKey);
-                _cache.Add(cacheKey, "exists", WolfAPICachePolicy);
+                _cache.Set(InspectUrl(imageName), "exists", WolfAPICachePolicy);
 
                 Logger.LogInformation("Image: {0} {1}", imageName, hasDownloaded ? "was Updated" : "is already up to Date");
                 return hasDownloaded ? SignalName.ImageUpdated : SignalName.ImageAlreadyUptoDate;
@@ -202,7 +198,7 @@ public partial class WolfApi
             layers[parsed.LayerId] = (downloaded, parsed.Total);
 
             var total = layers.Values.Sum(l => l.Total);
-            if (total <= 1000) continue;
+            if (total <= MinPullSize) continue;
 
             // Stays at 100 while the last layers are unpacked.
             var percentProgress = Math.Min(100.0 * layers.Values.Sum(l => l.Downloaded) / total, 100);

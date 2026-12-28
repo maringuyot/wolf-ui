@@ -20,9 +20,7 @@ public interface IRowItem
 [Tool, SceneAutoConfigure(GenerateNewMethod = false)]
 public partial class ScrollRow : MarginContainer
 {
-    public const int SidePadding = 96;
-    public const int VerticalPadding = 14;
-    private const double ScrollDuration = 0.3;
+    public const int VerticalPadding = 14; // Room for the highlight around the items.
 
     // Godot scrolls by a part of the width, which is far too fast for a row as wide as the screen.
     private const float WheelStep = 100;
@@ -55,11 +53,15 @@ public partial class ScrollRow : MarginContainer
     }
 
     /// <summary>The width available to items without scrolling.</summary>
-    public float AvailableWidth => Size.X - 2 * SidePadding;
+    public float AvailableWidth => Size.X - 2 * PageLayout.SideMargin;
 
     public override void _Ready()
     {
         Items.Alignment = CenterItems ? BoxContainer.AlignmentMode.Center : BoxContainer.AlignmentMode.Begin;
+        Padding.AddThemeConstantOverride("margin_left", PageLayout.SideMargin);
+        Padding.AddThemeConstantOverride("margin_right", PageLayout.SideMargin);
+        Padding.AddThemeConstantOverride("margin_top", VerticalPadding);
+        Padding.AddThemeConstantOverride("margin_bottom", VerticalPadding);
         LeftFade.OffsetRight = FadeWidth;
         RightFade.OffsetLeft = -FadeWidth;
 
@@ -103,8 +105,9 @@ public partial class ScrollRow : MarginContainer
     {
         foreach (var arrow in new[] { LeftArrow, RightArrow })
         {
-            arrow.OffsetTop = y - 36;
-            arrow.OffsetBottom = y + 36;
+            var height = arrow.Size.Y;
+            arrow.OffsetTop = y - height / 2;
+            arrow.OffsetBottom = y + height / 2;
         }
     }
 
@@ -236,7 +239,7 @@ public partial class ScrollRow : MarginContainer
         if (_scrollTarget == Scroller.ScrollHorizontal) return;
 
         _tween = CreateTween();
-        _tween.TweenProperty(Scroller, "scroll_horizontal", _scrollTarget, ScrollDuration)
+        _tween.TweenProperty(Scroller, "scroll_horizontal", _scrollTarget, PageLayout.ScrollDuration)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
     }
 }

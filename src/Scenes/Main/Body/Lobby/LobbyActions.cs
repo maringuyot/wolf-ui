@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,9 +16,6 @@ public static class LobbyActions
 
     /// <summary>True while a session is being stopped from here, so not by someone else.</summary>
     public static bool IsStopping(string lobbyId) => Stopping.Contains(lobbyId);
-
-    public static bool HasEnded(ErrorResponse? response) =>
-        HasError(response, "not found") || HasError(response, "Invalid lobby ID");
 
     public static ContextMenu.Item JoinItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, string text, string confirmText)
     {
@@ -68,19 +64,19 @@ public static class LobbyActions
     {
         if (_isJoining) return null;
         _isJoining = true;
-        var response = await WolfApi.JoinLobby(lobby.Id!, WolfApi.SessionId, pin);
+        var result = await WolfApi.JoinLobby(lobby.Id!, WolfApi.SessionId, pin);
         _isJoining = false;
 
-        if (HasError(response, "PIN")) return MenuForm.IncorrectPin;
+        if (result == LobbyResult.WrongPin) return MenuForm.IncorrectPin;
         CloseMenu(owner);
-        if (response is not { Success: true } && WolfApi.IsReachable)
-            ShowJoinError(owner, lobby, pin, response);
+        if (result != LobbyResult.Success && WolfApi.IsReachable)
+            ShowJoinError(owner, lobby, pin, result);
         return null;
     }
 
-    public static void ShowJoinError(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, List<int>? pin, ErrorResponse? response)
+    public static void ShowJoinError(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, List<int>? pin, LobbyResult result)
     {
-        if (HasEnded(response))
+        if (result == LobbyResult.Ended)
         {
             ShowEnded(owner, lobby.Name);
             _ = WolfApi.WaitUntilStopped(lobby.Id!); // Removes it from the screen.
@@ -92,7 +88,7 @@ public static class LobbyActions
             Menu.Close();
             await Join(owner, lobby, pin);
         });
-        var isFull = HasError(response, "full");
+        var isFull = result == LobbyResult.InUse;
         var notice = isFull
             ? new ContextMenu.Notice("Already in use", $"{lobby.Name} is open on another device. Leave it there, or stop it here.")
             : new ContextMenu.Notice($"Couldn’t connect to {lobby.Name}", "The session didn’t respond.");
@@ -114,11 +110,11 @@ public static class LobbyActions
     {
         var id = lobby.Id!;
         if (!Stopping.Add(id)) return null;
-        var response = await WolfApi.StopLobby(id, pin);
-        var isStopped = (response is { Success: true } || HasEnded(response)) && await WolfApi.WaitUntilStopped(id);
+        var result = await WolfApi.StopLobby(id, pin);
+        var isStopped = result is LobbyResult.Success or LobbyResult.Ended && await WolfApi.WaitUntilStopped(id);
         Stopping.Remove(id);
 
-        if (HasError(response, "PIN")) return MenuForm.IncorrectPin;
+        if (result == LobbyResult.WrongPin) return MenuForm.IncorrectPin;
 
         CloseMenu(owner);
         if (isStopped || !WolfApi.IsReachable || Menu.Visible) return null; // Visible for something else by now.
@@ -132,9 +128,6 @@ public static class LobbyActions
             CloseItem(owner));
         return null;
     }
-
-    private static bool HasError(ErrorResponse? response, string text) =>
-        response is { Success: false } && response.Error?.Contains(text, StringComparison.OrdinalIgnoreCase) == true;
 
     private static ContextMenu.Item CloseItem(IMenuOwner owner) => new(owner is App ? "Cancel" : "Close", Menu.Cancel);
 

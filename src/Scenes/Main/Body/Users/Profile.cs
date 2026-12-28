@@ -13,7 +13,20 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     public const int LargeDiameter = 260;
     public const int SmallDiameter = 200;
 
-    public const int LargeHeight = LargeDiameter + 32 + 2 * NameLineHeight;
+    /// <param name="NameGap">Between the picture and the name.</param>
+    /// <param name="NameSize">Font sizes.</param>
+    /// <param name="ExtraWidth">How much wider than the picture the name can be.</param>
+    private record Sizes(int Diameter, int Badge, int LockIcon, int NameGap,
+        int NameSize, int SelectedNameSize, int ExtraWidth, int SelectedExtraWidth);
+
+    private static readonly Sizes Large = new(LargeDiameter, 76, 36, LargeNameGap, 34, 40, 30, 60);
+    private static readonly Sizes Small = new(SmallDiameter, 64, 30, 28, 32, 36, 30, 30);
+
+    private const int LargeNameGap = 32;
+    private const int NameLineHeight = 50;
+
+    // Room for two lines, so that a long name isn't cut off when it is selected.
+    public const int LargeHeight = LargeDiameter + LargeNameGap + 2 * NameLineHeight;
 
     // Background and figure of the default picture.
     private static readonly (Color Back, Color Front)[] AvatarColors =
@@ -28,7 +41,7 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
         (new Color("5c3a1e"), new Color("d9a25a"))
     ];
 
-    private bool _small;
+    private Sizes _sizes = Large;
 
     // The PIN panel is taller than the picture, so it starts higher.
     private const int MenuCenter = 294;
@@ -41,8 +54,8 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     {
         get
         {
-            var diameter = Picture.CustomMinimumSize.X;
-            return new Rect2(GlobalPosition + new Vector2(0, diameter / 2 - MenuCenter), diameter, diameter);
+            var diameter = _sizes.Diameter;
+            return new Rect2(GlobalPosition + new Vector2(0, diameter / 2f - MenuCenter), diameter, diameter);
         }
     }
 
@@ -119,23 +132,19 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
 
     public void SetSmall(bool small)
     {
-        _small = small;
-        var diameter = small ? SmallDiameter : LargeDiameter;
-        var badge = small ? 64 : 76;
+        _sizes = small ? Small : Large;
 
-        // Room for two lines, so that a long name isn't cut off when it is selected.
-        CustomMinimumSize = new Vector2(diameter, NameTop + 2 * NameLineHeight);
-        Picture.CustomMinimumSize = new Vector2(diameter, diameter);
+        CustomMinimumSize = new Vector2(_sizes.Diameter, NameTop + 2 * NameLineHeight);
+        Picture.CustomMinimumSize = new Vector2(_sizes.Diameter, _sizes.Diameter);
         Picture.Size = Picture.CustomMinimumSize; // Second, because it can't be smaller than the minimum.
-        LockBadge.CustomMinimumSize = new Vector2(badge, badge);
-        LockBadge.OffsetLeft = LockBadge.OffsetTop = -badge;
-        LockIcon.Size = small ? new Vector2(30, 30) : new Vector2(36, 36);
+        LockBadge.CustomMinimumSize = new Vector2(_sizes.Badge, _sizes.Badge);
+        LockBadge.OffsetLeft = LockBadge.OffsetTop = -_sizes.Badge;
+        LockIcon.Size = new Vector2(_sizes.LockIcon, _sizes.LockIcon);
         LockIcon.Position = (LockBadge.CustomMinimumSize - LockIcon.Size) / 2;
         UpdateName();
     }
 
-    private const int NameLineHeight = 50;
-    private int NameTop => _small ? SmallDiameter + 28 : LargeDiameter + 32;
+    private int NameTop => _sizes.Diameter + _sizes.NameGap;
 
     // The selected name is larger and may use a second line, the others are cut off.
     private void UpdateName()
@@ -144,23 +153,16 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
         FocusRing.Visible = selected;
 
         NameLabel.ThemeTypeVariation = selected ? "ProfileNameSelected" : "ProfileName";
-        NameLabel.AddThemeFontSizeOverride("font_size", (selected, _small) switch
-        {
-            (true, false) => 40,
-            (true, true) => 36,
-            (false, false) => 34,
-            (false, true) => 32
-        });
+        NameLabel.AddThemeFontSizeOverride("font_size", selected ? _sizes.SelectedNameSize : _sizes.NameSize);
         NameLabel.AutowrapMode = selected ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
         NameLabel.MaxLinesVisible = selected ? 2 : 1;
 
-        var diameter = _small ? SmallDiameter : LargeDiameter;
-        var width = diameter + (selected && !_small ? 60 : 30);
-        NameLabel.Size = new Vector2(width, selected ? 2 * NameLineHeight : NameLineHeight);
+        var extraWidth = selected ? _sizes.SelectedExtraWidth : _sizes.ExtraWidth;
+        NameLabel.Size = new Vector2(_sizes.Diameter + extraWidth, selected ? 2 * NameLineHeight : NameLineHeight);
         var origin = NameLabel.TopLevel ? GlobalPosition : Vector2.Zero;
-        NameLabel.Position = origin + new Vector2((diameter - width) / 2f, NameTop);
+        NameLabel.Position = origin + new Vector2(-extraWidth / 2f, NameTop);
     }
-    
+
     private void OnPressed()
     {
         if (Pin is null)

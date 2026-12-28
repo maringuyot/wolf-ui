@@ -17,6 +17,9 @@ public partial class MessageScreen : CenterContainer
     /// <summary>What to focus while the message is shown.</summary>
     public Button Button => ActionButton;
 
+    /// <summary>Makes a part of <see cref="Content.Help"/> stand out.</summary>
+    public static string Highlight(string text) => $"[b]{text.Replace("[", "[lb]")}[/b]";
+
     public override void _Ready()
     {
         ActionButton.Pressed += () => _onPressed?.Invoke();
@@ -33,7 +36,10 @@ public partial class MessageScreen : CenterContainer
         TitleLabel.Text = content.Title;
         TextLabel.Text = content.Text;
         ActionButton.Text = content.ButtonText;
-        HelpText.Text = content.Help;
+        
+        // The theme can only give bold text another font, not another color.
+        var color = HelpText.GetThemeColor("highlight_color", HelpText.ThemeTypeVariation).ToHtml(false);
+        HelpText.Text = content.Help.Replace("[b]", $"[b][color={color}]").Replace("[/b]", "[/color][/b]");
 
         ActionButton.SetVerticalNeighbors(above);
         Show();

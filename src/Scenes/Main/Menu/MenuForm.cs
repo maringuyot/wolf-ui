@@ -39,15 +39,20 @@ public partial class MenuForm : PanelContainer
 
     private const int MaxPinLength = 50;
     private const int KeyColumns = 3;
+    private const int PinBoxWidth = 190;
 
-    private static readonly Color PinColor = new("ffffff");
-    private static readonly Color PlaceholderColor = new("7d8a91");
+    /// <param name="PinWidth">How many characters of the PIN fit.</param>
+    /// <param name="SpacedPinWidth">How many fit with a space between them.</param>
+    private record Layout(StringName Style, int SideMargin, int TitleSize, int PinBoxHeight, int KeyHeight, int PinWidth, int SpacedPinWidth);
+
+    private static readonly Layout BelowOption = new("MenuSection", 20, 28, 60, 58, 9, 6);
+    private static readonly Layout WholeMenu = new("ClearPanelContainer", 14, 32, 66, 62, 24, 14);
 
     private Options? _options;
     private List<Button> _keys = [];
     private Control? _below;
     private string _pin = "";
-    private bool _isStandalone;
+    private Layout _layout = BelowOption;
     private bool _isBusy;
 
     public override void _Ready()
@@ -75,33 +80,38 @@ public partial class MenuForm : PanelContainer
     {
         _options = options;
         _below = below;
-        _isStandalone = below is not null;
         _isBusy = false;
+        SetLayout(below is null ? BelowOption : WholeMenu);
 
-        ThemeTypeVariation = _isStandalone ? "ClearPanelContainer" : "MenuSection";
-        foreach (var side in new[] { "margin_left", "margin_right" })
-            Margin.AddThemeConstantOverride(side, _isStandalone ? 14 : 20);
         TitleLabel.Text = title;
-        TitleLabel.AddThemeFontSizeOverride("font_size", _isStandalone ? 32 : 28);
-
         DescriptionLabel.Text = options.Text ?? "";
         DescriptionLabel.Visible = options.Text is not null;
 
         PinRow.Visible = options.PinLabel is not null;
-        PinLabels.Visible = !_isStandalone;
         PinLabel.Text = options.PinLabel ?? "";
         OptionalLabel.Visible = options.IsPinOptional;
         PinBox.FocusMode = options.IsPinOptional ? FocusModeEnum.All : FocusModeEnum.None;
-        PinBox.SizeFlagsHorizontal = _isStandalone ? SizeFlags.ExpandFill : SizeFlags.ShrinkEnd;
-        PinBox.CustomMinimumSize = new Vector2(190, _isStandalone ? 66 : 60);
-        foreach (var key in _keys)
-            key.CustomMinimumSize = new Vector2(0, _isStandalone ? 62 : 58);
-
         Pad.Visible = options is { PinLabel: not null, IsPinOptional: false };
         SetPin("");
         UpdateNeighbors();
         Show();
         FocusFirst();
+    }
+
+    private void SetLayout(Layout layout)
+    {
+        _layout = layout;
+        ThemeTypeVariation = layout.Style;
+        Margin.AddThemeConstantOverride("margin_left", layout.SideMargin);
+        Margin.AddThemeConstantOverride("margin_right", layout.SideMargin);
+        TitleLabel.AddThemeFontSizeOverride("font_size", layout.TitleSize);
+
+        // Without the label beside it, the PIN box takes the whole width.
+        PinLabels.Visible = layout == BelowOption;
+        PinBox.SizeFlagsHorizontal = PinLabels.Visible ? SizeFlags.ShrinkEnd : SizeFlags.ExpandFill;
+        PinBox.CustomMinimumSize = new Vector2(PinBoxWidth, layout.PinBoxHeight);
+        foreach (var key in _keys)
+            key.CustomMinimumSize = new Vector2(0, layout.KeyHeight);
     }
 
     public void Close()
@@ -186,7 +196,7 @@ public partial class MenuForm : PanelContainer
         PinText.Text = isEmpty
             ? _options.IsPinOptional ? "None" : "Enter PIN"
             : Fit(shown);
-        PinText.SelfModulate = isEmpty ? PlaceholderColor : PinColor;
+        PinText.ThemeTypeVariation = isEmpty ? "PinTextEmpty" : "PinText";
 
         PinBox.ThemeTypeVariation = ErrorRow.Visible ? "PinBoxError"
             : Pad.Visible || PinBox.HasFocus() ? "PinBoxActive"
@@ -197,8 +207,9 @@ public partial class MenuForm : PanelContainer
     // Spaced out while there is room, then the last characters only.
     private string Fit(string pin)
     {
-        var (spaced, total) = _isStandalone ? (14, 24) : (6, 9);
-        return pin.Length <= spaced ? string.Join(' ', pin.ToCharArray()) : pin[^Math.Min(pin.Length, total)..];
+        return pin.Length <= _layout.SpacedPinWidth
+            ? string.Join(' ', pin.ToCharArray())
+            : pin[^Math.Min(pin.Length, _layout.PinWidth)..];
     }
 
     private void ShowError(string error)

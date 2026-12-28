@@ -34,13 +34,10 @@ horizontal_scroll_mode = 3
 vertical_scroll_mode = 0
 
 [node name="Padding" type="MarginContainer" parent="Scroller"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/margin_left = 96
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 96
-theme_override_constants/margin_bottom = 14
 
 [node name="Items" type="HBoxContainer" parent="Scroller/Padding"]
 unique_name_in_owner = true

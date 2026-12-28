@@ -11,13 +11,11 @@ namespace WolfUI;
 [Tool, GlobalClass, SceneAutoConfigure(GenerateNewMethod = false)]
 public partial class AppList : Control
 {
-	private const int SideMargin = 96;
 	private const int TopMargin = 8;
 	private const int MinColumnGap = 28;
 	private const int RowGap = 36;
 	private const int RowHeight = App.Height + RowGap;
 	private const int RingSpace = 24; // Keeps the focus ring of the first row inside the scrolled area.
-	private const double ScrollDuration = 0.3;
 
 	public event EventHandler<Resources.WolfAPI.Lobby>? LobbyCreatedEvent;
 	public event EventHandler<string>? LobbyStoppedEvent;
@@ -160,12 +158,12 @@ public partial class AppList : Control
 	{
 		var switchProfile = Header.SwitchProfileButton;
 		EmptyMessage.Open(new MessageScreen.Content(
-			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-apps.svg"),
+			UiIcons.NoApps,
 			hasFailed ? "Couldn’t load the apps" : "No apps yet",
 			hasFailed ? "Wolf is connected, but it didn’t send the apps." : $"{WolfApi.ActiveProfile.ProfileName}’s profile doesn’t have any apps.",
 			hasFailed ? "Try again" : "Switch profile",
 			hasFailed ? Reload : () => Main.Singleton.Users.Show(),
-			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add apps to this profile in Wolf’s {Main.Bold("config.toml")}."), switchProfile);
+			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add apps to this profile in Wolf’s {MessageScreen.Highlight("config.toml")}."), switchProfile);
 		foreach (var button in new[] { switchProfile, Header.ExitButton })
 			button.FocusNeighborBottom = EmptyMessage.Button.GetPath();
 	}
@@ -217,7 +215,7 @@ public partial class AppList : Control
 	// Six columns at 1920x1080. Only whole rows are shown.
 	private void UpdateLayout()
 	{
-		var width = (int)Size.X - 2 * SideMargin;
+		var width = (int)Size.X - 2 * PageLayout.SideMargin;
 		var columns = Math.Max(1, (width + MinColumnGap) / (App.Width + MinColumnGap));
 		AppGrid.Columns = columns;
 		if (columns > 1)
@@ -306,7 +304,7 @@ public partial class AppList : Control
 		if (position == AppScrollContainer.ScrollVertical) return;
 
 		_tween = CreateTween();
-		_tween.TweenProperty(AppScrollContainer, "scroll_vertical", position, ScrollDuration)
+		_tween.TweenProperty(AppScrollContainer, "scroll_vertical", position, PageLayout.ScrollDuration)
 			.SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
 	}
 }

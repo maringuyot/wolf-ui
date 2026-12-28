@@ -52,34 +52,21 @@ public partial class ControllerIcon : PanelContainer
 
         ThemeTypeVariation = controller == ControllerMap.ControllerType.None ? "HintKey" : "HintButton";
         CustomMinimumSize = ButtonSize;
-        _label.Text = GetText(controller, buttonIcon);
+        _label.Text = buttonIcon == ControllerMap.ControllerButton.Accept ? "Enter" : "Esc";
         _label.Visible = symbol is null;
         _symbol.Visible = symbol is not null;
-        if (symbol is not null)
-            _symbol.Texture = GD.Load<Texture2D>($"res://Icons/Wolf-UI/{symbol}.svg");
+        _symbol.Texture = symbol;
     }
 
     // Pictures, because text is moved to whole pixels, which shows when it should be in the middle of a circle.
-    private static string? GetSymbol(ControllerMap.ControllerType controller, ControllerMap.ControllerButton button)
+    private static Texture2D? GetSymbol(ControllerMap.ControllerType controller, ControllerMap.ControllerButton button)
     {
-        if (controller == ControllerMap.ControllerType.None) return null;
-        var isPlayStation = controller == ControllerMap.ControllerType.PS;
-        return button switch
+        var isAccept = button == ControllerMap.ControllerButton.Accept;
+        return controller switch
         {
-            ControllerMap.ControllerButton.Accept => isPlayStation ? "ps-cross" : "button-a",
-            ControllerMap.ControllerButton.Cancel => isPlayStation ? "ps-circle" : "button-b",
-            _ => null
-        };
-    }
-
-    private static string GetText(ControllerMap.ControllerType controller, ControllerMap.ControllerButton button)
-    {
-        var keyboard = controller == ControllerMap.ControllerType.None;
-        return button switch
-        {
-            ControllerMap.ControllerButton.Accept => keyboard ? "Enter" : "A",
-            ControllerMap.ControllerButton.Cancel => keyboard ? "Esc" : "B",
-            _ => button.ToString()
+            ControllerMap.ControllerType.None => null,
+            ControllerMap.ControllerType.PS => isAccept ? UiIcons.ButtonCross : UiIcons.ButtonCircle,
+            _ => isAccept ? UiIcons.ButtonA : UiIcons.ButtonB
         };
     }
 }

@@ -64,7 +64,7 @@ public partial class WolfApi
         return Parse<LobbyCreatedResponse>(content) is { Success: true } response ? response.LobbyId : null;
     }
     
-    public static async Task<ErrorResponse?> JoinLobby(string lobbyId, string sessionId, List<int>? pin = null)
+    public static async Task<LobbyResult> JoinLobby(string lobbyId, string sessionId, List<int>? pin = null)
     {
         var lobby = new LobbyJoin()
         {
@@ -74,7 +74,7 @@ public partial class WolfApi
         };
 
         var result = await PostAsync("/lobbies/join", lobby);
-        return Parse<ErrorResponse>(result);
+        return GetLobbyResult(Parse<ErrorResponse>(result));
     }
     public static async Task LeaveLobby(string lobbyId, string sessionId)
     {
@@ -90,7 +90,7 @@ public partial class WolfApi
         Logger.LogInformation("{0}", await result.Content.ReadAsStringAsync());
     }
     
-    public static async Task<ErrorResponse?> StopLobby(string lobbyId, List<int>? pin = null)
+    public static async Task<LobbyResult> StopLobby(string lobbyId, List<int>? pin = null)
     {
         var stopLobby = new StopLobbyRecord()
         {
@@ -99,6 +99,6 @@ public partial class WolfApi
         };
 
         var result = await PostAsync("/lobbies/stop", stopLobby);
-        return Parse<ErrorResponse>(result);
+        return GetLobbyResult(Parse<ErrorResponse>(result));
     }
 }

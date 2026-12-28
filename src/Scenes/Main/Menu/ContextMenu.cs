@@ -23,14 +23,10 @@ public partial class ContextMenu : Control
 
     public record Notice(string Title, string Text, bool IsError = true);
 
-    private static readonly Color TitleColor = new("ffffff");
-
     private const int Width = 480;
     private const int TileGap = 32;
     private const int BelowGap = 24;
-    private const int SideMargin = 96;
-    private const int FooterHeight = 76;
-    private const int FooterGap = 16;
+    private const int ScreenGap = 16; // To the sides of the screen and to the button hints.
 
     private readonly List<Button> _buttons = [];
     private IReadOnlyList<Item> _items = [];
@@ -150,10 +146,7 @@ public partial class ContextMenu : Control
 
         Message.Visible = notice is not null;
         MessageTitle.Text = notice?.Title ?? "";
-        if (notice?.IsError == false)
-            MessageTitle.AddThemeColorOverride("font_color", TitleColor);
-        else
-            MessageTitle.RemoveThemeColorOverride("font_color");
+        MessageTitle.ThemeTypeVariation = notice is { IsError: true } ? "MenuTitleError" : "MenuTitle";
         MessageText.Text = notice?.Text ?? "";
 
         var enabled = UpdateButtons();
@@ -207,7 +200,7 @@ public partial class ContextMenu : Control
         Items.Show();
         Panel.CustomMinimumSize = new Vector2(width, 0);
         var area = owner.MenuArea;
-        _opensLeft = area.End.X + TileGap + Panel.CustomMinimumSize.X > Size.X - SideMargin;
+        _opensLeft = area.End.X + TileGap + Panel.CustomMinimumSize.X > Size.X - PageLayout.SideMargin;
         Show();
     }
 
@@ -277,8 +270,8 @@ public partial class ContextMenu : Control
 
         var x = _opensLeft ? _area.Position.X - TileGap - Panel.Size.X : _area.End.X + TileGap;
         Panel.Position = new Vector2(
-            Math.Clamp(x, FooterGap, Math.Max(FooterGap, Size.X - FooterGap - Panel.Size.X)),
-            Math.Min(_area.Position.Y, Size.Y - FooterHeight - FooterGap - Panel.Size.Y));
+            Math.Clamp(x, ScreenGap, Math.Max(ScreenGap, Size.X - ScreenGap - Panel.Size.X)),
+            Math.Min(_area.Position.Y, Size.Y - Main.Singleton.Footer.Size.Y - ScreenGap - Panel.Size.Y));
     }
 
     private void OnGuiInput(InputEvent @event)

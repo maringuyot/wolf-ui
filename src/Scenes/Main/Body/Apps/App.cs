@@ -30,19 +30,10 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	private const double UpToDateDuration = 5;
 	private const double SpinnerTurnDuration = 1.1;
 
-	private static readonly Texture2D PlayIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/play.svg");
-	private static readonly Texture2D PlayersIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/players.svg");
-	private static readonly Texture2D DownloadIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/download.svg");
-	private static readonly Texture2D ErrorIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/error.svg");
-	private static readonly Texture2D CheckIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/check.svg");
-	private static readonly Texture2D SpinnerIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/spinner.svg");
-
-	private static readonly Color Accent = new("f2b441");
-	private static readonly Color OnAccent = new("1a1406");
-	private static readonly Color StripColor = new("2b373f");
-	private static readonly Color StripText = new("eef2f3");
-	private static readonly Color ErrorColor = new("5c2b24");
-	private static readonly Color ErrorText = new("ffd9d0");
+	// Theme types with the colors of the strip.
+	private static readonly StringName StripActive = "StripActive";
+	private static readonly StringName StripNeutral = "StripNeutral";
+	private static readonly StringName StripError = "StripError";
 
 	private static ContextMenu Menu => Main.Singleton.Menu;
 
@@ -250,37 +241,37 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		switch (state)
 		{
 			case AppState.Starting:
-				ShowStrip("Starting", SpinnerIcon, Accent, OnAccent);
+				ShowStrip("Starting", UiIcons.Spinner, StripActive);
 				break;
 			case AppState.Started:
-				ShowStrip("Ready", CheckIcon, Accent, OnAccent);
+				ShowStrip("Ready", UiIcons.Check, StripActive);
 				break;
 			case AppState.StartFailed:
-				ShowStrip("Couldn’t start", ErrorIcon, ErrorColor, ErrorText);
+				ShowStrip("Couldn’t start", UiIcons.Error, StripError);
 				break;
 			case AppState.Running:
-				ShowStrip("Running", PlayIcon, Accent, OnAccent);
+				ShowStrip("Running", UiIcons.Play, StripActive);
 				break;
 			case AppState.CoopRunning:
-				ShowStrip("Co-op running", PlayersIcon, Accent, OnAccent);
+				ShowStrip("Co-op running", UiIcons.Players, StripActive);
 				break;
 			case AppState.NotDownloaded:
-				ShowStrip("Not downloaded", DownloadIcon, StripColor, StripText);
+				ShowStrip("Not downloaded", UiIcons.Download, StripNeutral);
 				break;
 			case AppState.Downloading when _isImageOnDisk && progress <= 0:
-				ShowStrip("Checking…", DownloadIcon, StripColor, StripText);
+				ShowStrip("Checking…", UiIcons.Download, StripNeutral);
 				break;
 			case AppState.Downloading when progress >= 100:
-				ShowStrip("Installing…", DownloadIcon, StripColor, Colors.White);
+				ShowStrip("Installing…", UiIcons.Download, StripNeutral);
 				break;
 			case AppState.Downloading:
-				ShowStrip($"Downloading {progress:0}%", DownloadIcon, StripColor, Colors.White);
+				ShowStrip($"Downloading {progress:0}%", UiIcons.Download, StripNeutral);
 				break;
 			case AppState.DownloadFailed:
-				ShowStrip("Download failed", ErrorIcon, ErrorColor, ErrorText);
+				ShowStrip("Download failed", UiIcons.Error, StripError);
 				break;
 			case AppState.Ready when _isUpToDate:
-				ShowStrip("Up to date", CheckIcon, StripColor, Colors.White);
+				ShowStrip("Up to date", UiIcons.Check, StripNeutral);
 				HideUpToDateLater();
 				break;
 			default:
@@ -298,12 +289,13 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 			Menu.SetItems(GetMenuItems(), GetMenuNotice());
 	}
 
-	private void ShowStrip(string text, Texture2D icon, Color background, Color foreground)
+	private void ShowStrip(string text, Texture2D icon, StringName style)
 	{
-		Strip.Color = background;
+		Strip.Color = GetThemeColor("background", style);
 		StripIcon.Texture = icon;
 		StripLabel.Text = text;
-		StripIcon.SelfModulate = StripLock.SelfModulate = StripLabel.SelfModulate = foreground;
+		StripIcon.SelfModulate = StripLock.SelfModulate = GetThemeColor("font_color", style);
+		StripLabel.AddThemeColorOverride("font_color", StripIcon.SelfModulate);
 		Strip.Show();
 	}
 
@@ -398,27 +390,27 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 			SetStartState(AppState.Started);
 			result = await Menu.WaitForPlay(Title);
 		}
-		var response = result == StartingPanel.Result.Play
+		var joined = result == StartingPanel.Result.Play
 			? await WolfApi.JoinLobby(lobbyId!, WolfApi.SessionId, options.Pin)
-			: null;
+			: LobbyResult.Success;
 
 		_isBusy = false;
 		if (!IsPresent) return;
 
 		if (!WolfApi.IsReachable)
 			SetStartState(null);
-		else if (result == StartingPanel.Result.Closed || LobbyActions.HasEnded(response))
+		else if (result == StartingPanel.Result.Closed || joined == LobbyResult.Ended)
 			OnStartFailed(options);
 		else
 		{
 			SetStartState(null);
 			if (Menu.IsOpenFor(this))
 				Menu.Close();
-			if (result == StartingPanel.Result.Play && response is not { Success: true })
+			if (result == StartingPanel.Result.Play && joined != LobbyResult.Success)
 				LobbyActions.ShowJoinError(this, _runningLobby ?? new Resources.WolfAPI.Lobby
 				{
 					Id = lobbyId, Name = Title, MultiUser = options.Coop, Pin = options.Pin
-				}, options.Pin, response);
+				}, options.Pin, joined);
 		}
 	}
 
@@ -446,7 +438,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	private static async Task StopLeftover(string lobbyId, List<int>? pin)
 	{
-		if (await WolfApi.StopLobby(lobbyId, pin) is { Success: true })
+		if (await WolfApi.StopLobby(lobbyId, pin) == LobbyResult.Success)
 			await WolfApi.WaitUntilStopped(lobbyId);
 	}
 

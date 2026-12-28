@@ -12,6 +12,11 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
     public const int WideCard = 620;
     public const int NarrowCard = 500;
 
+    private record Sizes(int Width, int NameSize, int CreatorSize, int TextLeft, int TextRight, int CountLeft, int CountRight);
+
+    private static readonly Sizes Wide = new(WideCard, 32, 25, 26, 26, 10, 32);
+    private static readonly Sizes Narrow = new(NarrowCard, 30, 24, 24, 20, 8, 28);
+
     private static ContextMenu Menu => Main.Singleton.Menu;
 
     public Control FocusTarget => LobbyMainButton;
@@ -44,13 +49,14 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
 
     public void SetNarrow(bool narrow)
     {
-        CustomMinimumSize = new Vector2(narrow ? NarrowCard : WideCard, CardHeight);
-        AppNameLabel.AddThemeFontSizeOverride("font_size", narrow ? 30 : 32);
-        CreatorNameLabel.AddThemeFontSizeOverride("font_size", narrow ? 24 : 25);
-        TextMargin.AddThemeConstantOverride("margin_left", narrow ? 24 : 26);
-        TextMargin.AddThemeConstantOverride("margin_right", narrow ? 20 : 26);
-        CountMargin.AddThemeConstantOverride("margin_left", narrow ? 8 : 10);
-        CountMargin.AddThemeConstantOverride("margin_right", narrow ? 28 : 32);
+        var sizes = narrow ? Narrow : Wide;
+        CustomMinimumSize = new Vector2(sizes.Width, CardHeight);
+        AppNameLabel.AddThemeFontSizeOverride("font_size", sizes.NameSize);
+        CreatorNameLabel.AddThemeFontSizeOverride("font_size", sizes.CreatorSize);
+        TextMargin.AddThemeConstantOverride("margin_left", sizes.TextLeft);
+        TextMargin.AddThemeConstantOverride("margin_right", sizes.TextRight);
+        CountMargin.AddThemeConstantOverride("margin_left", sizes.CountLeft);
+        CountMargin.AddThemeConstantOverride("margin_right", sizes.CountRight);
     }
 
     public override void _Ready()

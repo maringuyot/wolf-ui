@@ -38,19 +38,16 @@ public partial class Main
         ConnectionPanel.Show();
         Header.HidePageParts();
         ConnectionMessage.Open(new MessageScreen.Content(
-            GD.Load<Texture2D>("res://Icons/Wolf-UI/disconnected.svg"),
+            UiIcons.Disconnected,
             "Can’t connect to Wolf",
             "Your profiles and apps can’t load until Wolf-UI can reach Wolf.",
             "Try again",
             Retry,
-            $"Wolf-UI looked for Wolf’s socket at {Bold(WolfApi.SocketPath)}\n" +
-            $"Check that it’s mounted in the Wolf-UI container and that {Bold("WOLF_SOCKET_PATH")} is correct."), Header.ExitButton);
+            $"Wolf-UI looked for Wolf’s socket at {MessageScreen.Highlight(WolfApi.SocketPath)}\n" +
+            $"Check that it’s mounted in the Wolf-UI container and that {MessageScreen.Highlight("WOLF_SOCKET_PATH")} is correct."), Header.ExitButton);
         Header.ExitButton.FocusNeighborBottom = ConnectionMessage.Button.GetPath();
         Header.ExitButton.FocusNeighborLeft = Header.ExitButton.GetPath();
     }
-
-    /// <summary>Highlights a word in the help of a <see cref="MessageScreen"/>.</summary>
-    public static string Bold(string text) => $"[b][color=#ffffff]{text.Replace("[", "[lb]")}[/color][/b]";
 
     // Failing again is so fast that nothing would seem to happen.
     private async void Retry()

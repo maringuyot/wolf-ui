@@ -12,6 +12,7 @@ public partial class UserList : Control
 {
 	private const int LargeSeparation = 96;
 	private const int SmallSeparation = 46;
+	private const int PlaceholderCount = 3;
 
 	private ScrollRow Row => (ScrollRow)ProfilesRow;
 	private LobbiesContainer Sessions => (LobbiesContainer)LobbiesContainer;
@@ -115,7 +116,7 @@ public partial class UserList : Control
 
 		EmptyMessage.Hide();
 		Sections.Show();
-		for (var i = 0; i < 3; i++)
+		for (var i = 0; i < PlaceholderCount; i++)
 			Row.Items.AddChild(Placeholder.ForProfile(i));
 		Row.SetSeparation(LargeSeparation);
 	}
@@ -125,12 +126,12 @@ public partial class UserList : Control
 		Sections.Hide();
 		var exit = Main.Singleton.Header.ExitButton;
 		EmptyMessage.Open(new MessageScreen.Content(
-			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-profiles.svg"),
+			UiIcons.NoProfiles,
 			hasFailed ? "Couldn’t load the profiles" : "No profiles yet",
 			hasFailed ? "Wolf is connected, but it didn’t send its profiles." : "Wolf is connected, but it has no profiles to show.",
 			"Try again",
 			Reload,
-			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add a profile to Wolf’s {Main.Bold("config.toml")}, then try again."), exit);
+			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add a profile to Wolf’s {MessageScreen.Highlight("config.toml")}, then try again."), exit);
 		exit.FocusNeighborBottom = EmptyMessage.Button.GetPath();
 	}
 
