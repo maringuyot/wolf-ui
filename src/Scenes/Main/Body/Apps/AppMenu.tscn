@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://c5w0lfappmenu"]
+[gd_scene load_steps=3 format=3 uid="uid://c5w0lfappmenu"]
 
 [ext_resource type="Script" uid="uid://g6xx7a2o63k3" path="res://Scenes/Main/Body/Apps/AppMenu.cs" id="1_menu"]
+[ext_resource type="PackedScene" uid="uid://c7m0lfmenuform" path="res://Scenes/Main/Body/Apps/MenuForm.tscn" id="2_form"]
 
 [node name="AppMenu" type="Control"]
 layout_mode = 3
@@ -59,6 +60,11 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_type_variation = &"MenuText"
 autowrap_mode = 3
+
+[node name="Form" parent="Panel/Items" instance=ExtResource("2_form")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="Item1" type="Button" parent="Panel/Items"]
 custom_minimum_size = Vector2(0, 60)

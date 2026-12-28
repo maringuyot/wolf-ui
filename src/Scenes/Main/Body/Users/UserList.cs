@@ -57,6 +57,11 @@ public partial class UserList : Control
 		Row.FocusTarget?.GrabFocus();
 	}
 
+	public Profile? FindProfile(string? id)
+	{
+		return id is null ? null : Row.RowItems.OfType<Profile>().FirstOrDefault(p => p.Id == id);
+	}
+
 	private async Task LoadUsers()
 	{
 		Main.Singleton.OptionsButton.Visible = false;

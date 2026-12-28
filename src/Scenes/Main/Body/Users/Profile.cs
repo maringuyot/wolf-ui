@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Resources.WolfAPI;
 using Skerga.GodotNodeUtilGenerator;
@@ -8,7 +8,7 @@ using WolfUI.Misc;
 namespace WolfUI;
 
 [Tool][SceneAutoConfigure]
-public partial class Profile : Button, IRestorable<Profile>, IRowItem
+public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwner
 {
     public const int LargeDiameter = 260;
     public const int SmallDiameter = 200;
@@ -28,7 +28,44 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem
 
     private bool _small;
 
+    // The PIN panel is taller than the picture, so it starts higher.
+    private const int MenuCenter = 294;
+
+    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+
     public Control FocusTarget => this;
+
+    public Rect2 MenuArea
+    {
+        get
+        {
+            var diameter = Picture.CustomMinimumSize.X;
+            return new Rect2(GlobalPosition + new Vector2(0, diameter / 2 - MenuCenter), diameter, diameter);
+        }
+    }
+
+    // The profile itself stays in its row, only what it shows is lifted.
+    public void Lift()
+    {
+        foreach (var part in new Control[] { Picture, NameLabel })
+        {
+            part.TopLevel = true;
+            part.ZIndex = 1;
+        }
+        Picture.Position = GlobalPosition;
+        UpdateName();
+    }
+
+    public void Lower()
+    {
+        foreach (var part in new Control[] { Picture, NameLabel })
+        {
+            part.TopLevel = false;
+            part.ZIndex = 0;
+        }
+        Picture.Position = Vector2.Zero;
+        UpdateName();
+    }
 
     [Signal]
     private delegate void EnteredViewEventHandler();
@@ -110,7 +147,7 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem
     // The selected name is larger and may use a second line, the others are cut off.
     private void UpdateName()
     {
-        var selected = HasFocus();
+        var selected = HasFocus() || (!Engine.IsEditorHint() && Menu.IsOpenFor(this));
         FocusRing.Visible = selected;
 
         NameLabel.ThemeTypeVariation = selected ? "ProfileNameSelected" : "ProfileName";
@@ -127,35 +164,38 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem
         var diameter = _small ? SmallDiameter : LargeDiameter;
         var width = diameter + (selected && !_small ? 60 : 30);
         NameLabel.Size = new Vector2(width, selected ? 2 * NameLineHeight : NameLineHeight);
-        NameLabel.Position = new Vector2((diameter - width) / 2f, NameTop);
+        var origin = NameLabel.TopLevel ? GlobalPosition : Vector2.Zero;
+        NameLabel.Position = origin + new Vector2((diameter - width) / 2f, NameTop);
     }
     
-    private async void OnPressed()
+    private void OnPressed()
     {
-        if (Pin is not null)
+        if (Pin is null)
         {
-            var focus = GetViewport().GuiGetFocusOwner();
-            var pin = await PinInput.RequestPin();
-            if (!pin.SequenceEqual(Pin))
-            {
-                await QuestionDialogue.OpenDialogue<bool>(
-                    "Incorrect Pin",
-                    "The entered Pin is incorrect",
-                    new Dictionary<string, bool>
-                    {
-                        {"OK", false}
-                    });
-                focus.GrabFocus();
-                return;
-            }
+            ShowApps();
+            return;
         }
 
+        Menu.OpenForm(this, $"{ProfileName}’s PIN", new MenuForm.Options("Continue", pin =>
+        {
+            if (!pin!.SequenceEqual(Pin)) return Task.FromResult<string?>(MenuForm.IncorrectPin);
+            Menu.Close();
+            ShowApps();
+            return Task.FromResult<string?>(null);
+        })
+        {
+            PinLabel = "PIN"
+        });
+    }
+
+    private void ShowApps()
+    {
         WolfApi.ActiveProfile = this;
 
-        if(Main.Singleton.AppList is AppList appMenu)
+        if (Main.Singleton.AppList is AppList appMenu)
             appMenu.Visible = true;
     }
-    
+
     public override void _Process(double delta)
     {
         if (Engine.IsEditorHint())

@@ -1,25 +1,28 @@
 using Godot;
 using Resources.WolfAPI;
 using System.Collections.Generic;
-using System.Linq;
 using Skerga.GodotNodeUtilGenerator;
 
-//TODO Add User counter, Add check if Lobby is empty on Stop and if not ask again.
 namespace WolfUI;
 
 [Tool, SceneAutoConfigure]
-public partial class Lobby : Control, IRowItem
+public partial class Lobby : Control, IRowItem, IMenuOwner
 {
     public const int CardHeight = 136;
     public const int WideCard = 620;
     public const int NarrowCard = 500;
 
+    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
+
     public Control FocusTarget => LobbyMainButton;
+
+    public Rect2 MenuArea => GetGlobalRect();
 
     [Signal]
     private delegate void LobbyEnteredViewEventHandler();
     private bool _wasInView;
     private Resources.WolfAPI.Lobby _lobby;
+    private int _playerCount;
 #nullable disable
     private Lobby(){}
 #nullable enable
@@ -55,23 +58,16 @@ public partial class Lobby : Control, IRowItem
 
     public override void _Ready()
     {
-        LobbyMenu.Hide();
-
         if (Engine.IsEditorHint())
             return;
 
         LockIcon.Visible = _lobby.IsPinLocked;
 
-        LobbyMainButton.Pressed += OpenLobbySubMenu;
-        LobbyMainButton.FocusEntered += LobbyMenu.Hide;
+        LobbyMainButton.Pressed += OpenMenu;
+        LobbyMainButton.FocusEntered += UpdateSelected;
+        LobbyMainButton.FocusExited += UpdateSelected;
 
-        CloseButton.Pressed += LobbyMainButton.GrabFocus;
-        JoinButton.Pressed += JoinLobby;
-        StopButton.Pressed += StopLobby;
-
-        LobbyMenu.AddToGroup(HoverFocus.MenuGroup);
-
-        PlayerCountLabel.Text = _lobby?.ConnectedSessions?.Count.ToString() ?? "1";
+        AddPlayers(_lobby?.ConnectedSessions?.Count ?? 1);
 
         WolfApi.Singleton.LobbyJoinEvent += OnJoinLobby;
         WolfApi.Singleton.LobbyLeaveEvent += OnLeaveLobby;
@@ -83,27 +79,61 @@ public partial class Lobby : Control, IRowItem
         };
     }
 
-    private void OnJoinLobby(string lobbyId)
-    {
-        GD.Print(lobbyId);
-        if(lobbyId != _lobby?.Id) return;
-        PlayerCountLabel.Text = $"{int.Parse(PlayerCountLabel.Text) + 1}";
-    }
-    
-    private void OnLeaveLobby(string lobbyId)
-    {
-        if(lobbyId != _lobby?.Id) return;
-        PlayerCountLabel.Text = $"{int.Parse(PlayerCountLabel.Text) - 1}";
-    }
-    
-    public override void _Process(double delta)
+    public override void _ExitTree()
     {
         if (Engine.IsEditorHint())
             return;
 
-        if (LobbyMenu.Visible && !Main.Singleton.TopLayer.GetParent<Control>().Visible
-            && InputActions.IsActionJustPressed("ui_cancel"))
-            LobbyMainButton.GrabFocus();
+        WolfApi.Singleton.LobbyJoinEvent -= OnJoinLobby;
+        WolfApi.Singleton.LobbyLeaveEvent -= OnLeaveLobby;
+    }
+
+    public void Lift()
+    {
+        LobbyMainButton.TopLevel = true;
+        LobbyMainButton.ZIndex = 1;
+        LobbyMainButton.SetAnchorsPreset(LayoutPreset.TopLeft);
+        LobbyMainButton.Position = GlobalPosition;
+        LobbyMainButton.Size = Size;
+        LobbyMainButton.MouseFilter = MouseFilterEnum.Ignore;
+        UpdateSelected();
+    }
+
+    public void Lower()
+    {
+        LobbyMainButton.TopLevel = false;
+        LobbyMainButton.ZIndex = 0;
+        LobbyMainButton.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        LobbyMainButton.MouseFilter = MouseFilterEnum.Stop;
+        UpdateSelected();
+    }
+
+    // The card stays selected while the focus is in its menu.
+    private void UpdateSelected()
+    {
+        FocusRing.Visible = LobbyMainButton.HasFocus() || Menu.IsOpenFor(this);
+    }
+
+    private void OnJoinLobby(string lobbyId)
+    {
+        if (lobbyId == _lobby?.Id) AddPlayers(1);
+    }
+
+    private void OnLeaveLobby(string lobbyId)
+    {
+        if (lobbyId == _lobby?.Id) AddPlayers(-1);
+    }
+
+    private void AddPlayers(int count)
+    {
+        _playerCount += count;
+        PlayerCountLabel.Text = _playerCount.ToString();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Engine.IsEditorHint())
+            return;
 
         var list = (UserList)Main.Singleton.UserList;
         if (_wasInView || !GetGlobalRect().Intersection(list.GetGlobalRect()).HasArea()) return;
@@ -111,83 +141,14 @@ public partial class Lobby : Control, IRowItem
         _wasInView = true;
     }
 
-    private void OpenLobbySubMenu()
+    private void OpenMenu()
     {
-        LobbyMenu.Visible = true;
-        JoinButton.GrabFocus();
-    }
-
-    private async void JoinLobby()
-    {
-        List<int>? pin = null;
-
-        if (_lobby.IsPinLocked)
-        {
-            pin = await PinInput.RequestPin();
-        }
-
-        var error = await WolfApi.JoinLobby(Name, WolfApi.SessionId, pin);
-        if (error is null || error.Success) return;
-        GD.Print(error.Error);
-        await QuestionDialogue.OpenDialogue($"{error.Error}", $"Could not Join Lobby:\n{error.Error}.", new Dictionary<string, bool>()
-        {
-            {"OK", true}
-        });
-    }
-
-    private async void StopLobby()
-    {
-        var profiles = await WolfApi.GetProfiles();
-        var owner = profiles.FindAll(profile => profile.Id == _lobby.StartedByProfileId
-                                             || profile.Id == _lobby.ProfileId)
-                            .FirstOrDefault();
-
-        var lobbies = await WolfApi.GetLobbies();
-        var lobby = lobbies.Find(lobby => lobby.Id == _lobby.Id);
-
-        if (lobby is not null && owner?.Pin is not null && !lobby.IsPinLocked)
-        {
-            var focus = GetViewport().GuiGetFocusOwner();
-            _ = await QuestionDialogue.OpenDialogue(
-                "Pin required",
-                "Please enter the Profiles access Pin",
-                new Dictionary<string, bool>
-                {
-                    {"OK", false}
-                });
-            var pin = await PinInput.RequestPin();
-            if (!pin.SequenceEqual(owner.Pin))
-            {
-                await QuestionDialogue.OpenDialogue(
-                    "Incorrect Pin",
-                    "The entered Pin is incorrect",
-                    new Dictionary<string, bool>
-                    {
-                        {"OK", false}
-                    });
-                focus.GrabFocus();
-                return;
-            }
-            await WolfApi.StopLobby(Name);
-        }
-        else if (lobby is not null && lobby.IsPinLocked)
-        {
-            var focus = GetViewport().GuiGetFocusOwner();
-            _ = await QuestionDialogue.OpenDialogue<bool>(
-                "Pin required",
-                "Please enter the Lobby Pin",
-                new Dictionary<string, bool>
-                {
-                    {"OK", false}
-                });
-            var pin = await PinInput.RequestPin();
-            if(IsInstanceValid(focus))
-                focus.GrabFocus();
-            await WolfApi.StopLobby(Name, pin);
-        }
-        else
-        {
-            await WolfApi.StopLobby(Name);
-        }
+        if (_lobby.Id is null) return;
+        Menu.Open(this,
+        [
+            LobbyActions.JoinItem(this, _lobby, "Join", "Join session"),
+            LobbyActions.StopItem(this, _lobby),
+            new AppMenu.Item("Close", Menu.Close)
+        ]);
     }
 }

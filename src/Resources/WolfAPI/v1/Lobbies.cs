@@ -66,7 +66,7 @@ public partial class WolfApi
         Logger.LogInformation("{0}", await result.Content.ReadAsStringAsync());
     }
     
-    public static async Task StopLobby(string lobbyId, List<int>? pin = null)
+    public static async Task<ErrorResponse?> StopLobby(string lobbyId, List<int>? pin = null)
     {
         var stopLobby = new StopLobbyRecord()
         {
@@ -75,6 +75,6 @@ public partial class WolfApi
         };
 
         var result = await PostAsync("/lobbies/stop", stopLobby);
-        //return result is null ? null : JsonSerializer.Deserialize<ErrorResponse>(result, JsonOptions);
+        return result is null ? null : JsonSerializer.Deserialize<ErrorResponse>(result, JsonOptions);
     }
 }

@@ -7,12 +7,19 @@ using Skerga.GodotNodeUtilGenerator;
 namespace WolfUI;
 
 /// <summary>
-/// The options of an app, shown beside its tile while the rest of the screen is dimmed.
+/// The options of an app, session or profile, shown beside its tile while the rest of the screen is dimmed.
 /// </summary>
 [SceneAutoConfigure(GenerateNewMethod = false)]
 public partial class AppMenu : Control
 {
-    public record Item(string Text, Action OnPressed, bool Enabled = true);
+    /// <summary>An option that does something, or that opens a form below itself.</summary>
+    public record Item(string Text, Action OnPressed, bool Enabled = true)
+    {
+        public Item(string text, MenuForm.Options form) : this(text, () => { }) => Form = form;
+
+        public MenuForm.Options? Form { get; }
+    }
+
     public record Notice(string Title, string Text);
 
     private const int TileGap = 32;
@@ -22,10 +29,15 @@ public partial class AppMenu : Control
 
     private readonly List<Button> _buttons = [];
     private IReadOnlyList<Item> _items = [];
-    private App? _app;
+    private IMenuOwner? _owner;
+    private Rect2 _area;
     private bool _opensLeft;
+    private bool _isFormOnly;
+    private int _openItem = -1;
 
-    public bool IsOpenFor(App app) => Visible && _app == app;
+    private MenuForm FormPart => (MenuForm)Form;
+
+    public bool IsOpenFor(IMenuOwner owner) => Visible && ReferenceEquals(_owner, owner);
 
     public override void _Ready()
     {
@@ -36,11 +48,12 @@ public partial class AppMenu : Control
         for (var i = 0; i < _buttons.Count; i++)
         {
             var (button, index) = (_buttons[i], i);
-            button.Pressed += () => _items[index].OnPressed();
+            button.Pressed += () => OnItemPressed(index);
             button.FocusEntered += () => button.ThemeTypeVariation = "MenuItemSelected";
             button.FocusExited += () => button.ThemeTypeVariation = "MenuItem";
         }
 
+        FormPart.HeaderPressed += () => CloseForm(true);
         GuiInput += OnGuiInput;
         Resized += Place;
         Panel.MinimumSizeChanged += Place;
@@ -50,36 +63,126 @@ public partial class AppMenu : Control
     {
         if (!Visible || Main.Singleton.IsPopupOpen) return;
 
+        // The tile can still be scrolling into view, or move when others appear.
+        if (_owner is GodotObject owner && IsInstanceValid(owner) && _owner.MenuArea != _area)
+            Place();
+
+        Main.Singleton.CancelHintLabel.Text = FormPart.Visible ? "Back" : "Close";
         if (InputActions.IsActionJustPressed("ui_cancel"))
-            Close();
+            GoBack();
     }
 
-    public void Open(App app, IReadOnlyList<Item> items, Notice? notice)
+    public void Open(IMenuOwner owner, IReadOnlyList<Item> items, Notice? notice = null)
     {
-        _app = app;
-        _opensLeft = app.GlobalPosition.X + App.Width + TileGap + Panel.CustomMinimumSize.X > Size.X - SideMargin;
-        Show();
+        Show(owner);
+        _isFormOnly = false;
         SetItems(items, notice);
         _buttons.First(b => b is { Visible: true, Disabled: false }).GrabFocus();
+    }
+
+    /// <summary>Opens a menu that only has a form and a button to cancel it.</summary>
+    public void OpenForm(IMenuOwner owner, string title, MenuForm.Options form)
+    {
+        Show(owner);
+        _isFormOnly = true;
+        SetItems([new Item("Cancel", Close)], null);
+        Items.MoveChild(FormPart, Message.GetIndex() + 1);
+        FormPart.Open(title, form, _buttons[0]);
     }
 
     /// <summary>Changes the options while the menu is open, keeping the selected one when it is still there.</summary>
     public void SetItems(IReadOnlyList<Item> items, Notice? notice)
     {
+        // Don't interrupt someone typing a PIN when the options stay the same.
+        if (_openItem >= 0 && items.Select(i => (i.Text, i.Enabled)).SequenceEqual(_items.Select(i => (i.Text, i.Enabled))))
+            return;
+
+        var hadForm = _openItem >= 0;
         var selected = _buttons.Find(b => b.HasFocus())?.Text;
+        CloseForm(false);
         _items = items;
 
         Message.Visible = notice is not null;
         MessageTitle.Text = notice?.Title ?? "";
         MessageText.Text = notice?.Text ?? "";
 
+        var enabled = UpdateButtons();
+        if (selected is not null || hadForm)
+            (enabled.Find(b => b.Text == selected) ?? enabled[0]).GrabFocus();
+        Place();
+    }
+
+    public void Close()
+    {
+        if (!Visible) return;
+        Hide();
+        CloseForm(false);
+        Main.Singleton.CancelHintLabel.Text = "Close";
+
+        var owner = _owner;
+        _owner = null;
+        if (owner is not Node node || !IsInstanceValid(node) || !node.IsInsideTree()) return;
+        owner.Lower();
+        owner.FocusTarget.GrabFocus();
+    }
+
+    // Closes one step at a time: the number pad, the form and then the menu.
+    private void GoBack()
+    {
+        if (FormPart.Visible && FormPart.GoBack()) return;
+        if (_openItem >= 0)
+            CloseForm(true);
+        else
+            Close();
+    }
+
+    private void Show(IMenuOwner owner)
+    {
+        Close();
+        _owner = owner;
+        var area = owner.MenuArea;
+        _opensLeft = area.End.X + TileGap + Panel.CustomMinimumSize.X > Size.X - SideMargin;
+        Show();
+    }
+
+    private void OnItemPressed(int index)
+    {
+        var item = _items[index];
+        if (item.Form is null)
+        {
+            item.OnPressed();
+            return;
+        }
+
+        _openItem = index;
+        Items.MoveChild(FormPart, _buttons[index].GetIndex());
+        FormPart.Open(item.Text, item.Form);
+        UpdateButtons();
+    }
+
+    private void CloseForm(bool selectItem)
+    {
+        var index = _openItem;
+        _openItem = -1;
+        FormPart.Close();
+        if (index < 0) return;
+        UpdateButtons();
+        if (selectItem)
+            _buttons[index].GrabFocus();
+    }
+
+    // While a form is open it takes the place of its option, and the others can't be selected.
+    private List<Button> UpdateButtons()
+    {
         for (var i = 0; i < _buttons.Count; i++)
         {
-            var item = i < items.Count ? items[i] : null;
-            _buttons[i].Visible = item is not null;
-            _buttons[i].Disabled = item is not { Enabled: true };
-            _buttons[i].FocusMode = item is { Enabled: true } ? FocusModeEnum.All : FocusModeEnum.None;
+            var item = i < _items.Count ? _items[i] : null;
+            var isEnabled = item is { Enabled: true } && _openItem < 0;
+            _buttons[i].Visible = item is not null && i != _openItem;
+            _buttons[i].Disabled = !isEnabled;
+            _buttons[i].FocusMode = isEnabled ? FocusModeEnum.All : FocusModeEnum.None;
             _buttons[i].Text = item?.Text ?? "";
+            _buttons[i].Alignment = _isFormOnly ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }
 
         var enabled = _buttons.Where(b => b is { Visible: true, Disabled: false }).ToList();
@@ -89,35 +192,22 @@ public partial class AppMenu : Control
             enabled[i].FocusNeighborBottom = enabled[(i + 1) % enabled.Count].GetPath();
             enabled[i].FocusNeighborLeft = enabled[i].FocusNeighborRight = enabled[i].GetPath();
         }
-
-        if (selected is not null)
-            (enabled.Find(b => b.Text == selected) ?? enabled[0]).GrabFocus();
-        Place();
-    }
-
-    public void Close()
-    {
-        if (!Visible) return;
-        Hide();
-
-        var app = _app;
-        _app = null;
-        if (!IsInstanceValid(app) || !app!.IsInsideTree()) return;
-        app.Lower();
-        app.GrabFocus();
+        return enabled;
     }
 
     // Beside the tile and level with its top, moved up only as far as needed to stay above the button hints.
     private void Place()
     {
-        if (!Visible || !IsInstanceValid(_app)) return;
+        if (!Visible || _owner is not GodotObject owner || !IsInstanceValid(owner)) return;
 
-        _app!.Lift();
-        var tile = _app.GlobalPosition;
+        _owner.Lift();
+        _area = _owner.MenuArea;
         Panel.Size = Vector2.Zero; // Shrinks to its content.
 
-        var x = _opensLeft ? tile.X - TileGap - Panel.Size.X : tile.X + App.Width + TileGap;
-        Panel.Position = new Vector2(x, Math.Min(tile.Y, Size.Y - FooterHeight - FooterGap - Panel.Size.Y));
+        var x = _opensLeft ? _area.Position.X - TileGap - Panel.Size.X : _area.End.X + TileGap;
+        Panel.Position = new Vector2(
+            Math.Clamp(x, FooterGap, Math.Max(FooterGap, Size.X - FooterGap - Panel.Size.X)),
+            Math.Min(_area.Position.Y, Size.Y - FooterHeight - FooterGap - Panel.Size.Y));
     }
 
     private void OnGuiInput(InputEvent @event)

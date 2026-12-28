@@ -1,0 +1,208 @@
+[gd_scene load_steps=4 format=3 uid="uid://d0stn7fdqdsti"]
+
+[ext_resource type="Script" uid="uid://cgwinmiq0by7" path="res://Scenes/Main/Body/Apps/MenuForm.cs" id="1_form"]
+[ext_resource type="Texture2D" uid="uid://bkuctglvs7m7p" path="res://Icons/Wolf-UI/chevron-up.svg" id="2_chevron"]
+[ext_resource type="Texture2D" uid="uid://quuc6iovyr4v" path="res://Icons/Wolf-UI/error.svg" id="3_error"]
+
+[node name="MenuForm" type="PanelContainer"]
+theme_type_variation = &"MenuSection"
+script = ExtResource("1_form")
+
+[node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Margin/VBoxContainer/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"FormTitle"
+text_overrun_behavior = 3
+
+[node name="Chevron" type="TextureRect" parent="Margin/VBoxContainer/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_chevron")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DescriptionLabel" type="Label" parent="Margin/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuText"
+autowrap_mode = 3
+
+[node name="PinRow" type="HBoxContainer" parent="Margin/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PinLabels" type="HBoxContainer" parent="Margin/VBoxContainer/PinRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PinLabel" type="Label" parent="Margin/VBoxContainer/PinRow/PinLabels"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+
+[node name="OptionalLabel" type="Label" parent="Margin/VBoxContainer/PinRow/PinLabels"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabelSoft"
+text = "(optional)"
+
+[node name="PinBox" type="Button" parent="Margin/VBoxContainer/PinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 60)
+layout_mode = 2
+theme_type_variation = &"PinBox"
+
+[node name="PinText" type="Label" parent="Margin/VBoxContainer/PinRow/PinBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"PinText"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="ErrorRow" type="HBoxContainer" parent="Margin/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Margin/VBoxContainer/ErrorRow"]
+modulate = Color(1, 0.705882, 0.639216, 1)
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("3_error")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ErrorLabel" type="Label" parent="Margin/VBoxContainer/ErrorRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormError"
+
+[node name="Pad" type="GridContainer" parent="Margin/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Key1" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "1"
+
+[node name="Key2" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "2"
+
+[node name="Key3" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "3"
+
+[node name="Key4" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "4"
+
+[node name="Key5" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "5"
+
+[node name="Key6" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "6"
+
+[node name="Key7" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "7"
+
+[node name="Key8" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "8"
+
+[node name="Key9" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "9"
+
+[node name="ClearKey" type="Button" parent="Margin/VBoxContainer/Pad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKeySmall"
+text = "Clear"
+
+[node name="Key0" type="Button" parent="Margin/VBoxContainer/Pad"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKey"
+text = "0"
+
+[node name="DeleteKey" type="Button" parent="Margin/VBoxContainer/Pad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PadKeySmall"
+text = "Delete"
+
+[node name="ConfirmButton" type="Button" parent="Margin/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"PadKey"
+text_overrun_behavior = 3

@@ -107,8 +107,11 @@ public partial class LobbiesContainer : VBoxContainer
     {
         Logger.LogInformation("Lobby stopped {0}", lobbyId);
 
-        foreach (var node in Row.RowItems.Where(n => n.Name == lobbyId).ToList())
+        var menu = (AppMenu)Main.Singleton.AppMenu;
+        foreach (var node in Row.RowItems.OfType<Lobby>().Where(n => n.Name == lobbyId).ToList())
         {
+            if (menu.IsOpenFor(node))
+                menu.Close();
             Row.Items.RemoveChild(node);
             node.QueueFree();
         }

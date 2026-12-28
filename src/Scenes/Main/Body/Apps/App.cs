@@ -8,7 +8,7 @@ using WolfUI.Misc;
 namespace WolfUI;
 
 [GlobalClass, Tool, SceneAutoConfigure]
-public partial class App : Control, IRestorable<App>
+public partial class App : Control, IRestorable<App>, IMenuOwner
 {
 	private enum AppState
 	{
@@ -129,7 +129,10 @@ public partial class App : Control, IRestorable<App>
 		AppButton.GrabFocus();
 	}
 
-	/// <summary>Shows the tile above the dimmed screen while its menu is open.</summary>
+	public Control FocusTarget => AppButton;
+
+	public Rect2 MenuArea => new(GlobalPosition, new Vector2(Width, Height));
+
 	public void Lift()
 	{
 		Tile.TopLevel = true;
@@ -308,8 +311,12 @@ public partial class App : Control, IRestorable<App>
 			AppState.NotDownloaded => [new("Download", PullImage), cancel],
 			AppState.DownloadFailed => [new("Try again", PullImage), new("Cancel", DismissFailure)],
 			AppState.Running or AppState.CoopRunning =>
-				[new("Connect", Connect), new("Stop", Stop), cancel],
-			_ => [new("Start", Start), new("Start co-op", StartCoop), update, cancel]
+				[
+					LobbyActions.JoinItem(this, _runningLobby!, "Connect", "Connect"),
+					LobbyActions.StopItem(this, _runningLobby!),
+					cancel
+				],
+			_ => [new("Start", Start), new("Start co-op", GetCoopForm()), update, cancel]
 		};
 	}
 
@@ -334,39 +341,19 @@ public partial class App : Control, IRestorable<App>
 		_isBusy = false;
 	}
 
-	private async void StartCoop()
+	private MenuForm.Options GetCoopForm()
 	{
-		if (!BeginAction()) return;
-
-		var usePin = await QuestionDialogue.OpenDialogue("Pin", "Add Pin to Lobby?",
-			new Dictionary<string, bool> { { "Yes", true }, { "No", false } },
-			new Dictionary<string, System.Func<bool>> { { "No", () => InputActions.IsActionJustPressed("ui_cancel") } });
-		var pin = usePin ? await PinInput.RequestPin() : null;
-		if (pin is not { Count: 0 }) // Empty when the user cancels.
+		return new MenuForm.Options("Start with PIN", async pin =>
+		{
+			if (!BeginAction()) return null;
 			await CreateAndJoin(true, pin);
-		_isBusy = false;
-	}
-
-	private async void Connect()
-	{
-		var lobby = _runningLobby;
-		if (lobby?.Id is null || !BeginAction()) return;
-
-		var pin = lobby.IsPinLocked ? await PinInput.RequestPin() : null;
-		if (pin is not { Count: 0 })
-			await Join(lobby.Id, pin);
-		_isBusy = false;
-	}
-
-	private async void Stop()
-	{
-		var lobby = _runningLobby;
-		if (lobby?.Id is null || !BeginAction()) return;
-
-		var pin = lobby.IsPinLocked ? await PinInput.RequestPin() : null;
-		if (pin is not { Count: 0 })
-			await WolfApi.StopLobby(lobby.Id, pin); // The tile changes once Wolf reports the session as stopped.
-		_isBusy = false;
+			_isBusy = false;
+			return null;
+		})
+		{
+			PinLabel = "PIN",
+			ConfirmTextWithoutPin = "Start without PIN"
+		};
 	}
 
 	// Pressing the tile again while an action is running does nothing.
@@ -412,15 +399,6 @@ public partial class App : Control, IRestorable<App>
 		});
 
 		if (lobbyId is not null)
-			await Join(lobbyId, pin);
-	}
-
-	private async Task Join(string lobbyId, List<int>? pin)
-	{
-		var response = await WolfApi.JoinLobby(lobbyId, WolfApi.SessionId, pin);
-		if (response?.Success != false) return;
-
-		await QuestionDialogue.OpenDialogue($"Couldn’t connect to {Title}", response.Error ?? "",
-			new Dictionary<string, bool> { { "OK", true } });
+			await LobbyActions.Join(this, lobbyId, Title, pin);
 	}
 }

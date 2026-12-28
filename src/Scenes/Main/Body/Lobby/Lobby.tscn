@@ -22,6 +22,18 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"SessionButton"
 
+[node name="FocusRing" type="Panel" parent="LobbyMainButton"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SessionRing"
+
 [node name="Art" type="Panel" parent="LobbyMainButton"]
 clip_children = 2
 layout_mode = 1
@@ -116,56 +128,3 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CardCount"
 text = "0"
-
-[node name="LobbyMenu" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"PopupWindowContainer"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="LobbyMenu"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="JoinButton" type="Button" parent="LobbyMenu/HBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_neighbor_left = NodePath("../CloseButton")
-focus_neighbor_top = NodePath(".")
-focus_neighbor_right = NodePath("../StopButton")
-focus_neighbor_bottom = NodePath(".")
-focus_next = NodePath("../StopButton")
-focus_previous = NodePath("../CloseButton")
-text = "Join"
-
-[node name="StopButton" type="Button" parent="LobbyMenu/HBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_neighbor_left = NodePath("../JoinButton")
-focus_neighbor_top = NodePath(".")
-focus_neighbor_right = NodePath("../CloseButton")
-focus_neighbor_bottom = NodePath(".")
-focus_next = NodePath("../CloseButton")
-focus_previous = NodePath("../JoinButton")
-text = "Stop"
-
-[node name="CloseButton" type="Button" parent="LobbyMenu/HBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_neighbor_left = NodePath("../StopButton")
-focus_neighbor_top = NodePath(".")
-focus_neighbor_right = NodePath("../JoinButton")
-focus_neighbor_bottom = NodePath(".")
-focus_next = NodePath("../JoinButton")
-focus_previous = NodePath("../StopButton")
-text = "Close"
