@@ -94,7 +94,7 @@ public partial class AppList : Control
         if (focus is null && !_loader.IsLoading)
             FocusLastApp();
 
-        if (InputActions.IsActionJustPressed("ui_cancel") && !wasCovered)
+        if (Input.IsActionJustPressed("ui_cancel") && !wasCovered)
         {
             Main.Singleton.Users.Show();
             SoundEffects.Play(SoundEffects.Sound.Back);

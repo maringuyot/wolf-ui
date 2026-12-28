@@ -47,7 +47,7 @@ public partial class ContextMenu : Control
     public bool IsShowingError { get; private set; }
 
     public ButtonHints Hints => StartingPart.Visible
-        ? new ButtonHints(StartingPart.IsAppReady ? "Play now" : null, "Don’t join")
+        ? StartingPart.IsAppReady ? new ButtonHints("Play now", "Don’t join") : new ButtonHints(null, null)
         : new ButtonHints("Select", FormPart.Visible ? "Back" : "Close");
 
     public bool IsOpenFor(IMenuOwner owner) => Visible && ReferenceEquals(_owner, owner);
@@ -72,7 +72,7 @@ public partial class ContextMenu : Control
 
         if (StartingPart.Visible)
         {
-            if (StartingPart.IsAppReady && InputActions.IsActionJustPressed("ui_cancel"))
+            if (StartingPart.IsAppReady && Input.IsActionJustPressed("ui_cancel"))
             {
                 SoundEffects.Play(SoundEffects.Sound.Back);
                 StartingPart.DontJoin();
@@ -80,7 +80,7 @@ public partial class ContextMenu : Control
             return;
         }
 
-        if (InputActions.IsActionJustPressed("ui_cancel"))
+        if (Input.IsActionJustPressed("ui_cancel"))
             GoBack();
     }
 

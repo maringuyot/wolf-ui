@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://b6w0lffooter"]
 
 [ext_resource type="Script" uid="uid://dux2uqk60qthv" path="res://Scenes/Main/Footer/Footer.cs" id="1_script"]
-[ext_resource type="Script" uid="uid://cb2p4w2ipyjw2" path="res://Misc/InputActions.cs" id="11_xd21n"]
+[ext_resource type="Script" uid="uid://cb2p4w2ipyjw2" path="res://Scenes/Main/Footer/ClickableHint.cs" id="11_xd21n"]
 [ext_resource type="Script" uid="uid://bj71nhnsgexja" path="res://Scenes/Main/Footer/ControllerIcon.cs" id="13_epx8f"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
 
@@ -17,12 +17,10 @@ layout_mode = 2
 theme_override_constants/margin_left = 96
 theme_override_constants/margin_right = 96
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" node_paths=PackedStringArray("_cancelContainer")]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
 theme_override_constants/separation = 40
-script = ExtResource("11_xd21n")
-_cancelContainer = NodePath("CancelHint")
 
 [node name="AcceptHint" type="HBoxContainer" parent="MarginContainer/HBoxContainer"]
 unique_name_in_owner = true
@@ -43,9 +41,11 @@ theme_type_variation = &"HintLabel"
 text = "Select"
 
 [node name="CancelHint" type="HBoxContainer" parent="MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
+script = ExtResource("11_xd21n")
 
 [node name="Cancel" type="TextureRect" parent="MarginContainer/HBoxContainer/CancelHint"]
 layout_mode = 2
