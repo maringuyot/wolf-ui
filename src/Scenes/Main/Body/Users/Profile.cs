@@ -13,6 +13,8 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     public const int LargeDiameter = 260;
     public const int SmallDiameter = 200;
 
+    public const int LargeHeight = LargeDiameter + 32 + 2 * NameLineHeight;
+
     // Background and figure of the default picture.
     private static readonly (Color Back, Color Front)[] AvatarColors =
     [
@@ -103,6 +105,13 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
         //Profile profileNode = Profile.New(profile);
         Pressed += OnPressed;
         EnteredView += OnEnteredView;
+    }
+
+    /// <summary>The apps that come with a profile are nodes too, and nothing else frees them.</summary>
+    public void FreeApps()
+    {
+        Apps?.ForEach(a => a.Free());
+        Apps = null;
     }
 
     private async void OnEnteredView()

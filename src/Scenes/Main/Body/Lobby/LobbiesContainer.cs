@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Resources.WolfAPI;
 using Skerga.GodotNodeUtilGenerator;
@@ -14,6 +15,11 @@ public partial class LobbiesContainer : VBoxContainer
     private static readonly ILogger<LobbiesContainer> Logger = Main.GetLogger<LobbiesContainer>();
 
     private Dictionary<string, string> _profileNames = [];
+
+    // Ended while its menu was open. The card stays until the user has read that.
+    private Lobby? _endedLobby;
+
+    private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
 
     public ScrollRow Row => (ScrollRow)LobbiesRow;
 
@@ -33,12 +39,21 @@ public partial class LobbiesContainer : VBoxContainer
 
         WolfApi.Singleton.LobbyCreatedEvent += AddLobby;
         WolfApi.Singleton.LobbyStoppedEvent += OnLobbyStopped;
+        Callable.From(() => Menu.Closed += RemoveEndedLobby).CallDeferred();
 
-        var currLobbies = await WolfApi.GetLobbies();
-        foreach (var lobby in currLobbies)
-        {
+        await Reload();
+    }
+
+    /// <summary>Starts over with the sessions that Wolf has now.</summary>
+    public async Task Reload()
+    {
+        if (await WolfApi.GetLobbies() is not { } lobbies || !IsInsideTree()) return;
+
+        Row.Clear();
+        _endedLobby = null;
+        UpdateLayout();
+        foreach (var lobby in lobbies)
             AddLobby(this, lobby);
-        }
     }
 
     public override void _ExitTree()
@@ -46,6 +61,7 @@ public partial class LobbiesContainer : VBoxContainer
         if (Engine.IsEditorHint()) return;
         WolfApi.Singleton.LobbyCreatedEvent -= AddLobby;
         WolfApi.Singleton.LobbyStoppedEvent -= OnLobbyStopped;
+        Menu.Closed -= RemoveEndedLobby;
     }
 
     /// <summary>Lobbies only know the ID of the profile that started them.</summary>
@@ -107,14 +123,33 @@ public partial class LobbiesContainer : VBoxContainer
     {
         Logger.LogInformation("Lobby stopped {0}", lobbyId);
 
-        var menu = (AppMenu)Main.Singleton.AppMenu;
-        foreach (var node in Row.RowItems.OfType<Lobby>().Where(n => n.Name == lobbyId).ToList())
+        var lobby = Row.RowItems.OfType<Lobby>().FirstOrDefault(l => l.Name == lobbyId);
+        if (lobby is null) return;
+
+        if (Menu.IsOpenFor(lobby) && !LobbyActions.IsStopping(lobbyId))
         {
-            if (menu.IsOpenFor(node))
-                menu.Close();
-            Row.Items.RemoveChild(node);
-            node.QueueFree();
+            if (!Menu.IsShowingError)
+                LobbyActions.ShowEnded(lobby, lobby.AppNameLabel.Text);
+            _endedLobby = lobby;
+            return;
         }
+        if (Menu.IsOpenFor(lobby))
+            Menu.Close();
+        Remove(lobby);
+    }
+
+    private void RemoveEndedLobby()
+    {
+        if (_endedLobby is not { } lobby) return;
+        _endedLobby = null;
+        Remove(lobby);
+    }
+
+    private void Remove(Lobby lobby)
+    {
+        if (!IsInstanceValid(lobby) || lobby.GetParent() != Row.Items) return;
+        Row.Items.RemoveChild(lobby);
+        lobby.QueueFree();
         UpdateLayout();
     }
 }

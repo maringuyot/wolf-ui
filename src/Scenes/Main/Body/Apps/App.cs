@@ -12,6 +12,9 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 {
 	private enum AppState
 	{
+		Starting,
+		Started,
+		StartFailed,
 		Ready,
 		NotDownloaded,
 		Downloading,
@@ -22,14 +25,17 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	public const int Width = 264;
 	public const int Height = 406;
+	public const int ArtHeight = 352;
 
 	private const double UpToDateDuration = 5;
+	private const double SpinnerTurnDuration = 1.1;
 
 	private static readonly Texture2D PlayIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/play.svg");
 	private static readonly Texture2D PlayersIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/players.svg");
 	private static readonly Texture2D DownloadIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/download.svg");
 	private static readonly Texture2D ErrorIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/error.svg");
 	private static readonly Texture2D CheckIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/check.svg");
+	private static readonly Texture2D SpinnerIcon = GD.Load<Texture2D>("res://Icons/Wolf-UI/spinner.svg");
 
 	private static readonly Color Accent = new("f2b441");
 	private static readonly Color OnAccent = new("1a1406");
@@ -40,7 +46,13 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
 
+	/// <summary>What was chosen to start the app, to be able to try again.</summary>
+	private record StartOptions(bool Coop, List<int>? Pin);
+
 	private Resources.WolfAPI.Lobby? _runningLobby;
+	private AppState? _startState;
+	private StartOptions _startOptions = new(false, null);
+	private Task _cleanup = Task.CompletedTask;
 	private bool _isImageOnDisk = true;
 	private bool _isUpToDate;
 	private bool _isBusy;
@@ -60,6 +72,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	{
 		get
 		{
+			if (_startState is { } startState) return startState;
 			if (WolfApi.GetPullProgress(Image) is not null) return AppState.Downloading;
 			if (WolfApi.HasPullFailed(Image)) return AppState.DownloadFailed;
 			if (_runningLobby is not null) return _runningLobby.MultiUser ? AppState.CoopRunning : AppState.Running;
@@ -116,7 +129,11 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	public override void _Process(double delta)
 	{
-		if (Engine.IsEditorHint() || _wasInView) return;
+		if (Engine.IsEditorHint()) return;
+		if (_startState == AppState.Starting)
+			StripIcon.Rotation += (float)(delta * Mathf.Tau / SpinnerTurnDuration);
+
+		if (_wasInView) return;
 		if (Main.Singleton.AppList is not AppList appList
 		    || !GetGlobalRect().Intersection(appList.GetGlobalRect()).HasArea()) return;
 
@@ -189,6 +206,9 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	{
 		if (lobbyId != _runningLobby?.Id) return;
 		_runningLobby = null;
+		// Either it was stopped from this menu, or it stopped while waiting for the user to read how to come back.
+		if (Menu.IsOpenFor(this) && (LobbyActions.IsStopping(lobbyId) || _startState == AppState.Started))
+			Menu.Close();
 		UpdateState();
 	}
 
@@ -237,8 +257,21 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		StripProgress.AnchorRight = (float)(progress / 100);
 		StripLock.Visible = state == AppState.CoopRunning && _runningLobby!.IsPinLocked;
 
+		StripIcon.PivotOffset = StripIcon.CustomMinimumSize / 2;
+		if (state != AppState.Starting)
+			StripIcon.Rotation = 0;
+
 		switch (state)
 		{
+			case AppState.Starting:
+				ShowStrip("Starting", SpinnerIcon, Accent, OnAccent);
+				break;
+			case AppState.Started:
+				ShowStrip("Ready", CheckIcon, Accent, OnAccent);
+				break;
+			case AppState.StartFailed:
+				ShowStrip("Couldn’t start", ErrorIcon, ErrorColor, ErrorText);
+				break;
 			case AppState.Running:
 				ShowStrip("Running", PlayIcon, Accent, OnAccent);
 				break;
@@ -272,7 +305,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		Picture.Modulate = new Color(1, 1, 1, _isImageOnDisk ? 1 : 0.4f);
 		AppButton.Disabled = state == AppState.Downloading;
 
-		if (!Menu.IsOpenFor(this)) return;
+		if (!Menu.IsOpenFor(this) || Menu.IsShowingError || state is AppState.Starting or AppState.Started) return;
 		if (state == AppState.Downloading)
 			Menu.Close();
 		else
@@ -296,9 +329,13 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	private AppMenu.Notice? GetMenuNotice()
 	{
-		return State == AppState.DownloadFailed
-			? new AppMenu.Notice("Download failed", $"Wolf couldn’t download {Title}.")
-			: null;
+		return State switch
+		{
+			AppState.DownloadFailed => new AppMenu.Notice("Download failed", $"Wolf couldn’t download {Title}."),
+			AppState.StartFailed => new AppMenu.Notice($"Couldn’t start {Title}",
+				"It stopped before it was ready, or took too long to start."),
+			_ => null
+		};
 	}
 
 	private AppMenu.Item[] GetMenuItems()
@@ -310,13 +347,14 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		{
 			AppState.NotDownloaded => [new("Download", PullImage), cancel],
 			AppState.DownloadFailed => [new("Try again", PullImage), new("Cancel", DismissFailure)],
+			AppState.StartFailed => [new("Try again", () => Start(_startOptions)), new("Cancel", DismissStartFailure)],
 			AppState.Running or AppState.CoopRunning =>
 				[
 					LobbyActions.JoinItem(this, _runningLobby!, "Connect", "Connect"),
 					LobbyActions.StopItem(this, _runningLobby!),
 					cancel
 				],
-			_ => [new("Start", Start), new("Start co-op", GetCoopForm()), update, cancel]
+			_ => [new("Start", () => Start(new StartOptions(false, null))), new("Start co-op", GetCoopForm()), update, cancel]
 		};
 	}
 
@@ -334,21 +372,19 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		UpdateState();
 	}
 
-	private async void Start()
+	private void DismissStartFailure()
 	{
-		if (!BeginAction()) return;
-		await CreateAndJoin(false, null);
-		_isBusy = false;
+		_startState = null;
+		Menu.Close();
+		UpdateState();
 	}
 
 	private MenuForm.Options GetCoopForm()
 	{
-		return new MenuForm.Options("Start with PIN", async pin =>
+		return new MenuForm.Options("Start with PIN", pin =>
 		{
-			if (!BeginAction()) return null;
-			await CreateAndJoin(true, pin);
-			_isBusy = false;
-			return null;
+			Start(new StartOptions(true, pin));
+			return Task.FromResult<string?>(null);
 		})
 		{
 			PinLabel = "PIN",
@@ -357,27 +393,88 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	}
 
 	// Pressing the tile again while an action is running does nothing.
-	private bool BeginAction()
+	private async void Start(StartOptions options)
 	{
-		Menu.Close();
-		if (_isBusy) return false;
+		if (_isBusy) return;
 		_isBusy = true;
-		return true;
+		var previousPin = _startOptions.Pin;
+		_startOptions = options;
+		SetStartState(AppState.Starting);
+		Menu.OpenStarting(this, Title);
+
+		await _cleanup;
+		if (_runningLobby?.Id is { } leftover)
+			await StopLeftover(leftover, previousPin);
+		var lobbyId = await CreateLobby(options);
+		var isReady = false;
+		if (lobbyId is not null && IsPresent)
+		{
+			SetStartState(AppState.Started);
+			isReady = await Menu.WaitForPlay(Title);
+		}
+		var response = isReady ? await WolfApi.JoinLobby(lobbyId!, WolfApi.SessionId, options.Pin) : null;
+
+		_isBusy = false;
+		if (!IsPresent) return;
+
+		if (!WolfApi.IsReachable)
+			SetStartState(null);
+		else if (!isReady || LobbyActions.HasEnded(response))
+			OnStartFailed(options);
+		else
+		{
+			SetStartState(null);
+			if (Menu.IsOpenFor(this))
+				Menu.Close();
+			if (response is not { Success: true })
+				LobbyActions.ShowJoinError(this, _runningLobby ?? new Resources.WolfAPI.Lobby
+				{
+					Id = lobbyId, Name = Title, MultiUser = options.Coop, Pin = options.Pin
+				}, options.Pin, response);
+		}
 	}
 
-	private async Task CreateAndJoin(bool coop, List<int>? pin)
+	// The page can be left or loaded again while waiting for Wolf.
+	private bool IsPresent => IsInstanceValid(this) && IsInsideTree();
+
+	private void SetStartState(AppState? state)
 	{
-		if (Runner?.Name is null) return;
+		_startState = state;
+		UpdateState();
+	}
+
+	private void OnStartFailed(StartOptions options)
+	{
+		// Wolf can keep a session that never got ready, which would be in the way when trying again.
+		if (_runningLobby?.Id is { } leftover)
+			_cleanup = StopLeftover(leftover, options.Pin);
+
+		if (Menu.IsOpenFor(this))
+			Menu.Close();
+		SetStartState(AppState.StartFailed);
+		OpenMenu();
+	}
+
+	private static async Task StopLeftover(string lobbyId, List<int>? pin)
+	{
+		if (await WolfApi.StopLobby(lobbyId, pin) is { Success: true })
+			await WolfApi.WaitUntilStopped(lobbyId);
+	}
+
+	/// <returns>The ID of the new lobby, or null when the app didn't start.</returns>
+	private async Task<string?> CreateLobby(StartOptions options)
+	{
+		if (Runner?.Name is null) return null;
 
 		var session = await WolfApi.GetSession();
-		if (session?.ClientSettings is null) return;
+		if (session?.ClientSettings is null) return null;
 
-		var lobbyId = await WolfApi.CreateLobby(new Resources.WolfAPI.Lobby
+		return await WolfApi.CreateLobby(new Resources.WolfAPI.Lobby
 		{
 			ProfileId = WolfApi.ActiveProfile.Id,
 			Name = Title,
-			MultiUser = coop,
-			Pin = pin,
+			MultiUser = options.Coop,
+			Pin = options.Pin,
 			IconPngPath = WolfApi.GetIconPath(this),
 			StopWhenEveryoneLeaves = false,
 			RunnerStateFolder = StateFolder,
@@ -397,8 +494,5 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 			},
 			ClientSettings = session.ClientSettings
 		});
-
-		if (lobbyId is not null)
-			await LobbyActions.Join(this, lobbyId, Title, pin);
 	}
 }

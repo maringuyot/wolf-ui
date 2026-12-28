@@ -63,7 +63,7 @@ Consequences:
 - `Main` (`Main.Singleton`) is the root scene and is how other nodes reach shared nodes. It is also split across `Misc/Logger.cs` (`Main.GetLogger<T>()`) and `Misc/AutoUpdate.cs`.
 - Navigation has no router. `UserList`, `AppList` and `Settings` are children of `VisibilitySwitcher`, which keeps exactly one visible: set `Visible = true` on a page to switch to it. Pages reload their data on `VisibilityChanged`. The chosen profile is `WolfApi.ActiveProfile`.
 - `AppList` filters lobby events to the active profile and re-emits them to its `App` children, which derive their state (`AppState`) from the running lobby and whether the image is on disk.
-- Modals are awaitable statics, `QuestionDialogue.OpenDialogue(...)` and `PinInput.RequestPin()`, added to `Main.Singleton.TopLayer`. They restore the previous focus on close.
+- There are no pop-up dialogs. Menus, PIN entry, the starting panel and errors all open in the shared `AppMenu` (`Main.Singleton.AppMenu`), next to the control that opened it, which implements `IMenuOwner`. `MenuForm` is the part with the PIN, and `LobbyActions` joins and stops sessions. Full-page messages (nothing to show, Wolf can't be reached) use `MessageScreen`.
 - The UI must be fully usable with a controller. New views need to grab focus and set focus neighbors. Use `InputActions.IsActionJustPressed` for `ui_select` and `ui_cancel`: polling through it is also what shows the matching button hint in the footer.
 - Many scene scripts are `[Tool]` and also run in the editor. Guard runtime code with `Engine.IsEditorHint()`; several scenes fill in mock content there.
 - `Settings`, `ThemeSettings` and `DynamicTheme` are work in progress.

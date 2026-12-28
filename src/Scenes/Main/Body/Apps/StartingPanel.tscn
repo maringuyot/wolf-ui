@@ -1,0 +1,178 @@
+[gd_scene load_steps=2 format=3 uid="uid://b8s0lfstart"]
+
+[ext_resource type="Script" uid="uid://ctputvx0lsbwb" path="res://Scenes/Main/Body/Apps/StartingPanel.cs" id="1_starting"]
+
+[node name="StartingPanel" type="MarginContainer"]
+offset_right = 568.0
+offset_bottom = 444.0
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+script = ExtResource("1_starting")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Texts" type="VBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer/Texts"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_type_variation = &"PanelTitle"
+text = "Starting…"
+autowrap_mode = 3
+
+[node name="SubtitleLabel" type="Label" parent="VBoxContainer/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelText"
+
+[node name="Shortcut" type="PanelContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_type_variation = &"MenuSection"
+
+[node name="Margin" type="MarginContainer" parent="VBoxContainer/Shortcut"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Shortcut/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Hint" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"PanelHint"
+text = "To come back to this menu while playing, press:"
+autowrap_mode = 3
+
+[node name="ControllerKeys" type="HBoxContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Key1" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys/Key1"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "Start"
+horizontal_alignment = 1
+
+[node name="Plus1" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
+layout_mode = 2
+theme_type_variation = &"KeyPlus"
+text = "+"
+
+[node name="Key2" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys/Key2"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "Up"
+horizontal_alignment = 1
+
+[node name="Plus2" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
+layout_mode = 2
+theme_type_variation = &"KeyPlus"
+text = "+"
+
+[node name="Key3" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys/Key3"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "RB"
+horizontal_alignment = 1
+
+[node name="Keyboard" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer"]
+layout_mode = 2
+theme_type_variation = &"KeyPlus"
+text = "or, on a keyboard:"
+
+[node name="KeyboardKeys" type="HBoxContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Key1" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key1"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "Ctrl"
+horizontal_alignment = 1
+
+[node name="Plus1" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+layout_mode = 2
+theme_type_variation = &"KeyPlus"
+text = "+"
+
+[node name="Key2" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key2"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "Alt"
+horizontal_alignment = 1
+
+[node name="Plus2" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+layout_mode = 2
+theme_type_variation = &"KeyPlus"
+text = "+"
+
+[node name="Key3" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key3"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "Shift"
+horizontal_alignment = 1
+
+[node name="Plus3" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+layout_mode = 2
+theme_type_variation = &"KeyPlus"
+text = "+"
+
+[node name="Key4" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_type_variation = &"KeyCap"
+
+[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key4"]
+layout_mode = 2
+theme_type_variation = &"KeyCapLabel"
+text = "W"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"PadKey"
+text = "Play now"

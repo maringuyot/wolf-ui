@@ -11,6 +11,9 @@ public interface IMenuOwner
     /// <summary>The menu opens to the right or left of this area, and level with its top.</summary>
     Rect2 MenuArea { get; }
 
+    /// <summary>The menu then opens below the area instead, and level with its right side.</summary>
+    bool OpensBelow => false;
+
     /// <summary>Shows the tile above the dimmed screen. Called again when the tile moves.</summary>
     void Lift();
 

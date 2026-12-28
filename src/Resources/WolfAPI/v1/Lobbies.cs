@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using WolfUI;
@@ -18,13 +18,37 @@ public partial class WolfApi
         public List<int>? Pin { get; set; }
     }
     
-    public static async Task<List<Lobby>> GetLobbies()
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan StoppedEventTimeout = TimeSpan.FromSeconds(60);
+
+    /// <returns>Null when Wolf couldn't tell.</returns>
+    public static async Task<List<Lobby>?> GetLobbies()
     {
-        var lobbies = await GetAsync<LobbiesResponse>("/lobbies");
-        if (lobbies is null) return [];
-        if (lobbies.Success) return lobbies.Lobbies ?? [];
-        return [];
+        var response = await GetAsync<LobbiesResponse>("/lobbies");
+        return response is { Success: true } ? response.Lobbies ?? [] : null;
     }
+
+    /// <summary>
+    /// Waits for a stopped lobby to leave Wolf's list, which also raises <see cref="LobbyStoppedEvent"/>.
+    /// </summary>
+    /// <returns>False when it is still there after some time.</returns>
+    public static Task<bool> WaitUntilStopped(string lobbyId) => WaitUntilStopped(lobbyId, StopTimeout);
+
+    private static async Task<bool> WaitUntilStopped(string lobbyId, TimeSpan timeout)
+    {
+        var end = DateTime.UtcNow + timeout;
+        while (true)
+        {
+            if (await GetLobbies() is { } lobbies && lobbies.TrueForAll(l => l.Id != lobbyId))
+            {
+                Singleton.LobbyStoppedEvent?.Invoke(Singleton, lobbyId);
+                return true;
+            }
+            if (!IsReachable || DateTime.UtcNow >= end) return false;
+            await Task.Delay(500);
+        }
+    }
+
         /**
         <summary>
         Static Method <c>CreateLobby</c> creates a Lobby based on the passed <c>Lobby</c>.
@@ -37,7 +61,7 @@ public partial class WolfApi
     public static async Task<string?> CreateLobby(Lobby lobby)
     {
         var content = await PostAsync("/lobbies/create", lobby);
-        return content is null ? null : JsonSerializer.Deserialize<LobbyCreatedResponse>(content, JsonOptions)?.LobbyId;
+        return Parse<LobbyCreatedResponse>(content) is { Success: true } response ? response.LobbyId : null;
     }
     
     public static async Task<ErrorResponse?> JoinLobby(string lobbyId, string sessionId, List<int>? pin = null)
@@ -50,7 +74,7 @@ public partial class WolfApi
         };
 
         var result = await PostAsync("/lobbies/join", lobby);
-        return result is null ? null : JsonSerializer.Deserialize<ErrorResponse>(result, JsonOptions);
+        return Parse<ErrorResponse>(result);
     }
     public static async Task LeaveLobby(string lobbyId, string sessionId)
     {
@@ -75,6 +99,6 @@ public partial class WolfApi
         };
 
         var result = await PostAsync("/lobbies/stop", stopLobby);
-        return result is null ? null : JsonSerializer.Deserialize<ErrorResponse>(result, JsonOptions);
+        return Parse<ErrorResponse>(result);
     }
 }

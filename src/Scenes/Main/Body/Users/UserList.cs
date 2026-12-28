@@ -15,6 +15,9 @@ public partial class UserList : Control
 
 	private ScrollRow Row => (ScrollRow)ProfilesRow;
 	private LobbiesContainer Sessions => (LobbiesContainer)LobbiesContainer;
+	private MessageScreen EmptyMessage => (MessageScreen)Message;
+
+	private int _loadCount;
 
 	// Called when the node enters the scene tree for the first time.
 	public override async void _Ready()
@@ -51,11 +54,15 @@ public partial class UserList : Control
 			return;
 		}
 
-		if (!Visible) return;
+		if (!Visible || Main.Singleton.IsConnectionLost || ((AppMenu)Main.Singleton.AppMenu).Visible) return;
 		var focus = Main.Singleton.GetViewport().GuiGetFocusOwner();
 		if (focus is not null || Main.Singleton.TopLayer.GetParent<Control>().Visible) return;
-		Row.FocusTarget?.GrabFocus();
+		(EmptyMessage.Visible ? EmptyMessage.Button : Row.FocusTarget)?.GrabFocus();
 	}
+
+	public void Reload() => _ = LoadUsers();
+
+	public void ReloadSessions() => _ = Sessions.Reload();
 
 	public Profile? FindProfile(string? id)
 	{
@@ -68,15 +75,60 @@ public partial class UserList : Control
 		Main.Singleton.ActiveProfile.Visible = false;
 		Main.Singleton.HeaderLabel.Text = "";
 
+		var load = ++_loadCount;
+		ShowPlaceholdersLater(load);
 		var profiles = await WolfApi.GetProfiles();
+		profiles?.ForEach(p => p.FreeApps());
+		if (load != _loadCount)
+		{
+			profiles?.ForEach(p => p.Free());
+			return;
+		}
 
+		_loadCount++; // Too late for placeholders.
 		Row.Clear();
+		// Loads again once Wolf can be reached.
+		if (profiles is null && !WolfApi.IsReachable) return;
+		if (profiles is not { Count: > 0 })
+		{
+			ShowMessage(profiles is null);
+			return;
+		}
+
+		EmptyMessage.Hide();
+		Sections.Show();
 		Sessions.SetProfileNames(profiles);
 		AddProfiles(profiles);
 
 		// Coming back from the app grid selects the profile that was open.
 		var selected = profiles.Find(p => p.Id == WolfApi.ActiveProfile?.Id) ?? profiles.FirstOrDefault();
 		selected?.CallDeferred(Control.MethodName.GrabFocus);
+	}
+
+	private async void ShowPlaceholdersLater(int load)
+	{
+		await ToSignal(GetTree().CreateTimer(Placeholder.Delay), SceneTreeTimer.SignalName.Timeout);
+		if (load != _loadCount || Row.RowItems.Any()) return;
+
+		EmptyMessage.Hide();
+		Sections.Show();
+		for (var i = 0; i < 3; i++)
+			Row.Items.AddChild(Placeholder.ForProfile(i));
+		Row.SetSeparation(LargeSeparation);
+	}
+
+	private void ShowMessage(bool hasFailed)
+	{
+		Sections.Hide();
+		var exit = Main.Singleton.ExitButton;
+		EmptyMessage.Open(new MessageScreen.Content(
+			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-profiles.svg"),
+			hasFailed ? "Couldn’t load the profiles" : "No profiles yet",
+			hasFailed ? "Wolf is connected, but it didn’t send its profiles." : "Wolf is connected, but it has no profiles to show.",
+			"Try again",
+			Reload,
+			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add a profile to Wolf’s {Main.Bold("config.toml")}, then try again."), exit);
+		exit.FocusNeighborBottom = EmptyMessage.Button.GetPath();
 	}
 
 	private void AddProfiles(List<Profile> profiles)
@@ -106,10 +158,13 @@ public partial class UserList : Control
 	private void UpdateNeighbors()
 	{
 		var exit = Main.Singleton.ExitButton;
-		var profile = Visible ? Row.FocusTarget : null;
+		var profile = Row.FocusTarget;
 		var session = Sessions.Visible ? Sessions.Row.FocusTarget : null;
 
-		exit.FocusNeighborBottom = profile?.GetPath() ?? "";
+		if (!Visible || EmptyMessage.Visible || Main.Singleton.IsConnectionLost) return;
+
+		var update = Main.Singleton.UpdateButton;
+		exit.FocusNeighborBottom = update.FocusNeighborBottom = profile?.GetPath() ?? "";
 		foreach (var item in Row.RowItems.OfType<IRowItem>())
 		{
 			item.FocusTarget.FocusNeighborTop = exit.GetPath();

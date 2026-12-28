@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://c5w0lfappmenu"]
+[gd_scene load_steps=4 format=3 uid="uid://c5w0lfappmenu"]
 
 [ext_resource type="Script" uid="uid://g6xx7a2o63k3" path="res://Scenes/Main/Body/Apps/AppMenu.cs" id="1_menu"]
 [ext_resource type="PackedScene" uid="uid://c7m0lfmenuform" path="res://Scenes/Main/Body/Apps/MenuForm.tscn" id="2_form"]
+[ext_resource type="PackedScene" uid="uid://b8s0lfstart" path="res://Scenes/Main/Body/Apps/StartingPanel.tscn" id="3_starting"]
 
 [node name="AppMenu" type="Control"]
 layout_mode = 3
@@ -100,3 +101,8 @@ layout_mode = 2
 theme_type_variation = &"MenuItem"
 text = "Option"
 alignment = 0
+
+[node name="Starting" parent="Panel" instance=ExtResource("3_starting")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

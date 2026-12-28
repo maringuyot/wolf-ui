@@ -8,7 +8,7 @@ Rules and build list for the new interface, designed at 1920x1080.
 - [x] **2. Profile screen:** profiles with a lock when they need a PIN, Exit button, session cards, single-row scrolling, long names
 - [x] **3. App grid and menu:** 3:4 tiles, status strips, menu placement, long lists, long names, missing artwork
 - [x] **4. PIN panels and sessions:** co-op, profile, join, stop and connect, with errors shown in the panel
-- [ ] **5. Feedback, errors and loading:** starting, failed downloads and starts, connection error, placeholders, empty lists, update button
+- [x] **5. Feedback, errors and loading:** starting, failed downloads and starts, connection error, placeholders, empty lists, update button
 
 ## Rules
 
@@ -21,9 +21,12 @@ Rules and build list for the new interface, designed at 1920x1080.
 - A PIN being chosen for co-op is visible. PINs typed to open a profile, or to join or stop a session, show as dots.
 - Digits can be typed on a keyboard at any time. The highlight then moves to the button that confirms, so Enter submits the PIN.
 - Stopping a session asks for its PIN. If it has none, it asks for the owner's profile PIN. If neither exists, it asks for confirmation.
-- The "Starting" panel stays for at least 5 seconds, counted from when it opens. Once the app is ready, a new press on A skips the rest.
+- Once an app is ready, the "Starting" panel counts down from 5 seconds before opening it, however long the app took to start. A new press on A skips the rest.
 - The download percentage only counts the download. "Installing…" shows while the image is unpacked.
 - "Up to date" shows for 5 seconds. "Download failed" stays until the user tries again or cancels. A failed download never opens a dialog by itself.
+- An app that couldn't start keeps its strip until the user tries again or cancels, like a failed download.
+- A session counts as stopped once Wolf no longer lists it, not when Wolf accepts the request.
+- The "Can't connect to Wolf" screen is only for a Wolf that can't be reached. It keeps trying by itself, then goes back to the page the user was on.
 - Loading placeholders appear only after about 0.3 seconds.
 - Texts don't name a specific streaming client.
 

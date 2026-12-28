@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://b4qkc5ost514t"]
+[gd_scene load_steps=3 format=3 uid="uid://b4qkc5ost514t"]
 
 [ext_resource type="Script" uid="uid://brs0ic67iu2en" path="res://Scenes/Main/Body/Apps/AppList.cs" id="1_wixkc"]
+[ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="2_message"]
 
 [node name="AppList" type="Control"]
 layout_mode = 3
@@ -55,3 +56,8 @@ offset_right = -36.0
 offset_bottom = 856.0
 grow_horizontal = 0
 step = 1.0
+
+[node name="Message" parent="." instance=ExtResource("2_message")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

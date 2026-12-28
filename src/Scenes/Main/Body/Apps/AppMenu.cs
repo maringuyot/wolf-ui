@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Skerga.GodotNodeUtilGenerator;
 
@@ -20,9 +21,13 @@ public partial class AppMenu : Control
         public MenuForm.Options? Form { get; }
     }
 
-    public record Notice(string Title, string Text);
+    public record Notice(string Title, string Text, bool IsError = true);
 
+    private static readonly Color TitleColor = new("ffffff");
+
+    private const int Width = 480;
     private const int TileGap = 32;
+    private const int BelowGap = 24;
     private const int SideMargin = 96;
     private const int FooterHeight = 76;
     private const int FooterGap = 16;
@@ -36,6 +41,13 @@ public partial class AppMenu : Control
     private int _openItem = -1;
 
     private MenuForm FormPart => (MenuForm)Form;
+    private StartingPanel StartingPart => (StartingPanel)Starting;
+
+    /// <summary>Raised after the menu closed.</summary>
+    public event Action? Closed;
+
+    /// <summary>True while the menu explains what went wrong, which shouldn't change until the user has read it.</summary>
+    public bool IsShowingError { get; private set; }
 
     public bool IsOpenFor(IMenuOwner owner) => Visible && ReferenceEquals(_owner, owner);
 
@@ -67,6 +79,13 @@ public partial class AppMenu : Control
         if (_owner is GodotObject owner && IsInstanceValid(owner) && _owner.MenuArea != _area)
             Place();
 
+        if (StartingPart.Visible)
+        {
+            Main.Singleton.AcceptHint.Visible = StartingPart.IsAppReady;
+            Main.Singleton.AcceptHintLabel.Text = "Play now";
+            return;
+        }
+
         Main.Singleton.CancelHintLabel.Text = FormPart.Visible ? "Back" : "Close";
         if (InputActions.IsActionJustPressed("ui_cancel"))
             GoBack();
@@ -79,6 +98,27 @@ public partial class AppMenu : Control
         SetItems(items, notice);
         _buttons.First(b => b is { Visible: true, Disabled: false }).GrabFocus();
     }
+
+    /// <summary>Opens a menu that explains what went wrong. Does nothing when its tile is gone.</summary>
+    public void OpenError(IMenuOwner owner, Notice notice, params Item[] items)
+    {
+        if (owner is not Control control || !IsInstanceValid(control) || !control.IsVisibleInTree()) return;
+        Open(owner, items, notice);
+        IsShowingError = true;
+    }
+
+    /// <summary>Shows that an app is starting. This can't be closed by the user.</summary>
+    public void OpenStarting(IMenuOwner owner, string? appName)
+    {
+        Show(owner, StartingPanel.Width);
+        Items.Hide();
+        StartingPart.Open(appName);
+        GetViewport().GuiReleaseFocus();
+        Place();
+    }
+
+    /// <inheritdoc cref="StartingPanel.WaitForPlay"/>
+    public Task<bool> WaitForPlay(string? appName) => StartingPart.WaitForPlay(appName);
 
     /// <summary>Opens a menu that only has a form and a button to cancel it.</summary>
     public void OpenForm(IMenuOwner owner, string title, MenuForm.Options form)
@@ -104,6 +144,10 @@ public partial class AppMenu : Control
 
         Message.Visible = notice is not null;
         MessageTitle.Text = notice?.Title ?? "";
+        if (notice?.IsError == false)
+            MessageTitle.AddThemeColorOverride("font_color", TitleColor);
+        else
+            MessageTitle.RemoveThemeColorOverride("font_color");
         MessageText.Text = notice?.Text ?? "";
 
         var enabled = UpdateButtons();
@@ -117,13 +161,22 @@ public partial class AppMenu : Control
         if (!Visible) return;
         Hide();
         CloseForm(false);
+        IsShowingError = false;
         Main.Singleton.CancelHintLabel.Text = "Close";
+        Main.Singleton.AcceptHintLabel.Text = "Select";
+        Main.Singleton.AcceptHint.Show();
 
         var owner = _owner;
         _owner = null;
-        if (owner is not Node node || !IsInstanceValid(node) || !node.IsInsideTree()) return;
-        owner.Lower();
-        owner.FocusTarget.GrabFocus();
+        if (owner is Node node && IsInstanceValid(node) && node.IsInsideTree())
+        {
+            owner.Lower();
+            owner.FocusTarget.GrabFocus();
+        }
+
+        // Last, because whoever waits for the app to be ready may open the menu again.
+        StartingPart.Close();
+        Closed?.Invoke();
     }
 
     // Closes one step at a time: the number pad, the form and then the menu.
@@ -136,10 +189,12 @@ public partial class AppMenu : Control
             Close();
     }
 
-    private void Show(IMenuOwner owner)
+    private void Show(IMenuOwner owner, int width = Width)
     {
         Close();
         _owner = owner;
+        Items.Show();
+        Panel.CustomMinimumSize = new Vector2(width, 0);
         var area = owner.MenuArea;
         _opensLeft = area.End.X + TileGap + Panel.CustomMinimumSize.X > Size.X - SideMargin;
         Show();
@@ -204,6 +259,12 @@ public partial class AppMenu : Control
         _area = _owner.MenuArea;
         Panel.Size = Vector2.Zero; // Shrinks to its content.
 
+        if (_owner.OpensBelow)
+        {
+            Panel.Position = new Vector2(_area.End.X - Panel.Size.X, _area.End.Y + BelowGap);
+            return;
+        }
+
         var x = _opensLeft ? _area.Position.X - TileGap - Panel.Size.X : _area.End.X + TileGap;
         Panel.Position = new Vector2(
             Math.Clamp(x, FooterGap, Math.Max(FooterGap, Size.X - FooterGap - Panel.Size.X)),
@@ -212,7 +273,8 @@ public partial class AppMenu : Control
 
     private void OnGuiInput(InputEvent @event)
     {
-        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
+        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right }
+            && !StartingPart.Visible)
             Close();
     }
 }

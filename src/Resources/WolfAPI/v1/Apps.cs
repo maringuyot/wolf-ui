@@ -12,17 +12,23 @@ public partial class WolfApi
         var message = await GetAsync<AppsRequest>($"{Api}/apps");
         return message ?? new AppsRequest(){ Success = false, Apps = [] };
     }
-    public static async Task<List<App>> GetApps(Profile usedProfile)
+    /// <returns>Null when Wolf couldn't tell.</returns>
+    public static async Task<List<App>?> GetApps(Profile usedProfile)
     {
         var profiles = await GetProfiles();
+        if (profiles is null) return null;
+
+        var used = profiles.Find(p => p.Id is not null && p.Id == usedProfile.Id);
+        if (used is null)
+            Logger.LogError("Profile: {0} not found", usedProfile.ProfileName ?? "NULL");
 
         foreach (var profile in profiles)
         {
-            if (profile.Id is not null && usedProfile.Id is not null && profile.Id == usedProfile.Id)
-                return profile.Apps ?? (List<App>)[];
+            if (profile != used)
+                profile.FreeApps();
+            profile.Free();
         }
-        Logger.LogError("Profile: {0} not found", usedProfile.Name ?? "NULL");
-        return [];
+        return used?.Apps ?? [];
     }
     public static async Task<ErrorResponse> AddApp(App app)
     {

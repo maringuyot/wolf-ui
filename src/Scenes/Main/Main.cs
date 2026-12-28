@@ -50,6 +50,7 @@ public partial class Main : Control
 
 		WolfApi.Init();
 
+		WatchConnection();
 		SelfUpdateAsync();
 
 		Logger.LogInformation("This session's id: {0}", WolfApi.SessionId);

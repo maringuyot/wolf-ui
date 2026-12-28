@@ -1,43 +1,38 @@
-using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using Resources.WolfAPI;
 
 namespace WolfUI;
 
 public partial class Main
 {
+    private bool _hasCheckedForUpdate;
+
+    // Pulls the latest image of Wolf-UI once, as soon as Wolf can be reached.
     private async void SelfUpdateAsync()
     {
         var autoupdateEnable = (System.Environment.GetEnvironmentVariable("WOLF_UI_AUTOUPDATE") ?? "True") == "True";
-        if (!autoupdateEnable) return;
-        var apps = await WolfApi.GetApps();
-        var wolfUi = apps?.Apps?.FindAll(app => app?.Runner?.Image is not null
-                                                 && app.Runner.Env is not null
-                                                 && app.Runner.Image.Contains("wolf-ui")
-                                                 && app.Runner.Env.Contains("WOLF_UI_AUTOUPDATE=True"))
-            .FirstOrDefault();
+        if (!autoupdateEnable || _hasCheckedForUpdate) return;
+        _hasCheckedForUpdate = true;
 
-        WolfApi.Singleton.ImageUpdated += async (img) =>
+        var response = await WolfApi.GetApps();
+        if (response is not { Success: true })
         {
-            if (wolfUi?.Runner?.Image is null || img != wolfUi.Runner.Image) return;
-            if (!await QuestionDialogue.OpenDialogue("Restart", "Wolf-UI has been updated, please restart.",
-                    new Dictionary<string, bool>
-                    {
-                        { "Restart", true },
-                        { "Later", false }
-                    })) return;
-            //await WolfApi.StartRunner(wolfUi.Runner);
-            //await Task.Delay(500);
-            GetTree().Quit();
-        };
-        
-
-
-        if (wolfUi?.Runner?.Image is not null)
-        {
-            WolfApi.PullImage(wolfUi.Runner.Image);
+            _hasCheckedForUpdate = false;
+            return;
         }
 
+        var apps = response.Apps ?? [];
+        var image = apps.Select(app => app.Runner).FirstOrDefault(runner =>
+            runner?.Image?.Contains("wolf-ui") == true &&
+            runner.Env?.Contains("WOLF_UI_AUTOUPDATE=True") == true)?.Image;
+        apps.ForEach(app => app.Free());
+        if (image is null) return;
+
+        WolfApi.Singleton.ImageUpdated += updated =>
+        {
+            if (updated == image)
+                ((UpdateButton)UpdateButton).ShowUpdate();
+        };
+        WolfApi.PullImage(image);
     }
 }

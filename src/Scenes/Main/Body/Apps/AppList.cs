@@ -30,6 +30,8 @@ public partial class AppList : Control
 	private bool _isLoading;
 	private float _panDistance;
 
+	private MessageScreen EmptyMessage => (MessageScreen)Message;
+
 	private static AppMenu Menu => (AppMenu)Main.Singleton.AppMenu;
 	private List<App> Apps => AppGrid.GetChildren().OfType<App>().Where(a => !a.IsQueuedForDeletion()).ToList();
 	private int RowCount => (Apps.Count + AppGrid.Columns - 1) / AppGrid.Columns;
@@ -66,11 +68,11 @@ public partial class AppList : Control
 
 	public override void _Process(double delta)
 	{
-		if (Engine.IsEditorHint() || !Visible) return;
+		if (Engine.IsEditorHint() || !Visible || Main.Singleton.IsConnectionLost) return;
 
 		var focus = GetViewport().GuiGetFocusOwner();
 		var isCovered = Menu.Visible || Main.Singleton.IsPopupOpen;
-		Main.Singleton.AcceptHintLabel.Text = !isCovered && focus is not null && IsAncestorOf(focus) ? "Options" : "Select";
+		Main.Singleton.AcceptHintLabel.Text = !isCovered && focus is not null && AppGrid.IsAncestorOf(focus) ? "Options" : "Select";
 		Main.Singleton.CancelHintLabel.Text = isCovered ? "Close" : "Switch profile";
 		// The press that closes a menu or popup must not leave the page as well.
 		var wasCovered = _wasCovered;
@@ -87,7 +89,12 @@ public partial class AppList : Control
 		}
 	}
 
-	private async void RebuildAppList()
+	/// <summary>Loads the apps again, keeping the selected one.</summary>
+	public void Reload() => LoadApps(_lastApp?.Id);
+
+	private void RebuildAppList() => LoadApps(null);
+
+	private async void LoadApps(string? selectedId)
 	{
 		Menu.Close();
 		if (!Visible)
@@ -105,21 +112,61 @@ public partial class AppList : Control
 		var load = ++_loadCount;
 		_isLoading = true;
 		Clear();
+		EmptyMessage.Hide();
+		ShowPlaceholdersLater(load);
 		var apps = await WolfApi.GetApps(WolfApi.ActiveProfile);
-		if (load != _loadCount || !Visible) return;
+		if (load != _loadCount || !Visible)
+		{
+			apps?.ForEach(a => a.Free());
+			return;
+		}
+
+		_isLoading = false;
+		Clear();
+		// Loads again once Wolf can be reached.
+		if (apps is null && !WolfApi.IsReachable) return;
+		if (apps is not { Count: > 0 })
+		{
+			ShowMessage(apps is null);
+			return;
+		}
 
 		for (var i = 0; i < apps.Count; i++)
 		{
 			apps[i].Name = $"App {i}";
 			AppGrid.AddChild(apps[i]);
 		}
-		_isLoading = false;
+		_lastApp = selectedId is null ? null : apps.Find(a => a.Id == selectedId);
 		UpdateLayout();
 		FocusLastApp();
 
 		var lobbies = await WolfApi.GetLobbies();
 		if (load == _loadCount)
-			lobbies.ForEach(l => OnLobbyStarted(this, l));
+			lobbies?.ForEach(l => OnLobbyStarted(this, l));
+	}
+
+	private async void ShowPlaceholdersLater(int load)
+	{
+		await ToSignal(GetTree().CreateTimer(Placeholder.Delay), SceneTreeTimer.SignalName.Timeout);
+		if (load != _loadCount || !_isLoading || !Visible) return;
+
+		UpdateLayout();
+		for (var i = 0; i < AppGrid.Columns * _visibleRows; i++)
+			AppGrid.AddChild(Placeholder.ForApp(i));
+	}
+
+	private void ShowMessage(bool hasFailed)
+	{
+		var switchProfile = Main.Singleton.OptionsButton;
+		EmptyMessage.Open(new MessageScreen.Content(
+			GD.Load<Texture2D>("res://Icons/Wolf-UI/no-apps.svg"),
+			hasFailed ? "Couldn’t load the apps" : "No apps yet",
+			hasFailed ? "Wolf is connected, but it didn’t send the apps." : $"{WolfApi.ActiveProfile.ProfileName}’s profile doesn’t have any apps.",
+			hasFailed ? "Try again" : "Switch profile",
+			hasFailed ? Reload : () => ((Control)Main.Singleton.UserList).Show(),
+			hasFailed ? "Wolf’s log may tell what went wrong." : $"Add apps to this profile in Wolf’s {Main.Bold("config.toml")}."), switchProfile);
+		foreach (var button in new[] { switchProfile, Main.Singleton.ExitButton })
+			button.FocusNeighborBottom = EmptyMessage.Button.GetPath();
 	}
 
 	private void Clear()
@@ -139,6 +186,12 @@ public partial class AppList : Control
 
 	private void FocusLastApp()
 	{
+		if (EmptyMessage.Visible)
+		{
+			EmptyMessage.Button.GrabFocus();
+			return;
+		}
+
 		var apps = Apps;
 		var app = apps.Find(a => a == _lastApp) ?? apps.FirstOrDefault();
 		if (app is not null)

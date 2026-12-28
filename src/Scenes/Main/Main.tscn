@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://cj111e8qqvul4"]
+[gd_scene load_steps=21 format=3 uid="uid://cj111e8qqvul4"]
 
 [ext_resource type="Script" uid="uid://duwpj7xjak0bd" path="res://Scenes/Main/Main.cs" id="1_xobeq"]
 [ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="4_hkvnm"]
@@ -18,6 +18,9 @@
 [ext_resource type="Script" uid="uid://bj71nhnsgexja" path="res://Scenes/Main/Footer/ControllerIcon.cs" id="13_epx8f"]
 [ext_resource type="Script" uid="uid://d4ip3lrbe4d5p" path="res://Misc/PopupViewportContainer.cs" id="15_hcu3t"]
 [ext_resource type="PackedScene" uid="uid://c5w0lfappmenu" path="res://Scenes/Main/Body/Apps/AppMenu.tscn" id="16_menu"]
+[ext_resource type="PackedScene" uid="uid://d2m0lfmsgscr" path="res://Misc/MessageScreen.tscn" id="17_message"]
+[ext_resource type="Script" uid="uid://bl4qtym2pauyu" path="res://Scenes/Main/Header/UpdateButton.cs" id="18_update"]
+[ext_resource type="Texture2D" uid="uid://cbvyvdegpy7o7" path="res://Icons/Wolf-UI/update.svg" id="19_update"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -96,6 +99,7 @@ script = ExtResource("11_xd21n")
 _cancelContainer = NodePath("CancelHint")
 
 [node name="AcceptHint" type="HBoxContainer" parent="Content/Footer/MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -129,6 +133,21 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HintLabel"
 text = "Close"
+
+[node name="ConnectionPanel" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConnectionScreen" parent="ConnectionPanel" instance=ExtResource("17_message")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="Header" type="MarginContainer" parent="."]
 custom_minimum_size = Vector2(0, 128)
@@ -166,6 +185,29 @@ visible = false
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"HeaderCount"
+
+[node name="UpdateButton" type="Button" parent="Header/HBoxContainer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+theme_type_variation = &"UpdateButton"
+text = "Wolf-UI update ready"
+icon = ExtResource("19_update")
+script = ExtResource("18_update")
+
+[node name="Ring" type="Panel" parent="Header/HBoxContainer/UpdateButton"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"UpdateRing"
 
 [node name="ActiveProfile" type="HBoxContainer" parent="Header/HBoxContainer"]
 unique_name_in_owner = true

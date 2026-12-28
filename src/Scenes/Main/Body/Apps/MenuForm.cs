@@ -29,6 +29,9 @@ public partial class MenuForm : PanelContainer
         /// </summary>
         public string? ConfirmTextWithoutPin { get; init; }
 
+        /// <summary>Replaces the text of the button while waiting for Wolf.</summary>
+        public string? BusyText { get; init; }
+
         public bool IsPinOptional => ConfirmTextWithoutPin is not null;
     }
 
@@ -183,7 +186,7 @@ public partial class MenuForm : PanelContainer
 
     private void UpdatePin()
     {
-        if (_options is null) return;
+        if (_options is null || _isBusy) return;
 
         var isEmpty = _pin.Length == 0;
         var shown = _options.IsPinOptional ? _pin : new string('•', _pin.Length);
@@ -224,11 +227,13 @@ public partial class MenuForm : PanelContainer
         }
 
         _isBusy = true;
+        ConfirmButton.Text = options.BusyText ?? options.ConfirmText;
         var error = await options.OnConfirm(_pin.Length == 0 ? null : _pin.Select(c => c - '0').ToList());
 
         // The form can be closed, or opened for something else, while waiting for Wolf.
         if (!IsInstanceValid(this) || !ReferenceEquals(options, _options)) return;
         _isBusy = false;
+        UpdatePin();
         if (error is not null)
             ShowError(error);
     }

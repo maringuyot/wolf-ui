@@ -57,8 +57,7 @@ public partial class WolfApi : Resource
             {
                 ConnectCallback = async (_, token) =>
                 {
-                    var endpointPath = System.Environment.GetEnvironmentVariable("WOLF_SOCKET_PATH") ??
-                                       "/etc/wolf/cfg/wolf.sock";
+                    var endpointPath = SocketPath;
 
                     if (!Path.Exists(endpointPath))
                     {
@@ -98,6 +97,8 @@ public partial class WolfApi : Resource
     }
     private WolfApi()
     {
+        // The background task started below already needs it.
+        _singleton = this;
         SessionId = System.Environment.GetEnvironmentVariable("WOLF_SESSION_ID") ?? "";
         if (SessionId == "")
         {
@@ -176,9 +177,16 @@ public partial class WolfApi : Resource
         return;
 
         void InvokeLobbyCreated(string dataJson) => InvokeEvent(LobbyCreatedEvent, dataJson);
-        void InvokeLobbyStopped(string dataJson) => LobbyStoppedEvent?.Invoke(this, dataJson.TrimPrefix("{\"lobby_id\":\"").TrimSuffix("\"}"));
-        void InvokeLobbyJoin(string dataJson) => EmitSignalLobbyJoinEvent(dataJson[..dataJson.LastIndexOf(',')].TrimPrefix("{\"lobby_id\":\"").TrimSuffix("\""));
-        void InvokeLobbyLeave(string dataJson) => EmitSignalLobbyLeaveEvent(dataJson[..dataJson.LastIndexOf(',')].TrimPrefix("{\"lobby_id\":\"").TrimSuffix("\""));
+        // Wolf reports a lobby as stopped before it is gone.
+        void InvokeLobbyStopped(string dataJson) => _ = WaitUntilStopped(GetLobbyId(dataJson), StoppedEventTimeout);
+        void InvokeLobbyJoin(string dataJson) => EmitSignalLobbyJoinEvent(GetLobbyId(dataJson));
+        void InvokeLobbyLeave(string dataJson) => EmitSignalLobbyLeaveEvent(GetLobbyId(dataJson));
+
+        static string GetLobbyId(string dataJson)
+        {
+            using var document = JsonDocument.Parse(dataJson);
+            return document.RootElement.GetProperty("lobby_id").GetString() ?? "";
+        }
     }
 
     
@@ -193,9 +201,11 @@ public partial class WolfApi : Resource
         {
             while (true)
             {
+                var wasListening = false;
                 try
                 {
                     var stream = await HttpClient.GetStreamAsync($"{Api}/events");
+                    wasListening = true;
                     var eventType = string.Empty;
                     using var reader = new StreamReader(stream);
                     while (!reader.EndOfStream)
@@ -214,17 +224,17 @@ public partial class WolfApi : Resource
                     }
 
                     Logger.LogError("Lost connection to the Wolf API SSE. End of Stream.");
-                    await Task.Delay(1000);
                 }
-                catch (HttpRequestException e)
+                catch (Exception e)
                 {
-                    Logger.LogError("Failed connecting to the Wolf API: {0}.", e.Message);
-                    await QuestionDialogue.OpenDialogue<bool>("Error", $"Failed connecting to the Wolf API:\n {e.Message}.", new()
-                    {
-                        { "OK", true }
-                    });
-                    Main.Singleton.GetTree().Quit();
+                    if (IsReachable)
+                        Logger.LogError("Lost connection to the Wolf API SSE: {0}", e.Message);
                 }
+
+                // Events can have been missed, even when Wolf is back already.
+                if (await CheckConnection() && wasListening)
+                    EmitDeferred(SignalName.Reconnected);
+                await Task.Delay(1000);
             }
         });
         return;
@@ -257,9 +267,24 @@ public partial class WolfApi : Resource
         catch (Exception e)
         {
             Logger.LogError("Error POST request failed: {0} Message: {1}", url, e.Message);
+            await CheckConnectionAfter(e);
             return null;
         }
     }
+    private static T? Parse<T>(string? json) where T : class
+    {
+        if (json is null) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, JsonOptions);
+        }
+        catch (JsonException e)
+        {
+            Logger.LogError("Could not Deserialize {0} to {1}: {2}", json, typeof(T), e.Message);
+            return null;
+        }
+    }
+
     /**
         <summary>
         Static Method <c>GetAsync</c> is a helper that calls <c>url</c> and returns a Deserialized object of a chosen type.
@@ -287,6 +312,7 @@ public partial class WolfApi : Resource
         catch (Exception e)
         {
             Logger.LogError("Error GET request failed: {0} Message:{1} - {2}", url, e.GetType(), e.Message);
+            await CheckConnectionAfter(e);
             return default(T);
         }
 
