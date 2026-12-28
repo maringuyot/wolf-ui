@@ -36,7 +36,7 @@ public partial class MessageScreen : CenterContainer
         TitleLabel.Text = content.Title;
         TextLabel.Text = content.Text;
         ActionButton.Text = content.ButtonText;
-        
+
         // The theme can only give bold text another font, not another color.
         var color = HelpText.GetThemeColor("highlight_color", HelpText.ThemeTypeVariation).ToHtml(false);
         HelpText.Text = content.Help.Replace("[b]", $"[b][color={color}]").Replace("[/b]", "[/color][/b]");

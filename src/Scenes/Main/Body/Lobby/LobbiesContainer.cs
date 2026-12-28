@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Godot;
 using Resources.WolfAPI;
 using Skerga.GodotNodeUtilGenerator;
+using LobbyInfo = Resources.WolfAPI.Lobby;
 
 namespace WolfUI;
 
@@ -104,7 +105,7 @@ public partial class LobbiesContainer : VBoxContainer
         float WidthOf(int card) => lobbies.Count * (card + Separation) - Separation;
     }
 
-    private void AddLobby(object? caller, Resources.WolfAPI.Lobby lobby)
+    private void AddLobby(object? caller, LobbyInfo lobby)
     {
         if (lobby.Id is null || lobby.MultiUser == false)
             return;

@@ -60,10 +60,16 @@ Consequences:
 
 ### UI structure
 
-- `Main` (`Main.Singleton`) is the root scene and is how other nodes reach shared nodes. It is also split across `Misc/Logger.cs` (`Main.GetLogger<T>()`) and `Misc/AutoUpdate.cs`.
+- `Main` (`Main.Singleton`) is the root scene and is how other nodes reach shared nodes: `Users`, `Apps`, `Menu`, `Header` and `Footer`. These are `[Export]` node references set in `Main.tscn`, because the generator would type them as plain `Node`. `Main` is also split across `Misc/Logger.cs` (`Main.GetLogger<T>()`), `Misc/AutoUpdate.cs` and `Misc/Connection.cs`.
+- `Header` owns the title and the buttons at the top: pages call its methods instead of changing its nodes. `Footer` asks the menu, or else the page, for its `ButtonHints`.
 - Navigation has no router. `UserList`, `AppList` and `Settings` are children of `VisibilitySwitcher`, which keeps exactly one visible: set `Visible = true` on a page to switch to it. Pages reload their data on `VisibilityChanged`. The chosen profile is `WolfApi.ActiveProfile`.
-- `AppList` filters lobby events to the active profile and re-emits them to its `App` children, which derive their state (`AppState`) from the running lobby and whether the image is on disk.
-- There are no pop-up dialogs. Menus, PIN entry, the starting panel and errors all open in the shared `ContextMenu` (`Main.Singleton.ContextMenu`), next to the control that opened it, which implements `IMenuOwner`. `MenuForm` is the part with the PIN, and `LobbyActions` joins and stops sessions. Full-page messages (nothing to show, Wolf can't be reached) use `MessageScreen`.
+- `AppList` filters lobby events to the active profile and re-emits them to its `App` children, which derive their state (`AppState`) from the running lobby and whether the image is on disk. `App` is the tile and its menu, `AppStrip` shows the state on the artwork, and `AppLauncher` creates the lobby and lets the user join it.
+- There are no pop-up dialogs. Menus, PIN entry, the starting panel and errors all open in the shared `ContextMenu` (`Main.Singleton.Menu`), next to the control that opened it, which implements `IMenuOwner`. `MenuForm` is the part with the PIN, and `LobbyActions` joins and stops sessions. Full-page messages (nothing to show, Wolf can't be reached) use `MessageScreen`.
+- Wolf has no error codes. `WolfApi.JoinLobby` and `StopLobby` turn its messages into a `LobbyResult`; that is the only place that looks at the text (`v1/LobbyResult.cs`).
+- Colors come from `Themes/WolfUI_theme.tres`, also the ones chosen in code (`GetThemeColor`). Sizes shared by pages are in `PageLayout`, icons chosen in code in `UiIcons`.
+- Helpers for new pages: `PageLoader` (loads that can overlap, delayed placeholders), `ViewWatcher` (load something once it is visible), `ControlExtensions` (focus neighbors, lifting a tile above the menu).
+- `SoundEffects` gives every `Button` its sounds when it enters the tree. Other sounds go through `SoundEffects.Play`.
+- After waiting for Wolf, a page can be gone or loaded again: check that before touching nodes, and reset "busy" flags in a `finally`.
 - The UI must be fully usable with a controller. New views need to grab focus and set focus neighbors. Use `InputActions.IsActionJustPressed` for `ui_cancel`: polling through it is also what shows its button hint in the footer.
 - Many scene scripts are `[Tool]` and also run in the editor. Guard runtime code with `Engine.IsEditorHint()`; several scenes fill in mock content there.
 - `Settings`, `ThemeSettings` and `DynamicTheme` are work in progress.

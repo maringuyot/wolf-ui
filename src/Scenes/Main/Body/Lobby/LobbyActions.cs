@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Resources.WolfAPI;
+using LobbyInfo = Resources.WolfAPI.Lobby;
 
 namespace WolfUI;
 
@@ -17,7 +18,7 @@ public static class LobbyActions
     /// <summary>True while a session is being stopped from here, so not by someone else.</summary>
     public static bool IsStopping(string lobbyId) => Stopping.Contains(lobbyId);
 
-    public static ContextMenu.Item JoinItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, string text, string confirmText)
+    public static ContextMenu.Item JoinItem(IMenuOwner owner, LobbyInfo lobby, string text, string confirmText)
     {
         if (!lobby.IsPinLocked)
             return new ContextMenu.Item(text, async void () =>
@@ -35,7 +36,7 @@ public static class LobbyActions
 
     /// <summary>Asks for the PIN of the session, or else for the one of its owner, or else for a confirmation.
     /// The apps of a profile are only shown after entering its PIN, so it isn't asked for again there.</summary>
-    public static ContextMenu.Item StopItem(IMenuOwner owner, Resources.WolfAPI.Lobby lobby)
+    public static ContextMenu.Item StopItem(IMenuOwner owner, LobbyInfo lobby)
     {
         var options = new MenuForm.Options("Stop session", pin => Stop(owner, lobby, pin))
         {
@@ -60,7 +61,7 @@ public static class LobbyActions
     }
 
     /// <returns>An error to show next to the PIN, or null.</returns>
-    public static async Task<string?> Join(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, List<int>? pin)
+    public static async Task<string?> Join(IMenuOwner owner, LobbyInfo lobby, List<int>? pin)
     {
         if (_isJoining) return null;
         _isJoining = true;
@@ -81,7 +82,7 @@ public static class LobbyActions
         return null;
     }
 
-    public static void ShowJoinError(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, List<int>? pin, LobbyResult result)
+    public static void ShowJoinError(IMenuOwner owner, LobbyInfo lobby, List<int>? pin, LobbyResult result)
     {
         if (result == LobbyResult.Ended)
         {
@@ -113,7 +114,7 @@ public static class LobbyActions
     }
 
     // Wolf accepts the request before the session is gone, so this also waits for that.
-    private static async Task<string?> Stop(IMenuOwner owner, Resources.WolfAPI.Lobby lobby, List<int>? pin)
+    private static async Task<string?> Stop(IMenuOwner owner, LobbyInfo lobby, List<int>? pin)
     {
         var id = lobby.Id!;
         if (!Stopping.Add(id)) return null;
@@ -122,7 +123,7 @@ public static class LobbyActions
         try
         {
             result = await WolfApi.StopLobby(id, pin);
-            isStopped = result is LobbyResult.Success or LobbyResult.Ended && await WolfApi.WaitUntilStopped(id);
+            isStopped = result is (LobbyResult.Success or LobbyResult.Ended) && await WolfApi.WaitUntilStopped(id);
         }
         finally
         {

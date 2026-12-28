@@ -2,6 +2,7 @@ using Godot;
 using Resources.WolfAPI;
 using System.Collections.Generic;
 using Skerga.GodotNodeUtilGenerator;
+using LobbyInfo = Resources.WolfAPI.Lobby;
 
 namespace WolfUI;
 
@@ -23,12 +24,12 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
 
     public Rect2 MenuArea => GetGlobalRect();
 
-    private Resources.WolfAPI.Lobby _lobby;
+    private LobbyInfo _lobby;
     private int _playerCount;
 #nullable disable
     private Lobby(){}
 #nullable enable
-    public static Lobby New(Resources.WolfAPI.Lobby lobby)
+    public static Lobby New(LobbyInfo lobby)
     {
         var obj = Create();
         obj._lobby = lobby;

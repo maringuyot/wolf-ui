@@ -55,9 +55,15 @@ public partial class Main
         if (_isRetrying) return;
         _isRetrying = true;
         ConnectionMessage.Button.Text = "Connecting…";
-        await Task.WhenAll(WolfApi.CheckConnection(), Task.Delay(TimeSpan.FromSeconds(MinRetryFeedback)));
-        ConnectionMessage.Button.Text = "Try again";
-        _isRetrying = false;
+        try
+        {
+            await Task.WhenAll(WolfApi.CheckConnection(), Task.Delay(TimeSpan.FromSeconds(MinRetryFeedback)));
+        }
+        finally
+        {
+            ConnectionMessage.Button.Text = "Try again";
+            _isRetrying = false;
+        }
     }
 
     // Goes on where the user was, with what Wolf has now.
