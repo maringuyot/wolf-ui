@@ -23,8 +23,7 @@ public partial class MessageScreen : CenterContainer
         ActionButton.FocusEntered += () => ActionButton.ThemeTypeVariation = "MessageButtonSelected";
         ActionButton.FocusExited += () => ActionButton.ThemeTypeVariation = "MessageButton";
 
-        var self = ActionButton.GetPath();
-        ActionButton.FocusNeighborLeft = ActionButton.FocusNeighborRight = ActionButton.FocusNeighborBottom = self;
+        ActionButton.SetHorizontalNeighbors();
     }
 
     public void Open(Content content, Control above)
@@ -36,7 +35,7 @@ public partial class MessageScreen : CenterContainer
         ActionButton.Text = content.ButtonText;
         HelpText.Text = content.Help;
 
-        ActionButton.FocusNeighborTop = above.GetPath();
+        ActionButton.SetVerticalNeighbors(above);
         Show();
         ActionButton.GrabFocus();
     }

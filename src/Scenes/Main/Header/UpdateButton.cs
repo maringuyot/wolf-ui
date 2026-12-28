@@ -39,18 +39,14 @@ public partial class UpdateButton : Button, IMenuOwner
 
     public void Lift()
     {
-        var position = GlobalPosition;
-        TopLevel = true;
-        ZIndex = 1;
-        GlobalPosition = position;
+        ControlExtensions.Lift(this, GlobalPosition);
         MouseFilter = MouseFilterEnum.Ignore;
         UpdateRing();
     }
 
     public void Lower()
     {
-        TopLevel = false;
-        ZIndex = 0;
+        ControlExtensions.Lower(this);
         MouseFilter = MouseFilterEnum.Stop;
         GetParent<Container>().QueueSort();
         UpdateRing();

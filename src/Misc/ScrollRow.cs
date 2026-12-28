@@ -169,8 +169,7 @@ public partial class ScrollRow : MarginContainer
         var targets = RowItems.OfType<IRowItem>().Select(i => i.FocusTarget).ToList();
         for (var i = 0; i < targets.Count; i++)
         {
-            targets[i].FocusNeighborLeft = targets[Math.Max(i - 1, 0)].GetPath();
-            targets[i].FocusNeighborRight = targets[Math.Min(i + 1, targets.Count - 1)].GetPath();
+            targets[i].SetHorizontalNeighbors(targets.ElementAtOrDefault(i - 1), targets.ElementAtOrDefault(i + 1));
         }
     }
 

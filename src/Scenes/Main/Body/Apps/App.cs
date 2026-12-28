@@ -56,7 +56,6 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 	private bool _isImageOnDisk = true;
 	private bool _isUpToDate;
 	private bool _isBusy;
-	private bool _wasInView;
 	private Tween? _fade;
 
 	private App() { }
@@ -100,6 +99,7 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		WolfApi.Singleton.ImagePullProgress += OnImagePullProgress;
 		WolfApi.Singleton.ImagePullFailed += OnImagePullFailed;
 
+		AddChild(new ViewWatcher(Main.Singleton.Apps, LoadArtwork));
 		UpdateState();
 
 		if (Image is null) return;
@@ -128,12 +128,6 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 		if (Engine.IsEditorHint()) return;
 		if (_startState == AppState.Starting)
 			StripIcon.Rotation += (float)(delta * Mathf.Tau / SpinnerTurnDuration);
-
-		if (_wasInView) return;
-		if (!GetGlobalRect().Intersection(Main.Singleton.Apps.GetGlobalRect()).HasArea()) return;
-
-		_wasInView = true;
-		LoadArtwork();
 	}
 
 	public new void GrabFocus()
@@ -147,17 +141,14 @@ public partial class App : Control, IRestorable<App>, IMenuOwner
 
 	public void Lift()
 	{
-		Tile.TopLevel = true;
-		Tile.ZIndex = 1;
-		Tile.Position = GlobalPosition;
+		Tile.Lift(GlobalPosition);
 		AppButton.MouseFilter = MouseFilterEnum.Ignore;
 		UpdateSelected();
 	}
 
 	public void Lower()
 	{
-		Tile.TopLevel = false;
-		Tile.ZIndex = 0;
+		Tile.Lower();
 		Tile.Position = Vector2.Zero;
 		AppButton.MouseFilter = MouseFilterEnum.Pass;
 		UpdateSelected();

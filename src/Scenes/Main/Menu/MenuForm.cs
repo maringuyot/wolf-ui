@@ -234,29 +234,24 @@ public partial class MenuForm : PanelContainer
 
     private void UpdateNeighbors()
     {
-        var hasBox = _options!.IsPinOptional;
+        var box = _options!.IsPinOptional ? PinBox : null;
         for (var i = 0; i < _keys.Count; i++)
         {
-            var column = i % KeyColumns;
-            var above = i >= KeyColumns ? _keys[i - KeyColumns] : hasBox ? PinBox : _keys[i];
-            var below = i + KeyColumns < _keys.Count ? _keys[i + KeyColumns] : ConfirmButton;
-            SetNeighbors(_keys[i], above, below,
-                _keys[column == 0 ? i : i - 1], _keys[column == KeyColumns - 1 ? i : i + 1]);
+            var isFirst = i % KeyColumns == 0;
+            var isLast = i % KeyColumns == KeyColumns - 1;
+            _keys[i].SetHorizontalNeighbors(isFirst ? null : _keys[i - 1], isLast ? null : _keys[i + 1]);
+            _keys[i].SetVerticalNeighbors(
+                _keys.ElementAtOrDefault(i - KeyColumns) ?? box,
+                _keys.ElementAtOrDefault(i + KeyColumns) ?? ConfirmButton);
         }
 
-        SetNeighbors(PinBox, PinBox, Pad.Visible ? _keys[KeyColumns - 1] : ConfirmButton, PinBox, PinBox);
+        PinBox.SetHorizontalNeighbors();
+        PinBox.SetVerticalNeighbors(bottom: Pad.Visible ? _keys[KeyColumns - 1] : ConfirmButton);
 
-        var aboveConfirm = Pad.Visible ? _keys[^2] : hasBox ? PinBox : ConfirmButton;
-        SetNeighbors(ConfirmButton, aboveConfirm, _below ?? ConfirmButton, ConfirmButton, ConfirmButton);
-        if (_below is not null)
-            SetNeighbors(_below, ConfirmButton, _below, _below, _below);
-    }
+        ConfirmButton.SetHorizontalNeighbors();
+        ConfirmButton.SetVerticalNeighbors(Pad.Visible ? _keys[^2] : box, _below);
 
-    private static void SetNeighbors(Control control, Control top, Control bottom, Control left, Control right)
-    {
-        control.FocusNeighborTop = top.GetPath();
-        control.FocusNeighborBottom = bottom.GetPath();
-        control.FocusNeighborLeft = left.GetPath();
-        control.FocusNeighborRight = right.GetPath();
+        _below?.SetHorizontalNeighbors();
+        _below?.SetVerticalNeighbors(ConfirmButton);
     }
 }

@@ -18,9 +18,6 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
 
     public Rect2 MenuArea => GetGlobalRect();
 
-    [Signal]
-    private delegate void LobbyEnteredViewEventHandler();
-    private bool _wasInView;
     private Resources.WolfAPI.Lobby _lobby;
     private int _playerCount;
 #nullable disable
@@ -71,12 +68,16 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
 
         WolfApi.Singleton.LobbyJoinEvent += OnJoinLobby;
         WolfApi.Singleton.LobbyLeaveEvent += OnLeaveLobby;
-        
-        LobbyEnteredView += async () =>
-        {
-            if (_lobby?.IconPngPath is not null && _lobby.IconPngPath != "")
-                LobbyIcon.Texture = await WolfApi.GetIcon(_lobby.IconPngPath);
-        };
+
+        AddChild(new ViewWatcher(Main.Singleton.Users, LoadPicture));
+    }
+
+    private async void LoadPicture()
+    {
+        if (string.IsNullOrEmpty(_lobby.IconPngPath)) return;
+        var picture = await WolfApi.GetIcon(_lobby.IconPngPath);
+        if (IsInstanceValid(this))
+            LobbyIcon.Texture = picture;
     }
 
     public override void _ExitTree()
@@ -90,10 +91,8 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
 
     public void Lift()
     {
-        LobbyMainButton.TopLevel = true;
-        LobbyMainButton.ZIndex = 1;
         LobbyMainButton.SetAnchorsPreset(LayoutPreset.TopLeft);
-        LobbyMainButton.Position = GlobalPosition;
+        LobbyMainButton.Lift(GlobalPosition);
         LobbyMainButton.Size = Size;
         LobbyMainButton.MouseFilter = MouseFilterEnum.Ignore;
         UpdateSelected();
@@ -101,8 +100,7 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
 
     public void Lower()
     {
-        LobbyMainButton.TopLevel = false;
-        LobbyMainButton.ZIndex = 0;
+        LobbyMainButton.Lower();
         LobbyMainButton.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         LobbyMainButton.MouseFilter = MouseFilterEnum.Stop;
         UpdateSelected();
@@ -128,16 +126,6 @@ public partial class Lobby : Control, IRowItem, IMenuOwner
     {
         _playerCount += count;
         PlayerCountLabel.Text = _playerCount.ToString();
-    }
-
-    public override void _Process(double delta)
-    {
-        if (Engine.IsEditorHint())
-            return;
-
-        if (_wasInView || !GetGlobalRect().Intersection(Main.Singleton.Users.GetGlobalRect()).HasArea()) return;
-        EmitSignalLobbyEnteredView();
-        _wasInView = true;
     }
 
     private void OpenMenu()

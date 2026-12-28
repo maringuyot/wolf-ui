@@ -33,9 +33,8 @@ public partial class StartingPanel : MarginContainer
     {
         PlayButton.Pressed += () => Finish(Result.Play);
 
-        var self = PlayButton.GetPath();
-        PlayButton.FocusNeighborTop = PlayButton.FocusNeighborBottom = self;
-        PlayButton.FocusNeighborLeft = PlayButton.FocusNeighborRight = self;
+        PlayButton.SetVerticalNeighbors();
+        PlayButton.SetHorizontalNeighbors();
     }
 
     public override void _Process(double delta)

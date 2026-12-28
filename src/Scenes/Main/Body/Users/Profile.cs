@@ -49,31 +49,19 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
     // The profile itself stays in its row, only what it shows is lifted.
     public void Lift()
     {
-        foreach (var part in new Control[] { Picture, NameLabel })
-        {
-            part.TopLevel = true;
-            part.ZIndex = 1;
-        }
-        Picture.Position = GlobalPosition;
+        Picture.Lift(GlobalPosition);
+        NameLabel.Lift(GlobalPosition);
         UpdateName();
     }
 
     public void Lower()
     {
-        foreach (var part in new Control[] { Picture, NameLabel })
-        {
-            part.TopLevel = false;
-            part.ZIndex = 0;
-        }
+        Picture.Lower();
+        NameLabel.Lower();
         Picture.Position = Vector2.Zero;
         UpdateName();
     }
 
-    [Signal]
-    private delegate void EnteredViewEventHandler();
-    private bool _wasInView = false;
-    //public Profile profile;
-    
     public static Profile Restore()
     {
         return Create();
@@ -102,9 +90,8 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
             return;
         }
 
-        //Profile profileNode = Profile.New(profile);
         Pressed += OnPressed;
-        EnteredView += OnEnteredView;
+        AddChild(new ViewWatcher(Main.Singleton.Users, LoadPicture));
     }
 
     /// <summary>The apps that come with a profile are nodes too, and nothing else frees them.</summary>
@@ -114,16 +101,12 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
         Apps = null;
     }
 
-    private async void OnEnteredView()
+    private async void LoadPicture()
     {
-        if (IconPngPath is not null && IconPngPath != "")
-        {
-            if (await WolfApi.GetIcon(IconPngPath) is { } picture)
-            {
-                ProfileIcon.Texture = picture;
-                ProfileIcon.SelfModulate = Colors.White;
-            }
-        }
+        if (string.IsNullOrEmpty(IconPngPath)) return;
+        if (await WolfApi.GetIcon(IconPngPath) is not { } picture || !IsInstanceValid(this)) return;
+        ProfileIcon.Texture = picture;
+        ProfileIcon.SelfModulate = Colors.White;
     }
 
     /// <summary>Picks the colors of the default picture, so that neighbors look different.</summary>
@@ -203,22 +186,4 @@ public partial class Profile : Button, IRestorable<Profile>, IRowItem, IMenuOwne
         WolfApi.ActiveProfile = this;
         Main.Singleton.Apps.Show();
     }
-
-    public override void _Process(double delta)
-    {
-        if (Engine.IsEditorHint())
-		{
-			return;
-		}
-
-
-        if (_wasInView || !GetGlobalRect().
-                Intersection(Main.Singleton.Users.GetGlobalRect())
-                .HasArea()) return;
-        
-        EmitSignalEnteredView();
-        _wasInView = true;
-    }
-
-
 }

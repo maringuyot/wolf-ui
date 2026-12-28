@@ -254,9 +254,8 @@ public partial class ContextMenu : Control
         var enabled = _buttons.Where(b => b is { Visible: true, Disabled: false }).ToList();
         for (var i = 0; i < enabled.Count; i++)
         {
-            enabled[i].FocusNeighborTop = enabled[(i + enabled.Count - 1) % enabled.Count].GetPath();
-            enabled[i].FocusNeighborBottom = enabled[(i + 1) % enabled.Count].GetPath();
-            enabled[i].FocusNeighborLeft = enabled[i].FocusNeighborRight = enabled[i].GetPath();
+            enabled[i].SetVerticalNeighbors(enabled[(i + enabled.Count - 1) % enabled.Count], enabled[(i + 1) % enabled.Count]);
+            enabled[i].SetHorizontalNeighbors();
         }
         return enabled;
     }

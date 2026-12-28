@@ -20,7 +20,12 @@ public partial class UserList : Control
 	/// <summary>True once the profiles, or the message that there are none, can be shown.</summary>
 	public bool IsLoaded { get; private set; }
 
-	private int _loadCount;
+	private readonly PageLoader _loader;
+
+	public UserList()
+	{
+		_loader = new PageLoader(this, ShowPlaceholders);
+	}
 
 	// Called when the node enters the scene tree for the first time.
 	public override async void _Ready()
@@ -75,17 +80,15 @@ public partial class UserList : Control
 	{
 		Main.Singleton.Header.ShowProfilesTitle();
 
-		var load = ++_loadCount;
-		ShowPlaceholdersLater(load);
+		var load = _loader.Start();
 		var profiles = await WolfApi.GetProfiles();
 		profiles?.ForEach(p => p.FreeApps());
-		if (load != _loadCount)
+		if (!_loader.Finish(load))
 		{
 			profiles?.ForEach(p => p.Free());
 			return;
 		}
 
-		_loadCount++; // Too late for placeholders.
 		IsLoaded = true;
 		Row.Clear();
 		// Loads again once Wolf can be reached.
@@ -106,10 +109,9 @@ public partial class UserList : Control
 		selected?.CallDeferred(Control.MethodName.GrabFocus);
 	}
 
-	private async void ShowPlaceholdersLater(int load)
+	private void ShowPlaceholders()
 	{
-		await ToSignal(GetTree().CreateTimer(Placeholder.Delay), SceneTreeTimer.SignalName.Timeout);
-		if (load != _loadCount || Row.RowItems.Any()) return;
+		if (Row.RowItems.Any()) return;
 
 		EmptyMessage.Hide();
 		Sections.Show();
@@ -168,13 +170,11 @@ public partial class UserList : Control
 		exit.FocusNeighborBottom = update.FocusNeighborBottom = profile?.GetPath() ?? "";
 		foreach (var item in Row.RowItems.OfType<IRowItem>())
 		{
-			item.FocusTarget.FocusNeighborTop = exit.GetPath();
-			item.FocusTarget.FocusNeighborBottom = (session ?? item.FocusTarget).GetPath();
+			item.FocusTarget.SetVerticalNeighbors(exit, session);
 		}
 		foreach (var item in Sessions.Row.RowItems.OfType<IRowItem>())
 		{
-			item.FocusTarget.FocusNeighborTop = (profile ?? exit).GetPath();
-			item.FocusTarget.FocusNeighborBottom = item.FocusTarget.GetPath();
+			item.FocusTarget.SetVerticalNeighbors(profile ?? exit);
 		}
 	}
 

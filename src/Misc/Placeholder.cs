@@ -5,9 +5,6 @@ namespace WolfUI;
 /// <summary>A pulsing shape that stands in for a profile or an app while the list is loading.</summary>
 public partial class Placeholder : Control
 {
-    /// <summary>Lists that load faster than this don't show placeholders, in seconds.</summary>
-    public const double Delay = 0.3;
-
     private const double PulseDuration = 0.8;
 
     // Different widths, so that they look like names.

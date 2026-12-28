@@ -26,9 +26,8 @@ public partial class AppList : Control
 	private App? _lastApp;
 	private int _firstRow;
 	private int _visibleRows = 2;
-	private int _loadCount;
-	private bool _isLoading;
 	private float _panDistance;
+	private readonly PageLoader _loader;
 
 	private MessageScreen EmptyMessage => (MessageScreen)Message;
 
@@ -46,6 +45,11 @@ public partial class AppList : Control
 	}
 
 	private int RowCount => (Apps.Count + AppGrid.Columns - 1) / AppGrid.Columns;
+
+	public AppList()
+	{
+		_loader = new PageLoader(this, ShowPlaceholders);
+	}
 
 	public override void _Ready()
 	{
@@ -88,7 +92,7 @@ public partial class AppList : Control
 		_wasCovered = isCovered;
 		if (isCovered) return;
 
-		if (focus is null && !_isLoading)
+		if (focus is null && !_loader.IsLoading)
 			FocusLastApp();
 
 		if (InputActions.IsActionJustPressed("ui_cancel") && !wasCovered)
@@ -110,20 +114,16 @@ public partial class AppList : Control
 
 		Header.ShowAppsTitle(WolfApi.ActiveProfile);
 
-		// The page can be left and opened again while the apps are loading.
-		var load = ++_loadCount;
-		_isLoading = true;
+		var load = _loader.Start();
 		Clear();
 		EmptyMessage.Hide();
-		ShowPlaceholdersLater(load);
 		var apps = await WolfApi.GetApps(WolfApi.ActiveProfile);
-		if (load != _loadCount || !Visible)
+		if (!_loader.Finish(load) || !Visible)
 		{
 			apps?.ForEach(a => a.Free());
 			return;
 		}
 
-		_isLoading = false;
 		Clear();
 		// Loads again once Wolf can be reached.
 		if (apps is null && !WolfApi.IsReachable) return;
@@ -143,14 +143,13 @@ public partial class AppList : Control
 		FocusLastApp();
 
 		var lobbies = await WolfApi.GetLobbies();
-		if (load == _loadCount)
+		if (_loader.IsLast(load))
 			lobbies?.ForEach(l => OnLobbyStarted(this, l));
 	}
 
-	private async void ShowPlaceholdersLater(int load)
+	private void ShowPlaceholders()
 	{
-		await ToSignal(GetTree().CreateTimer(Placeholder.Delay), SceneTreeTimer.SignalName.Timeout);
-		if (load != _loadCount || !_isLoading || !Visible) return;
+		if (!Visible) return;
 
 		UpdateLayout();
 		for (var i = 0; i < AppGrid.Columns * _visibleRows; i++)
@@ -251,10 +250,8 @@ public partial class AppList : Control
 			var below = isLastRow ? i : Math.Min(i + columns, buttons.Count - 1);
 			var above = i < columns ? Header.SwitchProfileButton : buttons[i - columns];
 
-			buttons[i].FocusNeighborLeft = buttons[Math.Max(i - 1, 0)].GetPath();
-			buttons[i].FocusNeighborRight = buttons[Math.Min(i + 1, buttons.Count - 1)].GetPath();
-			buttons[i].FocusNeighborTop = above.GetPath();
-			buttons[i].FocusNeighborBottom = buttons[below].GetPath();
+			buttons[i].SetHorizontalNeighbors(buttons.ElementAtOrDefault(i - 1), buttons.ElementAtOrDefault(i + 1));
+			buttons[i].SetVerticalNeighbors(above, buttons[below]);
 		}
 	}
 
