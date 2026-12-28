@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=51 format=3 uid="uid://v418qqxvwy87"]
+[gd_resource type="Theme" load_steps=48 format=3 uid="uid://v418qqxvwy87"]
 
 [ext_resource type="FontFile" uid="uid://bhuyw8y4qdkaf" path="res://Themes/Fonts/Barlow/Barlow-Medium.ttf" id="Medium"]
 [ext_resource type="FontFile" uid="uid://4bk7gugpvm8p" path="res://Themes/Fonts/Barlow/Barlow-SemiBold.ttf" id="SemiBold"]
@@ -289,41 +289,6 @@ corner_radius_bottom_right = 28
 corner_radius_bottom_left = 28
 corner_detail = 12
 
-[sub_resource type="StyleBoxFlat" id="HintButton"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.058824, 0.082353, 0.098039, 1)
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.427451, 0.482353, 0.513725, 1)
-corner_radius_top_left = 19
-corner_radius_top_right = 19
-corner_radius_bottom_right = 19
-corner_radius_bottom_left = 19
-corner_detail = 12
-
-[sub_resource type="StyleBoxFlat" id="HintKey"]
-content_margin_left = 12.0
-content_margin_top = 2.0
-content_margin_right = 12.0
-content_margin_bottom = 2.0
-bg_color = Color(0.058824, 0.082353, 0.098039, 1)
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.427451, 0.482353, 0.513725, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [sub_resource type="StyleBoxFlat" id="MenuItemFocus"]
 content_margin_left = 24.0
 content_margin_top = 8.0
@@ -438,23 +403,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 0.705882, 0.639216, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="KeyCap"]
-content_margin_left = 14.0
-content_margin_top = 2.0
-content_margin_right = 14.0
-content_margin_bottom = 2.0
-bg_color = Color(0.058824, 0.082353, 0.098039, 1)
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.560784, 0.639216, 0.682353, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -667,24 +615,10 @@ HelpText/font_sizes/bold_font_size = 26
 HelpText/font_sizes/normal_font_size = 26
 HelpText/fonts/bold_font = ExtResource("Bold")
 HelpText/fonts/normal_font = ExtResource("Medium")
-HintBadgeLabel/base_type = &"Label"
-HintBadgeLabel/colors/font_color = Color(0.933333, 0.94902, 0.952941, 1)
-HintBadgeLabel/font_sizes/font_size = 20
-HintBadgeLabel/fonts/font = ExtResource("SemiBold")
-HintButton/base_type = &"PanelContainer"
-HintButton/styles/panel = SubResource("HintButton")
-HintKey/base_type = &"PanelContainer"
-HintKey/styles/panel = SubResource("HintKey")
 HintLabel/base_type = &"Label"
 HintLabel/colors/font_color = Color(0.705882, 0.752941, 0.776471, 1)
 HintLabel/font_sizes/font_size = 24
 HintLabel/fonts/font = ExtResource("Medium")
-KeyCap/base_type = &"PanelContainer"
-KeyCap/styles/panel = SubResource("KeyCap")
-KeyCapLabel/base_type = &"Label"
-KeyCapLabel/colors/font_color = Color(1, 1, 1, 1)
-KeyCapLabel/font_sizes/font_size = 24
-KeyCapLabel/fonts/font = ExtResource("Bold")
 KeyPlus/base_type = &"Label"
 KeyPlus/colors/font_color = Color(0.835294, 0.866667, 0.878431, 1)
 KeyPlus/font_sizes/font_size = 24

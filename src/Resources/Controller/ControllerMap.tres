@@ -1,7 +1,54 @@
-[gd_resource type="Resource" script_class="ControllerMap" load_steps=2 format=3 uid="uid://badu7abuxt6we"]
+[gd_resource type="Resource" script_class="ControllerMap" load_steps=19 format=3 uid="uid://badu7abuxt6we"]
 
 [ext_resource type="Script" uid="uid://bmervjm6ji7x3" path="res://Resources/Controller/ControllerMap.cs" id="1_7n7qm"]
+[ext_resource type="Texture2D" uid="uid://bws5jryfpf1mh" path="res://Icons/Controller/Switch/Switch_A.png" id="Switch_A"]
+[ext_resource type="Texture2D" uid="uid://brf23fh4rtots" path="res://Icons/Controller/XBox/XboxOne_A.png" id="XboxOne_A"]
+[ext_resource type="Texture2D" uid="uid://dhwbgb23nbi8m" path="res://Icons/Controller/PS5/PS5_Cross.png" id="PS5_Cross"]
+[ext_resource type="Texture2D" uid="uid://bqmbshokjcw3n" path="res://Icons/Controller/Keyboard/Keyboard_Black_Enter.png" id="Keyboard_Black_Enter"]
+[ext_resource type="Texture2D" uid="uid://ck34xmo2jkl2y" path="res://Icons/Controller/Switch/Switch_B.png" id="Switch_B"]
+[ext_resource type="Texture2D" uid="uid://co1y5gj0ryg5c" path="res://Icons/Controller/XBox/XboxOne_B.png" id="XboxOne_B"]
+[ext_resource type="Texture2D" uid="uid://chsgb316tb6rg" path="res://Icons/Controller/PS5/PS5_Circle.png" id="PS5_Circle"]
+[ext_resource type="Texture2D" uid="uid://dru6vbmje5lxu" path="res://Icons/Controller/Keyboard/Keyboard_Black_Esc.png" id="Keyboard_Black_Esc"]
+[ext_resource type="Texture2D" uid="uid://cd62cnimkdbv6" path="res://Icons/Controller/Switch/Switch_Dpad_Up.png" id="Switch_Dpad_Up"]
+[ext_resource type="Texture2D" uid="uid://ch3wkw7anokig" path="res://Icons/Controller/XBox/XboxOne_Dpad_Up.png" id="XboxOne_Dpad_Up"]
+[ext_resource type="Texture2D" uid="uid://dwef5jxep43yc" path="res://Icons/Controller/PS5/PS5_Dpad_Up.png" id="PS5_Dpad_Up"]
+[ext_resource type="Texture2D" uid="uid://dfdbvkxqjhmk7" path="res://Icons/Controller/Switch/Switch_Plus.png" id="Switch_Plus"]
+[ext_resource type="Texture2D" uid="uid://b2k4ner5xjxa4" path="res://Icons/Controller/XBox/XboxOne_Menu.png" id="XboxOne_Menu"]
+[ext_resource type="Texture2D" uid="uid://cqv0gvx7gpx6" path="res://Icons/Controller/PS5/PS5_Options.png" id="PS5_Options"]
+[ext_resource type="Texture2D" uid="uid://dirxe0ltwqdds" path="res://Icons/Controller/Switch/Switch_RB.png" id="Switch_RB"]
+[ext_resource type="Texture2D" uid="uid://6wgob443qcop" path="res://Icons/Controller/XBox/XboxOne_RB.png" id="XboxOne_RB"]
+[ext_resource type="Texture2D" uid="uid://bf1xurlxm1dsa" path="res://Icons/Controller/PS5/PS5_R1.png" id="PS5_R1"]
 
 [resource]
 script = ExtResource("1_7n7qm")
+Accept = Dictionary[int, Texture2D]({
+0: ExtResource("Switch_A"),
+1: ExtResource("XboxOne_A"),
+2: ExtResource("PS5_Cross"),
+3: ExtResource("Keyboard_Black_Enter")
+})
+Cancel = Dictionary[int, Texture2D]({
+0: ExtResource("Switch_B"),
+1: ExtResource("XboxOne_B"),
+2: ExtResource("PS5_Circle"),
+3: ExtResource("Keyboard_Black_Esc")
+})
+Up = Dictionary[int, Texture2D]({
+0: ExtResource("Switch_Dpad_Up"),
+1: ExtResource("XboxOne_Dpad_Up"),
+2: ExtResource("PS5_Dpad_Up"),
+3: ExtResource("XboxOne_Dpad_Up")
+})
+Start = Dictionary[int, Texture2D]({
+0: ExtResource("Switch_Plus"),
+1: ExtResource("XboxOne_Menu"),
+2: ExtResource("PS5_Options"),
+3: ExtResource("XboxOne_Menu")
+})
+RightShoulder = Dictionary[int, Texture2D]({
+0: ExtResource("Switch_RB"),
+1: ExtResource("XboxOne_RB"),
+2: ExtResource("PS5_R1"),
+3: ExtResource("XboxOne_RB")
+})
 metadata/_custom_type_script = "uid://bmervjm6ji7x3"

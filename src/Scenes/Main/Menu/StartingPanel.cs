@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Skerga.GodotNodeUtilGenerator;
@@ -53,16 +52,6 @@ public partial class StartingPanel : MarginContainer
         TitleLabel.Text = $"Starting {appName}…";
         SubtitleLabel.Text = "This can take up to 20 seconds.";
         PlayButton.Hide();
-
-        string[] keys = Main.Singleton.controllerMap?.Controller switch
-        {
-            ControllerMap.ControllerType.PS => ["Options", "Up", "R1"],
-            ControllerMap.ControllerType.Switch => ["Plus", "Up", "R"],
-            _ => ["Start", "Up", "RB"]
-        };
-        var labels = ControllerKeys.GetChildren().OfType<PanelContainer>().Select(k => k.GetChild<Label>(0)).ToList();
-        for (var i = 0; i < keys.Length; i++)
-            labels[i].Text = keys[i];
 
         Show();
     }

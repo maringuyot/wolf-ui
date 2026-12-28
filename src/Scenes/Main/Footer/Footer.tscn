@@ -29,7 +29,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="AcceptIcon" type="PanelContainer" parent="MarginContainer/HBoxContainer/AcceptHint"]
+[node name="AcceptIcon" type="TextureRect" parent="MarginContainer/HBoxContainer/AcceptHint"]
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("13_epx8f")
@@ -47,7 +47,7 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Cancel" type="PanelContainer" parent="MarginContainer/HBoxContainer/CancelHint"]
+[node name="Cancel" type="TextureRect" parent="MarginContainer/HBoxContainer/CancelHint"]
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("13_epx8f")

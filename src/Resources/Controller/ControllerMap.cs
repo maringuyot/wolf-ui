@@ -1,4 +1,5 @@
 using Godot;
+using Godot.Collections;
 
 namespace WolfUI;
 
@@ -7,8 +8,18 @@ namespace WolfUI;
 public partial class ControllerMap : Resource
 {
     public enum ControllerType { Switch, XBox, PS, None };
-    public enum ControllerButton { Accept, Cancel };
+    public enum ControllerButton { Accept, Cancel, Up, Start, RightShoulder };
     private static readonly ILogger<ControllerMap> Logger = WolfUI.Main.GetLogger<ControllerMap>();
+    [Export]
+    Dictionary<ControllerType, Texture2D> Accept;
+    [Export]
+    Dictionary<ControllerType, Texture2D> Cancel;
+    [Export]
+    Dictionary<ControllerType, Texture2D> Up;
+    [Export]
+    Dictionary<ControllerType, Texture2D> Start;
+    [Export]
+    Dictionary<ControllerType, Texture2D> RightShoulder;
     private ControllerType _controller = ControllerType.None;
     private ControllerType UsedController
     {
@@ -22,10 +33,12 @@ public partial class ControllerMap : Resource
     }
     public ControllerType Controller => UsedController;
 
+#nullable disable // Export Variables are Godots Job
     public ControllerMap()
     {
         Input.JoyConnectionChanged += JoyConnectionChanged;
     }
+#nullable enable
 
     private void JoyConnectionChanged(long deviceId, bool connected)
     {
@@ -64,6 +77,20 @@ public partial class ControllerMap : Resource
         
         Logger.LogInformation("{0} detected", Input.GetJoyName((int)deviceId));
         EmitSignalIconSetChanged();
+    }
+
+    public Texture2D GetIcon(ControllerButton button)
+    {
+        return button switch
+        {
+            ControllerButton.Accept => Accept[UsedController],
+            ControllerButton.Cancel => Cancel[UsedController],
+            ControllerButton.Up => Up[UsedController],
+            ControllerButton.Start => Start[UsedController],
+            ControllerButton.RightShoulder => RightShoulder[UsedController],
+            // Should never be callable but VSCode won't be fine without it
+            _ => new Texture2D(),
+        };
     }
 
     public void SetController(InputEvent @event)

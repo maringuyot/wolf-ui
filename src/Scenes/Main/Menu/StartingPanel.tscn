@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://b8s0lfstart"]
+[gd_scene load_steps=8 format=3 uid="uid://b8s0lfstart"]
 
 [ext_resource type="Script" uid="uid://ctputvx0lsbwb" path="res://Scenes/Main/Menu/StartingPanel.cs" id="1_starting"]
+[ext_resource type="Script" uid="uid://bj71nhnsgexja" path="res://Scenes/Main/Footer/ControllerIcon.cs" id="2_icon"]
+[ext_resource type="Resource" uid="uid://badu7abuxt6we" path="res://Resources/Controller/ControllerMap.tres" id="3_map"]
+[ext_resource type="Texture2D" uid="uid://carrqp0b5l4jr" path="res://Icons/Controller/Keyboard/Keyboard_Black_Ctrl.png" id="Ctrl"]
+[ext_resource type="Texture2D" uid="uid://bdvxnb65mtpyi" path="res://Icons/Controller/Keyboard/Keyboard_Black_Alt.png" id="Alt"]
+[ext_resource type="Texture2D" uid="uid://bm1tf8m8x7hdf" path="res://Icons/Controller/Keyboard/Keyboard_Black_Shift.png" id="Shift"]
+[ext_resource type="Texture2D" uid="uid://0o06ewu65024" path="res://Icons/Controller/Keyboard/Keyboard_Black_W.png" id="W"]
 
 [node name="StartingPanel" type="MarginContainer"]
 offset_right = 568.0
@@ -59,48 +65,39 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Key1" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key1" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys/Key1"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "Start"
-horizontal_alignment = 1
+size_flags_vertical = 4
+script = ExtResource("2_icon")
+controllerMap = ExtResource("3_map")
+buttonIcon = 3
+_pictureScale = 0.6
 
 [node name="Plus1" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
 layout_mode = 2
 theme_type_variation = &"KeyPlus"
 text = "+"
 
-[node name="Key2" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key2" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys/Key2"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "Up"
-horizontal_alignment = 1
+size_flags_vertical = 4
+script = ExtResource("2_icon")
+controllerMap = ExtResource("3_map")
+buttonIcon = 2
+_pictureScale = 0.6
 
 [node name="Plus2" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
 layout_mode = 2
 theme_type_variation = &"KeyPlus"
 text = "+"
 
-[node name="Key3" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key3" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys"]
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/ControllerKeys/Key3"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "RB"
-horizontal_alignment = 1
+size_flags_vertical = 4
+script = ExtResource("2_icon")
+controllerMap = ExtResource("3_map")
+buttonIcon = 4
+_pictureScale = 0.6
 
 [node name="Keyboard" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer"]
 layout_mode = 2
@@ -111,64 +108,48 @@ text = "or, on a keyboard:"
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Key1" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key1" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(55.2, 37.2)
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key1"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "Ctrl"
-horizontal_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("Ctrl")
+expand_mode = 1
 
 [node name="Plus1" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
 layout_mode = 2
 theme_type_variation = &"KeyPlus"
 text = "+"
 
-[node name="Key2" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key2" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(55.2, 37.2)
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key2"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "Alt"
-horizontal_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("Alt")
+expand_mode = 1
 
 [node name="Plus2" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
 layout_mode = 2
 theme_type_variation = &"KeyPlus"
 text = "+"
 
-[node name="Key3" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key3" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(55.2, 37.2)
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key3"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "Shift"
-horizontal_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("Shift")
+expand_mode = 1
 
 [node name="Plus3" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
 layout_mode = 2
 theme_type_variation = &"KeyPlus"
 text = "+"
 
-[node name="Key4" type="PanelContainer" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
-custom_minimum_size = Vector2(46, 46)
+[node name="Key4" type="TextureRect" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys"]
+custom_minimum_size = Vector2(45.6, 43.2)
 layout_mode = 2
-theme_type_variation = &"KeyCap"
-
-[node name="Label" type="Label" parent="VBoxContainer/Shortcut/Margin/VBoxContainer/KeyboardKeys/Key4"]
-layout_mode = 2
-theme_type_variation = &"KeyCapLabel"
-text = "W"
-horizontal_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("W")
+expand_mode = 1
 
 [node name="PlayButton" type="Button" parent="VBoxContainer"]
 unique_name_in_owner = true
