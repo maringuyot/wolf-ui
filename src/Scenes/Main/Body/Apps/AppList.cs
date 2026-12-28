@@ -15,6 +15,7 @@ public partial class AppList : Control
 	private const int MinColumnGap = 28;
 	private const int RowGap = 36;
 	private const int RowHeight = App.Height + RowGap;
+	private const float PanPerRow = 2; // Trackpad movement. One would do, but Godot 4.4 sends each movement twice.
 	private const int RingSpace = 24; // Keeps the focus ring of the first row inside the scrolled area.
 
 	public event EventHandler<Resources.WolfAPI.Lobby>? LobbyCreatedEvent;
@@ -283,7 +284,7 @@ public partial class AppList : Control
 			case InputEventPanGesture pan: // Trackpads report many small movements.
 				if (_tween?.IsRunning() == true) break;
 				_panDistance += pan.Delta.Y;
-				if (Math.Abs(_panDistance) < 1) break;
+				if (Math.Abs(_panDistance) < PanPerRow) break;
 				ScrollToRow(_firstRow + Math.Sign(_panDistance));
 				_panDistance = 0;
 				break;

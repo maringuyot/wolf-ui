@@ -67,41 +67,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Item1" type="Button" parent="Panel/Items"]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"MenuItem"
-text = "Option"
-alignment = 0
-
-[node name="Item2" type="Button" parent="Panel/Items"]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"MenuItem"
-text = "Option"
-alignment = 0
-
-[node name="Item3" type="Button" parent="Panel/Items"]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"MenuItem"
-text = "Option"
-alignment = 0
-
-[node name="Item4" type="Button" parent="Panel/Items"]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"MenuItem"
-text = "Option"
-alignment = 0
-
-[node name="Item5" type="Button" parent="Panel/Items"]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"MenuItem"
-text = "Option"
-alignment = 0
-
 [node name="Starting" parent="Panel" instance=ExtResource("3_starting")]
 unique_name_in_owner = true
 visible = false

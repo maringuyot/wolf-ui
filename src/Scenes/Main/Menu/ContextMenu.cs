@@ -24,6 +24,7 @@ public partial class ContextMenu : Control
     public record Notice(string Title, string Text, bool IsError = true);
 
     private const int Width = 480;
+    private const int ItemHeight = 60;
     private const int TileGap = 32;
     private const int BelowGap = 24;
     private const int ScreenGap = 16; // To the sides of the screen and to the button hints.
@@ -55,15 +56,6 @@ public partial class ContextMenu : Control
     {
         AddToGroup(HoverFocus.MenuGroup);
         Hide();
-
-        _buttons.AddRange(Items.GetChildren().OfType<Button>());
-        for (var i = 0; i < _buttons.Count; i++)
-        {
-            var (button, index) = (_buttons[i], i);
-            button.Pressed += () => OnItemPressed(index);
-            button.FocusEntered += () => button.ThemeTypeVariation = "MenuItemSelected";
-            button.FocusExited += () => button.ThemeTypeVariation = "MenuItem";
-        }
 
         GuiInput += OnGuiInput;
         Resized += Place;
@@ -230,9 +222,28 @@ public partial class ContextMenu : Control
             _buttons[index].GrabFocus();
     }
 
+    private void AddButton()
+    {
+        var index = _buttons.Count;
+        var button = new Button
+        {
+            Name = $"Item{index + 1}",
+            CustomMinimumSize = new Vector2(0, ItemHeight),
+            ThemeTypeVariation = "MenuItem"
+        };
+        button.Pressed += () => OnItemPressed(index);
+        button.FocusEntered += () => button.ThemeTypeVariation = "MenuItemSelected";
+        button.FocusExited += () => button.ThemeTypeVariation = "MenuItem";
+        _buttons.Add(button);
+        Items.AddChild(button);
+    }
+
     // While a form is open it takes the place of its option, and the others can't be selected.
     private List<Button> UpdateButtons()
     {
+        while (_buttons.Count < _items.Count)
+            AddButton();
+
         for (var i = 0; i < _buttons.Count; i++)
         {
             var item = i < _items.Count ? _items[i] : null;

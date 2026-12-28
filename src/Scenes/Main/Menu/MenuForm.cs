@@ -233,14 +233,26 @@ public partial class MenuForm : PanelContainer
 
         _isBusy = true;
         ConfirmButton.Text = options.BusyText ?? options.ConfirmText;
-        var error = await options.OnConfirm(_pin.Length == 0 ? null : _pin.Select(c => c - '0').ToList());
+        string? error = null;
+        try
+        {
+            error = await options.OnConfirm(_pin.Length == 0 ? null : _pin.Select(c => c - '0').ToList());
+        }
+        finally
+        {
+            if (IsStillOpen())
+            {
+                _isBusy = false;
+                UpdatePin();
+            }
+        }
+
+        if (error is not null && IsStillOpen())
+            ShowError(error);
+        return;
 
         // The form can be closed, or opened for something else, while waiting for Wolf.
-        if (!IsInstanceValid(this) || !ReferenceEquals(options, _options)) return;
-        _isBusy = false;
-        UpdatePin();
-        if (error is not null)
-            ShowError(error);
+        bool IsStillOpen() => IsInstanceValid(this) && ReferenceEquals(options, _options);
     }
 
     private void UpdateNeighbors()

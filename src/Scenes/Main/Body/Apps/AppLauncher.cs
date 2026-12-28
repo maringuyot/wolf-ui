@@ -79,7 +79,10 @@ public sealed class AppLauncher(App app)
         SetPhase(Phase.Starting);
         Menu.OpenStarting(app, app.Title);
 
-        await _cleanup;
+        // Only waited for once, so that a failed cleanup doesn't also fail the next tries.
+        var cleanup = _cleanup;
+        _cleanup = Task.CompletedTask;
+        await cleanup;
         if (app.RunningLobby?.Id is { } leftover)
             await StopLeftover(leftover, previousPin);
 

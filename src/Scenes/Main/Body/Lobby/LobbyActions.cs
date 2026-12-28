@@ -64,8 +64,15 @@ public static class LobbyActions
     {
         if (_isJoining) return null;
         _isJoining = true;
-        var result = await WolfApi.JoinLobby(lobby.Id!, WolfApi.SessionId, pin);
-        _isJoining = false;
+        LobbyResult result;
+        try
+        {
+            result = await WolfApi.JoinLobby(lobby.Id!, WolfApi.SessionId, pin);
+        }
+        finally
+        {
+            _isJoining = false;
+        }
 
         if (result == LobbyResult.WrongPin) return MenuForm.IncorrectPin;
         CloseMenu(owner);
@@ -110,9 +117,17 @@ public static class LobbyActions
     {
         var id = lobby.Id!;
         if (!Stopping.Add(id)) return null;
-        var result = await WolfApi.StopLobby(id, pin);
-        var isStopped = result is LobbyResult.Success or LobbyResult.Ended && await WolfApi.WaitUntilStopped(id);
-        Stopping.Remove(id);
+        LobbyResult result;
+        bool isStopped;
+        try
+        {
+            result = await WolfApi.StopLobby(id, pin);
+            isStopped = result is LobbyResult.Success or LobbyResult.Ended && await WolfApi.WaitUntilStopped(id);
+        }
+        finally
+        {
+            Stopping.Remove(id);
+        }
 
         if (result == LobbyResult.WrongPin) return MenuForm.IncorrectPin;
 

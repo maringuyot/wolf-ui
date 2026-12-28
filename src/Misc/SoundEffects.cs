@@ -28,6 +28,9 @@ public partial class SoundEffects : Node
 
 	private const int FramesWithoutMove = 4;
 
+	// The buttons that already have sounds, because a button can enter the tree more than once.
+	private static readonly StringName ButtonGroup = "HasSoundEffects";
+
 	private static readonly StringName[] Directions =
 		["ui_left", "ui_right", "ui_up", "ui_down", "ui_focus_next", "ui_focus_prev"];
 
@@ -35,7 +38,6 @@ public partial class SoundEffects : Node
 	private static bool _hasMoved;
 
 	private readonly Dictionary<Sound, AudioStreamPlayer> _players = [];
-	private readonly HashSet<Button> _hasSound = [];
 	private ulong _inputFrame;
 	private int _framesUntilMove;
 
@@ -51,19 +53,23 @@ public partial class SoundEffects : Node
 			_players[sound] = player;
 			AddChild(player);
 		}
+
+		foreach (var button in GetTree().Root.FindChildren("*", nameof(Button), owned: false))
+			AddSounds(button);
+		GetTree().NodeAdded += AddSounds;
 	}
 
-	public void ApplySoundEffects(Node parent)
+	public override void _ExitTree()
 	{
-		foreach (var child in parent.GetChildren())
-		{
-			if (child is Button button && _hasSound.Add(button))
-			{
-				button.FocusEntered += PlayMove;
-				button.Pressed += () => Play(Sound.Accept);
-			}
-			ApplySoundEffects(child);
-		}
+		GetTree().NodeAdded -= AddSounds;
+	}
+
+	private void AddSounds(Node node)
+	{
+		if (node is not Button button || button.IsInGroup(ButtonGroup)) return;
+		button.AddToGroup(ButtonGroup);
+		button.FocusEntered += PlayMove;
+		button.Pressed += () => Play(Sound.Accept);
 	}
 
 	/// <summary>Plays a sound at the end of this frame, unless a more important one is asked for as well.</summary>

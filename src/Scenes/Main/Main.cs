@@ -30,27 +30,6 @@ public partial class Main : Control
 		if (Engine.IsEditorHint())
 			return;
 
-		SoundEffects? soundEffects = null;
-		foreach (var child in GetChildren())
-		{
-			if (child is SoundEffects effects)
-				soundEffects = effects;
-		}
-
-		soundEffects?.CallDeferred(SoundEffects.MethodName.ApplySoundEffects, this);
-
-		var time = new Timer
-		{
-			WaitTime = 0.1,
-			OneShot = false,
-			Autostart = true
-		};
-		time.Timeout += () =>
-		{
-			soundEffects?.ApplySoundEffects(this);
-		};
-
-		AddChild(time);
 		AddChild(new HoverFocus());
 		AddChild(new ControllerRepeat());
 
