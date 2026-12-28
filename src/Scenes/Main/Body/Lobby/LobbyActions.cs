@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,6 +10,8 @@ namespace WolfUI;
 /// <summary>The menu options to join and stop a session, shared by the profile screen and the app grid.</summary>
 public static class LobbyActions
 {
+    private static readonly ILogger<ContextMenu> Logger = Main.GetLogger<ContextMenu>();
+
     private static readonly HashSet<string> Stopping = [];
 
     private static bool _isJoining;
@@ -65,10 +68,14 @@ public static class LobbyActions
     {
         if (_isJoining) return null;
         _isJoining = true;
-        LobbyResult result;
+        var result = LobbyResult.Failed;
         try
         {
             result = await WolfApi.JoinLobby(lobby.Id!, WolfApi.SessionId, pin);
+        }
+        catch (Exception e)
+        {
+            Logger.LogError("Joining {0} failed: {1}", lobby.Name ?? "", e);
         }
         finally
         {
@@ -118,12 +125,16 @@ public static class LobbyActions
     {
         var id = lobby.Id!;
         if (!Stopping.Add(id)) return null;
-        LobbyResult result;
-        bool isStopped;
+        var result = LobbyResult.Failed;
+        var isStopped = false;
         try
         {
             result = await WolfApi.StopLobby(id, pin);
             isStopped = result is (LobbyResult.Success or LobbyResult.Ended) && await WolfApi.WaitUntilStopped(id);
+        }
+        catch (Exception e)
+        {
+            Logger.LogError("Stopping {0} failed: {1}", lobby.Name ?? "", e);
         }
         finally
         {
